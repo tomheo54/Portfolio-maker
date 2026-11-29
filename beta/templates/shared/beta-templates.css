@@ -1,0 +1,152 @@
+/* ==========================================================================
+ * Portfolio v2 (beta/templates) — Archetype & Print Styles
+ * ========================================================================== */
+
+.beta-portfolio-root {
+  overflow-x: clip;
+  overflow-wrap: break-word;
+}
+
+.beta-scrapbook-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(31, 41, 55, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(31, 41, 55, 0.055) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.beta-dossier-paper {
+  background-image: radial-gradient(rgba(123, 75, 42, 0.06) 1px, transparent 0);
+  background-size: 18px 18px;
+}
+
+.beta-editorial-dropcap::first-letter {
+  float: left;
+  font-family: var(--font-heading), "Lora", "Playfair Display", Georgia, serif;
+  font-size: 3.1em;
+  line-height: 0.85;
+  padding-right: 0.14em;
+  padding-top: 0.06em;
+  font-weight: 700;
+  color: var(--primary, #326586);
+}
+
+.medical-ribbon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.beta-mini-viewport {
+  contain: strict;
+  overflow: hidden;
+}
+
+.beta-mini-scaled-canvas {
+  width: 250%;
+  height: 250%;
+  transform: scale(0.4);
+  transform-origin: 0 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  .beta-portfolio-root,
+  .beta-print-cv-root {
+    --primary: #0f172a !important;
+    --secondary: #334155 !important;
+    --bg: #ffffff !important;
+    --surface: #ffffff !important;
+    --text: #0f172a !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .beta-print-cv-root * {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .beta-print-cv-root [data-beta-surface="true"],
+  .beta-print-cv-root [data-beta-card],
+  .beta-print-cv-root #conclusion,
+  .beta-print-cv-root #conclusion .rounded-2xl,
+  .beta-print-cv-root #conclusion .rounded-xl,
+  .beta-print-cv-root [data-testid="beta-prompt-comparison"],
+  .beta-print-cv-root [data-testid="beta-prompt-comparison"] > div > div,
+  .beta-print-cv-root [data-testid="project-files-bar"] a,
+  .beta-print-cv-root [data-testid="project-files-bar"] span,
+  .beta-print-cv-root article,
+  .beta-print-cv-root footer,
+  .beta-portfolio-root article {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+  }
+
+  .beta-portfolio-root article,
+  .beta-print-cv-root [data-beta-surface="true"],
+  .beta-print-cv-root [data-beta-card] {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .beta-print-cv-root [data-beta-monogram="true"] {
+    background: #f1f5f9 !important;
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+  }
+
+  .beta-print-cv-root :is(h1, h2, h3, p, span, li, a, div):not(.no-print):not(.no-print *):not([data-media-badge="true"]),
+  .beta-print-cv-root [data-bullet-shape],
+  .beta-print-cv-root [data-bullet-shape] p,
+  .beta-print-cv-root #conclusion *,
+  .beta-print-cv-root footer * {
+    color: #0f172a !important;
+  }
+
+  .beta-print-cv-root [style*="border-color"] {
+    border-color: #cbd5e1 !important;
+  }
+
+  .beta-print-cv-root footer span,
+  .beta-print-cv-root footer div {
+    background: transparent !important;
+    background-color: transparent !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  .beta-print-cv-root [data-bullet-shape] li > span[aria-hidden="true"][style*="background"] {
+    background-color: #0f172a !important;
+  }
+
+  .beta-print-cv-root [data-section-type="skills"] [data-beta-card] .rounded-full.overflow-hidden {
+    background-color: #e2e8f0 !important;
+  }
+
+  .beta-print-cv-root [data-section-type="skills"] [data-beta-card] .rounded-full.overflow-hidden > div {
+    background-color: #334155 !important;
+  }
+
+  .beta-portfolio-root a {
+    text-decoration: underline;
+    transition: none !important;
+    animation: none !important;
+  }
+}

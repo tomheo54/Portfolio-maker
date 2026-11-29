@@ -1,0 +1,389 @@
+/* ==========================================================================
+ * Portfolio v2 (beta/effects) — Motion & Transition Engine Styles
+ * Scoped strictly to beta/effects selectors/attributes (zero global resets).
+ * ========================================================================== */
+
+/* --------------------------------------------------------------------------
+ * 1. Scroll Reveal ([data-beta-reveal])
+ * Supports both TopFolio `.is-in` and export-v2 `.is-revealed`, plus both
+ * per-element [data-beta-reveal="..."] and ancestor [data-reveal-style="..."].
+ * -------------------------------------------------------------------------- */
+
+[data-reveal-style="blur-fade"] [data-beta-reveal]:where(:not([data-beta-reveal="slide-up"]):not([data-beta-reveal="none"])),
+[data-beta-reveal="blur-fade"] {
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateY(24px);
+  transition:
+    opacity 650ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 650ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 650ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: var(--beta-reveal-delay, 0ms);
+  will-change: opacity, filter, transform;
+}
+
+[data-reveal-style="slide-up"] [data-beta-reveal]:where(:not([data-beta-reveal="blur-fade"]):not([data-beta-reveal="none"])),
+[data-beta-reveal="slide-up"] {
+  opacity: 0;
+  filter: none;
+  transform: translateY(24px);
+  transition:
+    opacity 600ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: var(--beta-reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+[data-beta-reveal].is-in,
+[data-beta-reveal].is-revealed,
+[data-reveal-style] [data-beta-reveal].is-in,
+[data-reveal-style] [data-beta-reveal].is-revealed {
+  opacity: 1;
+  filter: blur(0px);
+  transform: translateY(0);
+}
+
+[data-reveal-style="none"] [data-beta-reveal]:where(:not([data-beta-reveal="blur-fade"]):not([data-beta-reveal="slide-up"])),
+[data-beta-reveal="none"] {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition: none;
+  will-change: auto;
+}
+
+[data-beta-reveal][data-beta-resetting="true"],
+[data-beta-resetting="true"] {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* --------------------------------------------------------------------------
+ * 2. PageTransitionShell (.beta-transition-shell)
+ * Uses overflow-x: clip + alternating keyframes so repeated transitions
+ * re-trigger cleanly with 0px document horizontal overflow.
+ * -------------------------------------------------------------------------- */
+
+.beta-transition-shell {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+
+.beta-transition-inner {
+  width: 100%;
+  min-width: 0;
+}
+
+@keyframes betaSmoothScrollA {
+  from {
+    opacity: 0.92;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes betaSmoothScrollB {
+  from {
+    opacity: 0.92;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes betaFadeMorphA {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(8px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes betaFadeMorphB {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(8px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes betaSlideDeckA {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes betaSlideDeckB {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.beta-transition-inner[data-beta-transition="smooth-scroll"].is-entering-a {
+  animation: betaSmoothScrollA 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.beta-transition-inner[data-beta-transition="smooth-scroll"].is-entering-b {
+  animation: betaSmoothScrollB 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.beta-transition-inner[data-beta-transition="fade-morph"].is-entering-a {
+  animation: betaFadeMorphA 340ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.beta-transition-inner[data-beta-transition="fade-morph"].is-entering-b {
+  animation: betaFadeMorphB 340ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.beta-transition-inner[data-beta-transition="slide-deck"].is-entering-a {
+  animation: betaSlideDeckA 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.beta-transition-inner[data-beta-transition="slide-deck"].is-entering-b {
+  animation: betaSlideDeckB 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* --------------------------------------------------------------------------
+ * 3. HorizontalScrollStrip (.hsw / .beta-hsw) — TopFolio /ux.js pattern
+ * -------------------------------------------------------------------------- */
+
+.hsw,
+.beta-hsw {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.hsw-track {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  min-width: 0;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.hsw-track::-webkit-scrollbar {
+  display: none;
+}
+
+.hsw-track > * {
+  flex-shrink: 0;
+}
+
+.hsw.can-left .hsw-track,
+.beta-hsw.can-left .hsw-track {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 100%);
+}
+
+.hsw.can-right .hsw-track,
+.beta-hsw.can-right .hsw-track {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 0,
+    #000 calc(100% - 28px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    #000 0,
+    #000 calc(100% - 28px),
+    transparent 100%
+  );
+}
+
+.hsw.can-left.can-right .hsw-track,
+.beta-hsw.can-left.can-right .hsw-track {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 28px,
+    #000 calc(100% - 28px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 28px,
+    #000 calc(100% - 28px),
+    transparent 100%
+  );
+}
+
+.hsw-b {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  border: 1px solid rgba(28, 25, 23, 0.14);
+  background: rgba(255, 255, 255, 0.94);
+  color: #1c1917;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.hsw-b:hover {
+  background: #ffffff;
+  border-color: rgba(28, 25, 23, 0.28);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+}
+
+.hsw-b:focus-visible {
+  outline: 2px solid #92400e;
+  outline-offset: 2px;
+}
+
+.hsw-b.l {
+  left: 4px;
+}
+
+.hsw-b.r {
+  right: 4px;
+}
+
+.hsw-b[hidden] {
+  display: none !important;
+}
+
+@media (hover: none) {
+  .hsw-b {
+    display: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * 4. Card Elevation Hover Polish (hover-capable pointers only)
+ * -------------------------------------------------------------------------- */
+
+@media (hover: hover) {
+  [data-card-elevation="true"] [data-beta-card],
+  [data-card-elevation="enabled"] [data-beta-card],
+  [data-card-elevation="true"] .beta-card-elevation,
+  [data-card-elevation="enabled"] .beta-card-elevation {
+    transition:
+      transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 240ms ease;
+  }
+
+  [data-card-elevation="true"] [data-beta-card]:hover,
+  [data-card-elevation="enabled"] [data-beta-card]:hover,
+  [data-card-elevation="true"] .beta-card-elevation:hover,
+  [data-card-elevation="enabled"] .beta-card-elevation:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.14);
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * 5. Reduced Motion & Print Overrides
+ * -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  [data-beta-reveal],
+  [data-reveal-style] [data-beta-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+    will-change: auto !important;
+  }
+
+  .beta-transition-shell,
+  .beta-transition-inner,
+  .beta-transition-inner.is-entering-a,
+  .beta-transition-inner.is-entering-b {
+    animation: none !important;
+    transition: none !important;
+    filter: none !important;
+    transform: none !important;
+  }
+
+  .hsw-track {
+    scroll-behavior: auto !important;
+  }
+
+  [data-beta-card],
+  .beta-card-elevation {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+@media print {
+  [data-beta-reveal],
+  [data-reveal-style] [data-beta-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+
+  .beta-transition-shell,
+  .beta-transition-inner,
+  .beta-transition-inner.is-entering-a,
+  .beta-transition-inner.is-entering-b {
+    animation: none !important;
+    transition: none !important;
+    filter: none !important;
+    transform: none !important;
+  }
+
+  .hsw-b {
+    display: none !important;
+  }
+
+  [data-beta-card],
+  .beta-card-elevation {
+    transition: none !important;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+}

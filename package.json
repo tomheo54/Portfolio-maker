@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "extract:canva": "tsx src/scripts/extract-canva-template.ts",
     "generate:sample-docx": "tsx src/scripts/generate-sample-docx.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:beta": "playwright test --config=beta/playwright.config.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
