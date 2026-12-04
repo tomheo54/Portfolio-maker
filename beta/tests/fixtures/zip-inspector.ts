@@ -8,7 +8,11 @@ import {
   type PortfolioSourceManifest,
 } from '@/schema/portfolio-archive.schema';
 import type { BetaPortfolioDocument } from '@beta/core/types';
-import { attachErrorListeners } from './r3-isolation';
+import {
+  attachErrorListeners,
+  fulfillExternalUrlStub,
+  isKnownOfflineExternalStubUrl,
+} from './r3-isolation';
 
 export interface InspectedBetaZip {
   zip: JSZip;
@@ -177,6 +181,10 @@ export async function mountOfflineBetaZip(
       return;
     }
     externalBlockedUrls.push(reqUrl);
+    if (isKnownOfflineExternalStubUrl(reqUrl)) {
+      await fulfillExternalUrlStub(route);
+      return;
+    }
     await route.abort('blockedbyclient');
   });
 

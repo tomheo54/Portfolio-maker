@@ -1,4 +1,4 @@
-# Kiến trúc Portfolio v2 (`beta/`) & Bảng Đối chiếu TopFolio (`https://topfolio.net/#mau`)
+a# Kiến trúc Portfolio v2 (`beta/`) & Bảng Đối chiếu TopFolio (`https://topfolio.net/#mau`)
 
 > Tài liệu này ghi nhận Quyết định Kiến trúc (ADR) của phiên bản **Portfolio v2** trên nhánh git `portfolio-v2` trong thư mục `beta/`, đồng thời đối chiếu toàn bộ các mẫu, hiệu ứng, chuyển cảnh và luồng UX đã quan sát từ `https://topfolio.net/#mau` để chuyển hóa chuyên biệt cho nhu cầu **hồ sơ bài tập cá nhân** (`assignment portfolio`).
 

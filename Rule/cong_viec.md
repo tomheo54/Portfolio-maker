@@ -1,3 +1,9 @@
+> **[ARCHIVE / FROZEN LOG — DO NOT LOAD IN FULL]**  
+> File này là nhật ký thô lịch sử (kèm ảnh base64 và log hệ thống) từ giai đoạn trước `portfolio-v2` (4,638 dòng, ~16.7 MB).  
+> - **KHÔNG đọc toàn bộ file** vào ngữ cảnh AI (xem `Rule/09_h_ng_d_n_t_i_u_t_c_v_ai_context_edit_optimization.md`).  
+> - Tài liệu điều phối hiệu lực hiện tại: `Rule/00`–`10` và `beta/ARCHITECTURE_AND_TOPFOLIO.md` (nhánh `portfolio-v2` / thư mục `beta/`).
+
+---
 # Tách ảnh cho hai mục rule
 
 > đọc file handover trong rule fix ảnh ở 2 chỗ này giống nhau tách thành chọn 2 cái ảnh khác nhau đi

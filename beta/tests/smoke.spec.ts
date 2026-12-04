@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { installR3WriteGuard } from './fixtures/r3-isolation';
 
 const ROUTES = [
   { path: '/beta', landmarkTestId: 'beta-gallery-main' },
@@ -32,6 +33,7 @@ for (const viewport of VIEWPORTS) {
           pageErrors.push(err.message);
         });
 
+        const guard = await installR3WriteGuard(page);
         const response = await page.goto(route.path, {
           waitUntil: 'domcontentloaded',
         });
@@ -45,6 +47,7 @@ for (const viewport of VIEWPORTS) {
         }));
 
         expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth);
+        guard.assertZeroUnstubbedWrites();
         expect(consoleErrors).toEqual([]);
         expect(pageErrors).toEqual([]);
       });

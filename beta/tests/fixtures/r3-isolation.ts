@@ -30,6 +30,169 @@ const MAIN_APP_LS_KEYS = [
 
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
+const LOCAL_OR_OFFLINE_HOSTS = new Set([
+  '127.0.0.1',
+  'localhost',
+  '::1',
+  '[::1]',
+  'beta-offline.internal',
+]);
+
+const KNOWN_OFFLINE_EXTERNAL_STUB_HOSTS = new Set([
+  'youtube.com',
+  'www.youtube.com',
+  'youtu.be',
+  'vimeo.com',
+  'player.vimeo.com',
+  'drive.google.com',
+  'www.loom.com',
+  'example.com',
+]);
+
+const TRANSPARENT_PNG_1X1 = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+  'base64',
+);
+
+const externalStubbedPages = new WeakSet<Page>();
+
+export function isExternalHttpUrl(rawUrl: string): boolean {
+  if (!/^https?:\/\//i.test(rawUrl)) {
+    return false;
+  }
+  try {
+    const hostname = new URL(rawUrl).hostname.toLowerCase();
+    return !LOCAL_OR_OFFLINE_HOSTS.has(hostname);
+  } catch {
+    return false;
+  }
+}
+
+export function isKnownOfflineExternalStubUrl(rawUrl: string): boolean {
+  if (!/^https?:\/\//i.test(rawUrl)) {
+    return false;
+  }
+  try {
+    const hostname = new URL(rawUrl).hostname.toLowerCase();
+    return KNOWN_OFFLINE_EXTERNAL_STUB_HOSTS.has(hostname);
+  } catch {
+    return false;
+  }
+}
+
+export async function fulfillExternalUrlStub(route: Route): Promise<void> {
+  const req = route.request();
+  const resourceType = req.resourceType();
+  let pathname = '';
+  try {
+    pathname = new URL(req.url()).pathname.toLowerCase();
+  } catch {
+    pathname = req.url().toLowerCase();
+  }
+
+  const headers = { 'access-control-allow-origin': '*' };
+
+  if (resourceType === 'document') {
+    await route.fulfill({
+      status: 200,
+      headers,
+      contentType: 'text/html; charset=utf-8',
+      body: '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Offline Stub</title></head><body><div>Offline embed stub</div></body></html>',
+    });
+    return;
+  }
+
+  if (resourceType === 'stylesheet' || pathname.endsWith('.css')) {
+    await route.fulfill({
+      status: 200,
+      headers,
+      contentType: 'text/css; charset=utf-8',
+      body: '',
+    });
+    return;
+  }
+
+  if (resourceType === 'font' || /\.(woff2?|ttf|otf|eot)$/i.test(pathname)) {
+    await route.fulfill({
+      status: 200,
+      headers,
+      contentType: 'font/woff2',
+      body: Buffer.alloc(0),
+    });
+    return;
+  }
+
+  if (
+    resourceType === 'image' ||
+    /\.(svg|png|jpe?g|webp|gif|ico)$/i.test(pathname)
+  ) {
+    if (pathname.endsWith('.svg')) {
+      await route.fulfill({
+        status: 200,
+        headers,
+        contentType: 'image/svg+xml',
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>',
+      });
+      return;
+    }
+    await route.fulfill({
+      status: 200,
+      headers,
+      contentType: 'image/png',
+      body: TRANSPARENT_PNG_1X1,
+    });
+    return;
+  }
+
+  if (
+    resourceType === 'media' ||
+    /\.(mp4|webm|ogg|mov|m4v)$/i.test(pathname)
+  ) {
+    const contentType = pathname.endsWith('.webm')
+      ? 'video/webm'
+      : pathname.endsWith('.ogg')
+        ? 'video/ogg'
+        : pathname.endsWith('.mov')
+          ? 'video/quicktime'
+          : 'video/mp4';
+    await route.fulfill({
+      status: 200,
+      headers,
+      contentType,
+      body: Buffer.alloc(0),
+    });
+    return;
+  }
+
+  if (resourceType === 'script' || pathname.endsWith('.js')) {
+    await route.fulfill({
+      status: 200,
+      headers,
+      contentType: 'application/javascript; charset=utf-8',
+      body: '',
+    });
+    return;
+  }
+
+  await route.fulfill({
+    status: 200,
+    headers,
+    contentType: 'application/json; charset=utf-8',
+    body: '{}',
+  });
+}
+
+export async function installOfflineExternalStubs(page: Page): Promise<void> {
+  if (externalStubbedPages.has(page)) {
+    return;
+  }
+  externalStubbedPages.add(page);
+  await page.route(
+    (url) => isKnownOfflineExternalStubUrl(url.href),
+    fulfillExternalUrlStub,
+  );
+}
+
 /**
  * R3-SAFE-01: Blocks/aborts any unstubbed mutating call to `/api/portfolios*`,
  * `/api/docx-ingest*`, `/api/ai/**`, or `/api/batch*` so disk directories
@@ -41,6 +204,9 @@ export async function installR3WriteGuard(
     allowMockedRoutes?: boolean;
   },
 ): Promise<R3WriteGuardTracker> {
+  void options;
+  await installOfflineExternalStubs(page);
+
   const mutatingApiCalls: Array<{ method: string; url: string }> = [];
 
   const handleProtectedRoute = async (route: Route) => {
@@ -66,11 +232,8 @@ export async function installR3WriteGuard(
   await page.route('**/api/batch*', handleProtectedRoute);
   await page.route('**/api/docx-files*', handleProtectedRoute);
   await page.route('**/api/export*', handleProtectedRoute);
-
-  if (!options?.allowMockedRoutes) {
-    await page.route('**/api/docx-ingest*', handleProtectedRoute);
-    await page.route('**/api/ai/**', handleProtectedRoute);
-  }
+  await page.route('**/api/docx-ingest*', handleProtectedRoute);
+  await page.route('**/api/ai/**', handleProtectedRoute);
 
   return {
     mutatingApiCalls,
