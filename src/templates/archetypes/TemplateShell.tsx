@@ -83,6 +83,10 @@ function getFontStack(fontName: string): string {
       return 'var(--font-jakarta), "Plus Jakarta Sans", sans-serif';
     case "Space Grotesk":
       return 'var(--font-space-grotesk), "Space Grotesk", var(--font-jakarta), sans-serif';
+    case "Cormorant Garamond":
+      return 'var(--font-cormorant), "Cormorant Garamond", Georgia, serif';
+    case "Bricolage Grotesque":
+      return 'var(--font-bricolage), "Bricolage Grotesque", sans-serif';
     case "Merriweather":
       return 'var(--font-merriweather), "Merriweather", Georgia, serif';
     default:
@@ -182,6 +186,20 @@ export function TemplateShell({
       ? root.querySelectorAll(`.${revealClass}`)
       : [];
 
+    revealElements.forEach((element, index) => {
+      if (element instanceof HTMLElement) {
+        element.style.setProperty(
+          "--reveal-delay",
+          `${Math.min(index * 50, 350)}ms`,
+        );
+      }
+    });
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      revealElements.forEach((element) => element.classList.add("is-revealed"));
+      return;
+    }
+
     if (revealClass && typeof IntersectionObserver === "undefined") {
       revealElements.forEach((el) => el.classList.add("is-revealed"));
       return;
@@ -216,15 +234,23 @@ export function TemplateShell({
     const root = portfolioRootRef.current;
     if (!root || !theme.effects?.enableParallax) return;
 
+    const motionPreference = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    );
     const mainContainer = root.closest("main");
     const scrollTarget =
       mainContainer && mainContainer.scrollHeight > mainContainer.clientHeight
         ? mainContainer
         : window;
     let frame = 0;
+    let active = false;
     const updateParallax = () => {
       cancelAnimationFrame(frame);
+      frame = 0;
+      if (motionPreference.matches) return;
       frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (motionPreference.matches) return;
         const scrollPosition =
           scrollTarget instanceof HTMLElement
             ? scrollTarget.scrollTop
@@ -233,15 +259,40 @@ export function TemplateShell({
         root.style.setProperty("--portfolio-parallax-offset", `${offset}px`);
       });
     };
-
-    updateParallax();
-    scrollTarget.addEventListener("scroll", updateParallax, { passive: true });
-    window.addEventListener("resize", updateParallax);
-    return () => {
+    const stopParallax = () => {
       cancelAnimationFrame(frame);
-      scrollTarget.removeEventListener("scroll", updateParallax);
-      window.removeEventListener("resize", updateParallax);
+      frame = 0;
+      if (active) {
+        scrollTarget.removeEventListener("scroll", updateParallax);
+        window.removeEventListener("resize", updateParallax);
+        active = false;
+      }
       root.style.removeProperty("--portfolio-parallax-offset");
+    };
+    const startParallax = () => {
+      if (active || motionPreference.matches) return;
+      active = true;
+      scrollTarget.addEventListener("scroll", updateParallax, {
+        passive: true,
+      });
+      window.addEventListener("resize", updateParallax);
+      updateParallax();
+    };
+    const handleMotionPreferenceChange = (
+      event: MediaQueryListEvent,
+    ) => {
+      if (event.matches) stopParallax();
+      else startParallax();
+    };
+
+    motionPreference.addEventListener("change", handleMotionPreferenceChange);
+    startParallax();
+    return () => {
+      motionPreference.removeEventListener(
+        "change",
+        handleMotionPreferenceChange,
+      );
+      stopParallax();
     };
   }, [theme.effects?.enableParallax]);
 

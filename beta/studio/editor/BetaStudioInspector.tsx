@@ -8,11 +8,15 @@ import { EducationExperienceInspectorPanel } from './EducationExperienceInspecto
 import { HeroInspectorPanel } from './HeroInspectorPanel';
 import { MotionInspectorPanel } from './MotionInspectorPanel';
 import { ProjectsInspectorPanel } from './ProjectsInspectorPanel';
+import { SectionAppearanceInspectorPanel } from './SectionAppearanceInspectorPanel';
 import { SkillsInspectorPanel } from './SkillsInspectorPanel';
+import { ThemeInspectorPanel } from './ThemeInspectorPanel';
 
 const SECTION_TABS: ReadonlyArray<{ type: string; label: string }> = [
   { type: 'hero', label: 'Mở đầu' },
   { type: 'about', label: 'Giới thiệu' },
+  { type: 'education', label: 'Học vấn' },
+  { type: 'experience', label: 'Kinh nghiệm' },
   { type: 'skills', label: 'Kỹ năng' },
   { type: 'projects', label: 'Bài tập' },
   { type: 'contact', label: 'Lời kết & LH' },
@@ -56,12 +60,28 @@ export function BetaStudioInspector() {
 
   const activeSection = document.base.sections[resolvedIndex];
 
+  function reorderProject(projectId: string, delta: number) {
+    if (activeSection?.type !== 'projects') return;
+    const from = activeSection.projects.findIndex(
+      (project) => project.id === projectId,
+    );
+    const to = from + delta;
+    if (from < 0 || to < 0 || to >= activeSection.projects.length) return;
+    const projects = [...activeSection.projects];
+    const [project] = projects.splice(from, 1);
+    if (!project) return;
+    projects.splice(to, 0, project);
+    updateSection(resolvedIndex, { ...activeSection, projects });
+  }
+
   return (
     <aside
       data-testid="beta-studio-inspector"
       data-active-section={activeSectionId}
       className="min-w-0 space-y-4 rounded-2xl border border-stone-200 bg-white p-4 shadow-xs lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto"
     >
+      <ThemeInspectorPanel />
+
       {/* Always-accessible Motion & Transition panel (`T1-STU-06`) */}
       <MotionInspectorPanel />
 
@@ -89,6 +109,14 @@ export function BetaStudioInspector() {
       </div>
 
       {/* Active Section Inspector */}
+      {activeSection && (
+        <SectionAppearanceInspectorPanel
+          section={activeSection}
+          theme={document.base.theme}
+          onChange={(next) => updateSection(resolvedIndex, next)}
+        />
+      )}
+
       {activeSection?.type === 'hero' && (
         <HeroInspectorPanel
           section={activeSection}
@@ -116,6 +144,7 @@ export function BetaStudioInspector() {
           selectedProjectId={selectedProjectId}
           onSelectProject={setSelectedProjectId}
           onUpdateProject={updateProject}
+          onReorderProject={reorderProject}
         />
       )}
 

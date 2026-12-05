@@ -570,7 +570,7 @@ test.describe('@beta-e2e @tier1 Tier 1 — Guided Creation Wizard & Split-Screen
     expect(pageErrors).toEqual([]);
   });
 
-  test('T1-STU-07: Client-side ZIP Export ("Xuất ZIP"), HTML Export, and Print PDF generate valid offline artifacts with motion parity', async ({
+  test('T1-STU-07: Local website ZIP, HTML Export, and Print PDF generate valid offline artifacts with motion parity', async ({
     page,
   }) => {
     const { consoleErrors, pageErrors } = attachErrorListeners(page);

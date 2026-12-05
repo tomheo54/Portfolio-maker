@@ -3,6 +3,7 @@
 import React, { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Lock, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
+import { LoginMotion } from '@/components/motion/LoginMotion';
 
 function StudioLoginForm() {
   const router = useRouter();
@@ -104,7 +105,9 @@ export default function StudioLoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#FFF3E6] px-4 text-[#3E2723]">
       <Suspense fallback={<Loader2 className="h-8 w-8 animate-spin text-[#A96B54]" />}>
-        <StudioLoginForm />
+        <LoginMotion>
+          <StudioLoginForm />
+        </LoginMotion>
       </Suspense>
     </div>
   );

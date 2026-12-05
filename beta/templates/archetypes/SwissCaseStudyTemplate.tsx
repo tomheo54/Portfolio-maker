@@ -28,6 +28,7 @@ import {
   BetaConclusionAndFooter,
   BetaEducationBlock,
   BetaExperienceBlock,
+  BetaHeroEditableText,
   BetaSectionWrapper,
   BetaSkillsBlock,
 } from '../shared/BetaSectionBlocks';
@@ -186,6 +187,8 @@ export function SwissCaseStudyTemplate({
               <BetaSectionWrapper
                 key={`hero-${idx}`}
                 type="hero"
+                section={hero}
+                theme={theme}
                 sectionIndex={idx}
                 miniatureMode={miniatureMode}
                 activeSectionType={activeSectionType}
@@ -213,7 +216,14 @@ export function SwissCaseStudyTemplate({
                           style={{ color: theme.primaryColor }}
                         >
                           <span className="h-2.5 w-2.5 shrink-0" style={{ backgroundColor: theme.primaryColor }} />
-                          <span className="truncate">{hero.headline.trim()}</span>
+                          <BetaHeroEditableText
+                            section={hero}
+                            sectionIndex={idx}
+                            field="headline"
+                            value={hero.headline.trim()}
+                            ariaLabel="Tiêu đề mở đầu"
+                            testId="beta-inline-edit-hero-headline"
+                          />
                         </div>
                       )}
 
@@ -221,18 +231,40 @@ export function SwissCaseStudyTemplate({
                         className="break-words text-4xl font-black uppercase leading-none tracking-tight sm:text-6xl"
                         style={{ fontFamily: 'var(--font-heading)' }}
                       >
-                        {hero.fullName}
+                        <BetaHeroEditableText
+                          section={hero}
+                          sectionIndex={idx}
+                          field="fullName"
+                          value={hero.fullName}
+                          ariaLabel="Họ và tên"
+                          testId="beta-inline-edit-hero-name"
+                        />
                       </h1>
 
                       <p
                         className="font-mono text-sm font-bold uppercase tracking-wider sm:text-base"
                         style={{ color: theme.primaryColor }}
                       >
-                        {hero.roleTitle}
+                        <BetaHeroEditableText
+                          section={hero}
+                          sectionIndex={idx}
+                          field="roleTitle"
+                          value={hero.roleTitle}
+                          ariaLabel="Chức danh"
+                          testId="beta-inline-edit-hero-role"
+                        />
                       </p>
 
                       <p className="whitespace-pre-line break-words text-sm leading-relaxed opacity-90 sm:text-base">
-                        {hero.shortBio}
+                        <BetaHeroEditableText
+                          section={hero}
+                          sectionIndex={idx}
+                          field="shortBio"
+                          value={hero.shortBio}
+                          ariaLabel="Giới thiệu ngắn"
+                          testId="beta-inline-edit-hero-bio"
+                          multiline
+                        />
                       </p>
 
                       {hero.ctaButtons.length > 0 && (
@@ -358,6 +390,8 @@ export function SwissCaseStudyTemplate({
               <BetaSectionWrapper
                 key={`projects-${idx}`}
                 type="projects"
+                section={projSec}
+                theme={theme}
                 sectionIndex={idx}
                 miniatureMode={miniatureMode}
                 activeSectionType={activeSectionType}

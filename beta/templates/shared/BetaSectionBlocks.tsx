@@ -31,6 +31,7 @@ import type {
   ThemeConfig,
 } from '@beta/core/types';
 import { BlurFadeReveal, StaggerGroup, useBetaMotion } from '@beta/effects';
+import { SectionMotif } from '@/components/visual-primitives/BackgroundIllustrationLayer';
 import { DEFAULT_CONCLUSION_CONFIG } from '@/templates/blocks/conclusion-defaults';
 import { BetaBulletList } from './BetaBulletList';
 import {
@@ -40,6 +41,8 @@ import {
 } from './BetaMediaRenderer';
 import { BetaPromptComparisonCard } from './BetaPromptComparisonCard';
 import { safeCssColor, safeFontFamily, safeHref, safeImgSrc } from './sanitize';
+import { BetaInlineEditableText } from './BetaInlineEditableText';
+import { useBetaInlineEdit } from './BetaInlineEditContext';
 
 export interface BetaSectionCommonProps {
   theme: ThemeConfig;
@@ -49,8 +52,90 @@ export interface BetaSectionCommonProps {
   onSelectSection?: (type: PortfolioSection['type'], index?: number) => void;
 }
 
+type BetaHeroEditableTextProps = {
+  section: HeroSection;
+  sectionIndex: number;
+  value: string;
+  ariaLabel: string;
+  testId: string;
+  multiline?: boolean;
+} & (
+  | { field: 'quickTag'; itemIndex: number }
+  | {
+      field: 'headline' | 'fullName' | 'roleTitle' | 'shortBio';
+      itemIndex?: never;
+    }
+);
+
+export function BetaHeroEditableText({
+  section,
+  sectionIndex,
+  field,
+  itemIndex,
+  value,
+  ariaLabel,
+  testId,
+  multiline = false,
+}: BetaHeroEditableTextProps) {
+  const { updateSection } = useBetaInlineEdit();
+  return (
+    <BetaInlineEditableText
+      value={value}
+      ariaLabel={ariaLabel}
+      testId={testId}
+      multiline={multiline}
+      onSave={(nextValue) => {
+        if (field === 'quickTag') {
+          const quickTags = section.quickTags
+            .map((tag, index) =>
+              index === itemIndex ? nextValue.trim() : tag,
+            )
+            .filter(Boolean);
+          updateSection?.(sectionIndex, { ...section, quickTags });
+          return;
+        }
+        updateSection?.(sectionIndex, { ...section, [field]: nextValue });
+      }}
+    />
+  );
+}
+
+function getSectionTheme(
+  theme: ThemeConfig,
+  section: PortfolioSection,
+): ThemeConfig {
+  return {
+    ...theme,
+    primaryColor:
+      safeCssColor(section.accentColor, theme.primaryColor) ??
+      theme.primaryColor,
+    surfaceColor:
+      safeCssColor(section.surfaceColor, theme.surfaceColor) ??
+      theme.surfaceColor,
+    textColor:
+      safeCssColor(section.textColor, theme.textColor) ?? theme.textColor,
+    headingFont:
+      safeFontFamily(section.headingFont, theme.headingFont) ??
+      theme.headingFont,
+    bodyFont:
+      safeFontFamily(section.bodyFont, theme.bodyFont) ?? theme.bodyFont,
+  };
+}
+
+function getSectionHeadingStyle(
+  section: PortfolioSection,
+  theme: ThemeConfig,
+): React.CSSProperties {
+  return {
+    color: safeCssColor(section.headingColor, theme.textColor),
+    fontFamily: safeFontFamily(section.headingFont, 'var(--font-heading)'),
+  };
+}
+
 export function BetaSectionWrapper({
   type,
+  section,
+  theme,
   sectionIndex,
   miniatureMode = false,
   activeSectionType,
@@ -59,6 +144,8 @@ export function BetaSectionWrapper({
   children,
 }: {
   type: PortfolioSection['type'];
+  section?: PortfolioSection;
+  theme?: ThemeConfig;
   sectionIndex: number;
   miniatureMode?: boolean;
   activeSectionType?: string | null;
@@ -69,31 +156,75 @@ export function BetaSectionWrapper({
   const { config } = useBetaMotion();
   const isActive = !miniatureMode && activeSectionType === type;
   const delayMs = miniatureMode ? 0 : Math.min(sectionIndex, 8) * config.staggerMs;
+  const sectionTheme =
+    section && theme ? getSectionTheme(theme, section) : theme;
 
   return (
     <div
       id={`beta-sec-${type}`}
       data-testid={!miniatureMode ? `beta-canvas-section-${type}` : undefined}
       data-section-type={type}
+      data-section-motif={section?.motif ?? 'none'}
       data-active-section={isActive ? 'true' : undefined}
       onClick={() => {
         if (!miniatureMode) {
           onSelectSection?.(type, sectionIndex);
         }
       }}
-      className={`min-w-0 scroll-mt-24 transition-shadow ${
+      style={
+        section
+          ? {
+              backgroundColor: safeCssColor(section.backgroundColor),
+              color: safeCssColor(section.textColor, sectionTheme?.textColor),
+              fontFamily: safeFontFamily(
+                section.bodyFont,
+                sectionTheme?.bodyFont,
+              ),
+            }
+          : undefined
+      }
+      className={`relative isolate min-w-0 scroll-mt-24 transition-shadow ${
         isActive ? 'ring-2 ring-amber-500/60 ring-offset-2 rounded-2xl' : ''
       } ${className}`}
     >
+      {section?.motif && section.motif !== 'none' && sectionTheme && (
+        <SectionMotif
+          presetId={section.motif}
+          primaryColor={sectionTheme.primaryColor}
+          opacity={0.22}
+          className="absolute inset-0"
+        />
+      )}
       <BlurFadeReveal
         as="section"
         id={type}
         delayMs={delayMs}
         revealStyle={miniatureMode ? 'none' : undefined}
-        className="min-w-0"
+        className="relative z-10 min-w-0"
       >
         {children}
       </BlurFadeReveal>
+      {!miniatureMode &&
+        sectionTheme &&
+        section?.tags &&
+        section.tags.length > 0 && (
+          <ul className="relative z-10 mx-auto flex max-w-6xl flex-wrap gap-2 px-4 pb-6 sm:px-6 lg:px-8">
+            {section.tags.map((tag, index) => (
+              <li
+                key={`${tag}-${index}`}
+                data-testid="beta-section-tag"
+                className="rounded-full border px-3 py-1 text-[11px] font-semibold"
+                style={{
+                  borderColor: sectionTheme.primaryColor,
+                  color: sectionTheme.primaryColor,
+                  backgroundColor: `${sectionTheme.primaryColor}10`,
+                }}
+              >
+                #{tag.replace(/^#+/, '')}
+              </li>
+            ))}
+          </ul>
+        )}
     </div>
   );
 }
@@ -166,20 +297,28 @@ export function BetaAvatarDisplay({
 
 export function BetaHeroBlock({
   section,
-  theme,
+  theme: baseTheme,
   sectionIndex,
   miniatureMode,
   activeSectionType,
   onSelectSection,
 }: BetaSectionCommonProps & { section: HeroSection }) {
+  const theme = getSectionTheme(baseTheme, section);
   const hasHeadline = Boolean(section.headline?.trim());
   const showAvatar = section.showAvatar !== false;
   const mediaPos =
     section.mediaPosition ?? (section.layoutInverted ? 'left' : 'right');
+  const { updateSection } = useBetaInlineEdit();
+
+  function updateHero(patch: Partial<HeroSection>) {
+    updateSection?.(sectionIndex, { ...section, ...patch });
+  }
 
   return (
     <BetaSectionWrapper
       type="hero"
+      section={section}
+      theme={theme}
       sectionIndex={sectionIndex}
       miniatureMode={miniatureMode}
       activeSectionType={activeSectionType}
@@ -212,15 +351,29 @@ export function BetaHeroBlock({
                   backgroundColor: `${theme.primaryColor}0E`,
                 }}
               >
-                <span className="truncate">{section.headline.trim()}</span>
+                <BetaInlineEditableText
+                  value={section.headline.trim()}
+                  ariaLabel="Tiêu đề mở đầu"
+                  testId="beta-inline-edit-hero-headline"
+                  onSave={(headline) => updateHero({ headline })}
+                />
               </div>
             )}
 
             <h1
               className="break-words text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl"
-              style={{ fontFamily: 'var(--font-heading)', color: theme.textColor }}
+              style={{
+                ...getSectionHeadingStyle(section, theme),
+                color: safeCssColor(section.headingColor, theme.textColor),
+              }}
             >
-              {section.fullName}
+              <BetaInlineEditableText
+                value={section.fullName}
+                ariaLabel="Họ và tên"
+                testId="beta-inline-edit-hero-name"
+                placeholder="Nhập họ và tên"
+                onSave={(fullName) => updateHero({ fullName })}
+              />
             </h1>
 
             {section.roleTitle && (
@@ -228,13 +381,26 @@ export function BetaHeroBlock({
                 className="break-words text-base font-semibold sm:text-lg"
                 style={{ color: theme.primaryColor }}
               >
-                {section.roleTitle}
+                <BetaInlineEditableText
+                  value={section.roleTitle}
+                  ariaLabel="Chức danh"
+                  testId="beta-inline-edit-hero-role"
+                  placeholder="Nhập chức danh"
+                  onSave={(roleTitle) => updateHero({ roleTitle })}
+                />
               </p>
             )}
 
             {section.shortBio && (
               <p className="whitespace-pre-line break-words text-sm leading-relaxed opacity-90 sm:text-base">
-                {section.shortBio}
+                <BetaInlineEditableText
+                  value={section.shortBio}
+                  ariaLabel="Giới thiệu ngắn"
+                  testId="beta-inline-edit-hero-bio"
+                  multiline
+                  placeholder="Nhập phần giới thiệu ngắn"
+                  onSave={(shortBio) => updateHero({ shortBio })}
+                />
               </p>
             )}
 
@@ -249,7 +415,18 @@ export function BetaHeroBlock({
                       backgroundColor: theme.surfaceColor,
                     }}
                   >
-                    {tag}
+                    <BetaInlineEditableText
+                      value={tag}
+                      ariaLabel={`Thẻ mở đầu ${idx + 1}`}
+                      testId={`beta-inline-edit-hero-tag-${idx}`}
+                      onSave={(value) =>
+                        updateHero({
+                          quickTags: section.quickTags.map((current, index) =>
+                            index === idx ? value.trim() : current,
+                          ).filter(Boolean),
+                        })
+                      }
+                    />
                   </span>
                 ))}
               </div>
@@ -318,13 +495,15 @@ export function BetaHeroBlock({
 
 export function BetaAboutBlock({
   section,
-  theme,
+  theme: baseTheme,
   doc,
   sectionIndex,
   miniatureMode,
   activeSectionType,
   onSelectSection,
 }: BetaSectionCommonProps & { section: AboutSection; doc: PortfolioDocument }) {
+  const theme = getSectionTheme(baseTheme, section);
+  const { updateSection } = useBetaInlineEdit();
   const showAvatar = section.showAvatar !== false;
   const heroSec = doc.sections.find((s): s is HeroSection => s.type === 'hero');
   const rawAvatarUrl = doc.profileOwner?.avatarUrl || heroSec?.avatar?.url;
@@ -339,10 +518,252 @@ export function BetaAboutBlock({
   const learningGoals = section.learningGoals || doc.profileOwner?.learningGoals;
   const portfolioObjective =
     section.portfolioObjective || doc.profileOwner?.portfolioObjective;
+  const updateAbout = (patch: Partial<AboutSection>) => {
+    if (updateSection) {
+      updateSection(sectionIndex, { ...section, ...patch });
+    }
+  };
+  const cardIds = [
+    'contact',
+    'education',
+    'learningGoals',
+    'portfolioObjective',
+  ] as const;
+  type AboutCardId = (typeof cardIds)[number];
+  type AboutCardPosition = NonNullable<AboutSection['cardPositions']>[string];
+  const defaultCardPositions: Record<AboutCardId, AboutCardPosition> = {
+    contact: { column: 0, row: 0, width: 7, height: 5 },
+    education: { column: 7, row: 0, width: 5, height: 3 },
+    learningGoals: { column: 7, row: 3, width: 5, height: 4 },
+    portfolioObjective: { column: 0, row: 5, width: 7, height: 3 },
+  };
+  const layout = section.variant ?? 'story-card';
+  const freeLayout = Boolean(section.cardPositions);
+  const positions: Record<AboutCardId, AboutCardPosition> = {
+    contact: {
+      ...defaultCardPositions.contact,
+      ...section.cardPositions?.contact,
+    },
+    education: {
+      ...defaultCardPositions.education,
+      ...section.cardPositions?.education,
+    },
+    learningGoals: {
+      ...defaultCardPositions.learningGoals,
+      ...section.cardPositions?.learningGoals,
+    },
+    portfolioObjective: {
+      ...defaultCardPositions.portfolioObjective,
+      ...section.cardPositions?.portfolioObjective,
+    },
+  };
+  const placedPositions: Partial<Record<AboutCardId, AboutCardPosition>> = {};
+  const positionOrder = [...cardIds].sort(
+    (first, second) => positions[first].row - positions[second].row,
+  );
+  for (const id of positionOrder) {
+    const position = positions[id];
+    position.width = Math.max(1, Math.min(12, position.width));
+    position.height = Math.max(1, Math.min(12, position.height));
+    position.column = Math.max(0, Math.min(12 - position.width, position.column));
+    position.row = Math.max(0, Math.min(100 - position.height, position.row));
+    while (
+      Object.values(placedPositions).some(
+        (other) =>
+          position.column < other.column + other.width &&
+          position.column + position.width > other.column &&
+          position.row < other.row + other.height &&
+          position.row + position.height > other.row,
+      ) &&
+      position.row < 100 - position.height
+    ) {
+      position.row += 1;
+    }
+    placedPositions[id] = position;
+  }
+
+  const availableCards: Record<AboutCardId, React.ReactNode> = {
+    contact: (
+      <div className="space-y-1.5 text-xs opacity-90">
+        {!hidden.has('email') && section.contactInfo.email && (
+          <p className="break-all">
+            <BetaInlineEditableText
+              value={section.contactInfo.email}
+              ariaLabel="Email liên hệ"
+              testId="beta-inline-edit-about-email"
+              onSave={(email) =>
+                updateAbout({
+                  contactInfo: { ...section.contactInfo, email },
+                })
+              }
+            />
+          </p>
+        )}
+        {!hidden.has('phone') && section.contactInfo.phone && (
+          <p>
+            <BetaInlineEditableText
+              value={section.contactInfo.phone}
+              ariaLabel="Số điện thoại"
+              testId="beta-inline-edit-about-phone"
+              onSave={(phone) =>
+                updateAbout({
+                  contactInfo: { ...section.contactInfo, phone },
+                })
+              }
+            />
+          </p>
+        )}
+        {!hidden.has('location') && section.contactInfo.location && (
+          <p>
+            <BetaInlineEditableText
+              value={section.contactInfo.location}
+              ariaLabel="Địa điểm"
+              testId="beta-inline-edit-about-location"
+              onSave={(location) =>
+                updateAbout({
+                  contactInfo: { ...section.contactInfo, location },
+                })
+              }
+            />
+          </p>
+        )}
+        {!hidden.has('website') && section.contactInfo.website && (
+          <a
+            href={safeHref(section.contactInfo.website)}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(event) => event.stopPropagation()}
+            className="break-all underline"
+          >
+            {section.contactInfo.website}
+          </a>
+        )}
+        {section.contactInfo.customItems?.map((item) => (
+          <p key={item.id} className="break-all">
+            {item.label}: {item.value}
+          </p>
+        ))}
+      </div>
+    ),
+    education: (
+      <div className="space-y-1 text-xs">
+        {section.educationSchool && (
+          <p className="font-semibold">
+            <BetaInlineEditableText
+              value={section.educationSchool}
+              ariaLabel="Trường đào tạo"
+              testId="beta-inline-edit-about-education-school"
+              onSave={(educationSchool) => updateAbout({ educationSchool })}
+            />
+          </p>
+        )}
+        {section.educationDegree && (
+          <p className="opacity-80">
+            <BetaInlineEditableText
+              value={section.educationDegree}
+              ariaLabel="Chuyên ngành đào tạo"
+              testId="beta-inline-edit-about-education-degree"
+              onSave={(educationDegree) => updateAbout({ educationDegree })}
+            />
+          </p>
+        )}
+        {section.educationPeriod && (
+          <p className="text-[11px] opacity-65">
+            <BetaInlineEditableText
+              value={section.educationPeriod}
+              ariaLabel="Thời gian đào tạo"
+              testId="beta-inline-edit-about-education-period"
+              onSave={(educationPeriod) => updateAbout({ educationPeriod })}
+            />
+          </p>
+        )}
+      </div>
+    ),
+    learningGoals: (
+      <p className="whitespace-pre-line break-words text-xs leading-relaxed opacity-90">
+        <BetaInlineEditableText
+          value={learningGoals ?? ''}
+          ariaLabel="Mục tiêu học tập"
+          testId="beta-inline-edit-about-learning-goals"
+          multiline
+          onSave={(nextLearningGoals) =>
+            updateAbout({ learningGoals: nextLearningGoals })
+          }
+        />
+      </p>
+    ),
+    portfolioObjective: (
+      <p className="whitespace-pre-line break-words text-xs leading-relaxed opacity-90">
+        <BetaInlineEditableText
+          value={portfolioObjective ?? ''}
+          ariaLabel="Mục tiêu Portfolio"
+          testId="beta-inline-edit-about-portfolio-objective"
+          multiline
+          onSave={(nextPortfolioObjective) =>
+            updateAbout({ portfolioObjective: nextPortfolioObjective })
+          }
+        />
+      </p>
+    ),
+  };
+  const cardTitles: Record<AboutCardId, string> = {
+    contact: section.cardTitles?.contact || 'Thông tin liên hệ',
+    education: section.cardTitles?.education || 'Đào tạo',
+    learningGoals: section.cardTitles?.learningGoals || 'Mục tiêu học tập',
+    portfolioObjective:
+      section.cardTitles?.portfolioObjective || 'Mục tiêu Portfolio',
+  };
+  const visibleCardIds = cardIds.filter(
+    (id) =>
+      id === 'contact' ||
+      (id === 'education' &&
+        Boolean(
+          section.educationSchool ||
+            section.educationDegree ||
+            section.educationPeriod,
+        )) ||
+      (id === 'learningGoals' && Boolean(learningGoals)) ||
+      (id === 'portfolioObjective' && Boolean(portfolioObjective)),
+  );
+  const orderedCardIds = [
+    ...(section.cardOrder ?? []).filter(
+      (id): id is AboutCardId =>
+        cardIds.includes(id as AboutCardId) && visibleCardIds.includes(id as AboutCardId),
+    ),
+    ...visibleCardIds.filter((id) => !section.cardOrder?.includes(id)),
+  ];
+  const frameClasses: Record<string, string> = {
+    soft: 'rounded-2xl border p-4 shadow-sm',
+    glass: 'rounded-3xl border p-4 shadow-md backdrop-blur-md',
+    outline: 'rounded-2xl border-2 p-4',
+    editorial: 'rounded-none border-y-0 border-r-0 border-l-4 p-4',
+    elevated: 'rounded-3xl border p-5 shadow-lg',
+    dashed: 'rounded-2xl border-2 border-dashed p-4',
+  };
+  const gridClasses: Record<string, string> = {
+    'story-card': 'grid-cols-1',
+    'two-column-bio': 'grid-cols-1 md:grid-cols-2',
+    'bento-facts': 'grid-cols-1 md:grid-cols-12',
+    'editorial-poster': 'grid-cols-1',
+    'profile-dashboard': 'grid-cols-1 md:grid-cols-2',
+    spotlight: 'grid-cols-1',
+    tabs: 'grid-cols-1 md:grid-cols-2',
+    grid: 'grid-cols-1 md:grid-cols-2',
+    timeline: 'grid-cols-1 border-l-2 pl-4',
+    cards: 'grid-cols-1 md:grid-cols-2',
+    organic: 'grid-cols-1 md:grid-cols-2',
+    'medical-license': 'grid-cols-1 md:grid-cols-2',
+    'clinical-dossier': 'grid-cols-1 md:grid-cols-2',
+    'creator-profile': 'grid-cols-1 md:grid-cols-2',
+    'academic-cv': 'grid-cols-1 md:grid-cols-2',
+    'pedagogical-journal': 'grid-cols-1 md:grid-cols-2',
+  };
 
   return (
     <BetaSectionWrapper
       type="about"
+      section={section}
+      theme={theme}
       sectionIndex={sectionIndex}
       miniatureMode={miniatureMode}
       activeSectionType={activeSectionType}
@@ -358,9 +779,14 @@ export function BetaAboutBlock({
           </div>
           <h2
             className="mt-1 break-words text-2xl font-bold sm:text-3xl"
-            style={{ fontFamily: 'var(--font-heading)' }}
+            style={getSectionHeadingStyle(section, theme)}
           >
-            {section.title}
+            <BetaInlineEditableText
+              value={section.title}
+              ariaLabel="Tiêu đề mục giới thiệu"
+              testId="beta-inline-edit-about-title"
+              onSave={(title) => updateAbout({ title })}
+            />
           </h2>
         </div>
 
@@ -403,7 +829,13 @@ export function BetaAboutBlock({
             }`}
           >
             <p className="w-full whitespace-pre-line break-words text-sm leading-relaxed opacity-90 sm:text-base">
-              {section.biography}
+              <BetaInlineEditableText
+                value={section.biography}
+                ariaLabel="Tiểu sử / Giới thiệu"
+                testId="beta-inline-edit-about-biography"
+                multiline
+                onSave={(biography) => updateAbout({ biography })}
+              />
             </p>
 
             {section.highlights.length > 0 && (
@@ -430,121 +862,101 @@ export function BetaAboutBlock({
               </div>
             )}
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div
-                data-beta-card=""
-                className="min-w-0 rounded-xl border p-4 space-y-2"
-                style={{
-                  borderColor: `${theme.primaryColor}25`,
-                  backgroundColor: theme.surfaceColor,
-                }}
-              >
-                <div
-                  className="text-xs font-bold uppercase tracking-wider"
-                  style={{ color: theme.primaryColor }}
-                >
-                  {section.cardTitles?.contact || 'Thông tin liên hệ'}
-                </div>
-                <div className="space-y-1.5 text-xs opacity-90">
-                  {!hidden.has('email') && section.contactInfo.email && (
-                    <div className="flex items-center gap-2 break-all">
-                      <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>{section.contactInfo.email}</span>
-                    </div>
-                  )}
-                  {!hidden.has('phone') && section.contactInfo.phone && (
-                    <div className="flex items-center gap-2">
-                      <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>{section.contactInfo.phone}</span>
-                    </div>
-                  )}
-                  {!hidden.has('location') && section.contactInfo.location && (
-                    <div className="flex items-center gap-2">
-                      <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>{section.contactInfo.location}</span>
-                    </div>
-                  )}
-                  {section.contactInfo.customItems?.map((ci) => (
-                    <div key={ci.id} className="flex items-center gap-2 break-all">
-                      <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      {ci.href ? (
-                        <a
-                          href={safeHref(ci.href)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                          className="underline"
-                        >
-                          {ci.label}: {ci.value}
-                        </a>
-                      ) : (
-                        <span>
-                          {ci.label}: {ci.value}
-                        </span>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {(section.educationSchool ||
-                section.educationDegree ||
-                learningGoals ||
-                portfolioObjective) && (
-                <div
-                  data-beta-card=""
-                  className="min-w-0 rounded-xl border p-4 space-y-2"
-                  style={{
-                    borderColor: `${theme.primaryColor}25`,
-                    backgroundColor: theme.surfaceColor,
-                  }}
-                >
-                  {section.educationSchool && (
-                    <div>
-                      <div
-                        className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider"
-                        style={{ color: theme.primaryColor }}
-                      >
-                        <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{section.cardTitles?.education || 'Đào tạo'}</span>
-                      </div>
-                      <div className="mt-1 text-xs font-semibold">
-                        {section.educationSchool}
-                      </div>
-                      {section.educationDegree && (
-                        <div className="text-xs opacity-80">{section.educationDegree}</div>
-                      )}
-                      {section.educationPeriod && (
-                        <div className="text-[11px] opacity-65">{section.educationPeriod}</div>
-                      )}
-                    </div>
-                  )}
-
-                  {(learningGoals || portfolioObjective) && (
-                    <div className="pt-1">
-                      <div
-                        className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider"
-                        style={{ color: theme.secondaryColor }}
-                      >
-                        <Target className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>
-                          {section.cardTitles?.learningGoals || 'Mục tiêu học tập'}
-                        </span>
-                      </div>
-                      {learningGoals && (
-                        <div className="mt-1 whitespace-pre-line break-words text-xs leading-relaxed opacity-90">
-                          {learningGoals}
-                        </div>
-                      )}
-                      {portfolioObjective && (
-                        <div className="mt-1 whitespace-pre-line break-words text-xs leading-relaxed opacity-85">
-                          {portfolioObjective}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
+            <div
+              data-testid="beta-about-layout-content"
+              data-about-layout={layout}
+              data-layout-positioning={freeLayout ? 'free' : 'auto'}
+              className={
+                freeLayout
+                  ? 'beta-about-free-grid w-full min-w-0'
+                  : `grid gap-4 ${gridClasses[layout]} ${layout === 'organic' ? '[&_[data-about-card]]:rounded-3xl' : ''}`
+              }
+              style={
+                freeLayout
+                  ? {
+                      minHeight: `${Math.max(...Object.values(placedPositions).map((position) => position.row + position.height)) * 64 - 16}px`,
+                    }
+                  : layout === 'bento-facts'
+                    ? { gridTemplateColumns: undefined }
+                    : undefined
+              }
+            >
+              {orderedCardIds.map((id) => {
+                const position = placedPositions[id] ?? defaultCardPositions[id];
+                const hasFreePosition = freeLayout;
+                const frame = section.cardFrame ?? 'template';
+                const cardClass =
+                  frameClasses[frame] ??
+                  'rounded-xl border p-4';
+                const cardStyle: React.CSSProperties = {
+                  borderColor:
+                    frame === 'outline' || frame === 'dashed'
+                      ? theme.primaryColor
+                      : `${theme.primaryColor}25`,
+                  borderLeftColor:
+                    frame === 'editorial' ? theme.primaryColor : undefined,
+                  backgroundColor:
+                    frame === 'glass'
+                      ? `color-mix(in srgb, ${theme.surfaceColor} 78%, transparent)`
+                      : theme.surfaceColor,
+                  fontFamily: safeFontFamily(
+                    section.cardBodyFont,
+                    theme.bodyFont,
+                  ),
+                  ...(hasFreePosition
+                    ? {
+                        gridColumn: `${position.column + 1} / span ${position.width}`,
+                        gridRow: `${position.row + 1} / span ${position.height}`,
+                        minHeight: `${position.height * 48 + (position.height - 1) * 16}px`,
+                      }
+                    : layout === 'bento-facts'
+                      ? {
+                          gridColumn:
+                            id === 'contact' || id === 'portfolioObjective'
+                              ? 'span 7'
+                              : 'span 5',
+                        }
+                      : undefined),
+                };
+                return (
+                  <article
+                    key={id}
+                    data-beta-card=""
+                    data-testid={`beta-about-card-${id}`}
+                    data-about-card={id}
+                    data-about-column={hasFreePosition ? position.column : undefined}
+                    data-about-row={hasFreePosition ? position.row : undefined}
+                    data-about-width={hasFreePosition ? position.width : undefined}
+                    data-about-height={hasFreePosition ? position.height : undefined}
+                    data-about-frame={frame}
+                    className={`min-w-0 space-y-2 ${cardClass}`}
+                    style={cardStyle}
+                  >
+                    <h3
+                      className="text-xs font-bold uppercase tracking-wider"
+                      style={{
+                        color: theme.primaryColor,
+                        fontFamily: safeFontFamily(
+                          section.cardHeadingFont,
+                          theme.headingFont,
+                        ),
+                      }}
+                    >
+                      <BetaInlineEditableText
+                        value={cardTitles[id]}
+                        ariaLabel={`Tiêu đề ô ${cardTitles[id]}`}
+                        testId={`beta-inline-edit-about-card-title-${id}`}
+                        onSave={(title) =>
+                          updateAbout({
+                            cardTitles: { ...section.cardTitles, [id]: title },
+                          })
+                        }
+                      />
+                    </h3>
+                    {availableCards[id]}
+                  </article>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -566,14 +978,46 @@ function resolveDimension(raw?: string): string | undefined {
 
 export function BetaSkillsBlock({
   section,
-  theme,
+  theme: baseTheme,
   sectionIndex,
   miniatureMode,
   activeSectionType,
   onSelectSection,
 }: BetaSectionCommonProps & { section: SkillsSection }) {
+  const theme = getSectionTheme(baseTheme, section);
+  const { updateSection } = useBetaInlineEdit();
   const cols = section.cardColumns ?? 3;
   const align = section.cardAlign ?? 'left';
+
+  function updateSkillCategory(
+    categoryIndex: number,
+    patch: Partial<SkillsSection['categories'][number]>,
+  ) {
+    if (!updateSection) return;
+    const categories = section.categories.map((category, index) =>
+      index === categoryIndex ? { ...category, ...patch } : category,
+    );
+    updateSection(sectionIndex, { ...section, categories });
+  }
+
+  function updateSkillName(
+    categoryIndex: number,
+    skillIndex: number,
+    name: string,
+  ) {
+    if (!updateSection) return;
+    const categories = section.categories.map((category, index) =>
+      index === categoryIndex
+        ? {
+            ...category,
+            skills: category.skills.map((skill, currentIndex) =>
+              currentIndex === skillIndex ? { ...skill, name } : skill,
+            ),
+          }
+        : category,
+    );
+    updateSection(sectionIndex, { ...section, categories });
+  }
 
   const gridClass =
     cols === 1 || section.cardWidth === 'full' || section.cardWidth === '100%'
@@ -603,6 +1047,8 @@ export function BetaSkillsBlock({
   return (
     <BetaSectionWrapper
       type="skills"
+      section={section}
+      theme={theme}
       sectionIndex={sectionIndex}
       miniatureMode={miniatureMode}
       activeSectionType={activeSectionType}
@@ -618,9 +1064,16 @@ export function BetaSkillsBlock({
           </div>
           <h2
             className="mt-1 break-words text-2xl font-bold sm:text-3xl"
-            style={{ fontFamily: 'var(--font-heading)' }}
+            style={getSectionHeadingStyle(section, theme)}
           >
-            {section.title}
+            <BetaInlineEditableText
+              value={section.title}
+              ariaLabel="Tiêu đề mục kỹ năng"
+              testId="beta-inline-edit-skills-title"
+              onSave={(title) =>
+                updateSection?.(sectionIndex, { ...section, title })
+              }
+            />
           </h2>
         </div>
 
@@ -636,6 +1089,7 @@ export function BetaSkillsBlock({
               <div
                 key={`${cat.name}-${idx}`}
                 data-beta-card=""
+                data-beta-skill-category={cat.name}
                 className="min-w-0 max-w-full rounded-2xl border p-5"
                 style={{
                   borderColor: `${theme.primaryColor}28`,
@@ -651,14 +1105,24 @@ export function BetaSkillsBlock({
                   style={{ color: theme.primaryColor }}
                 >
                   <Layers className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span className="truncate">{cat.name}</span>
+                  <BetaInlineEditableText
+                    value={cat.name}
+                    ariaLabel={`Tên nhóm kỹ năng ${idx + 1}`}
+                    testId={`beta-inline-edit-skill-category-${idx}`}
+                    className="truncate"
+                    onSave={(name) => updateSkillCategory(idx, { name })}
+                  />
                 </div>
 
                 <div className="space-y-2.5">
                   {cat.skills.map((skill, sIdx) => {
                     const iconSrc = safeImgSrc(skill.iconUrl);
                     return (
-                      <div key={`${skill.name}-${sIdx}`} className="space-y-1">
+                      <div
+                        key={`${skill.name}-${sIdx}`}
+                        data-beta-skill={skill.name}
+                        className="space-y-1"
+                      >
                         <div className="flex items-center justify-between gap-2 text-xs font-medium">
                           <span className="flex min-w-0 items-center gap-2">
                             {iconSrc && (
@@ -668,7 +1132,15 @@ export function BetaSkillsBlock({
                                 className="h-4 w-4 shrink-0 rounded object-contain"
                               />
                             )}
-                            <span className="truncate">{skill.name}</span>
+                            <BetaInlineEditableText
+                              value={skill.name}
+                              ariaLabel={`Tên kỹ năng ${sIdx + 1}`}
+                              testId={`beta-inline-edit-skill-${idx}-${sIdx}`}
+                              className="truncate"
+                              onSave={(name) =>
+                                updateSkillName(idx, sIdx, name)
+                              }
+                            />
                           </span>
                           {typeof skill.level === 'number' && (
                             <span className="shrink-0 opacity-70">{skill.level}%</span>
@@ -703,15 +1175,31 @@ export function BetaSkillsBlock({
 
 export function BetaEducationBlock({
   section,
-  theme,
+  theme: baseTheme,
   sectionIndex,
   miniatureMode,
   activeSectionType,
   onSelectSection,
 }: BetaSectionCommonProps & { section: EducationSection }) {
+  const theme = getSectionTheme(baseTheme, section);
+  const { updateSection } = useBetaInlineEdit();
+
+  function updateEducationItem(
+    itemIndex: number,
+    patch: Partial<EducationSection['items'][number]>,
+  ) {
+    if (!updateSection) return;
+    const items = section.items.map((item, index) =>
+      index === itemIndex ? { ...item, ...patch } : item,
+    );
+    updateSection(sectionIndex, { ...section, items });
+  }
+
   return (
     <BetaSectionWrapper
       type="education"
+      section={section}
+      theme={theme}
       sectionIndex={sectionIndex}
       miniatureMode={miniatureMode}
       activeSectionType={activeSectionType}
@@ -727,9 +1215,16 @@ export function BetaEducationBlock({
           </div>
           <h2
             className="mt-1 break-words text-2xl font-bold sm:text-3xl"
-            style={{ fontFamily: 'var(--font-heading)' }}
+            style={getSectionHeadingStyle(section, theme)}
           >
-            {section.title}
+            <BetaInlineEditableText
+              value={section.title}
+              ariaLabel="Tiêu đề mục học vấn"
+              testId="beta-inline-edit-education-title"
+              onSave={(title) =>
+                updateSection?.(sectionIndex, { ...section, title })
+              }
+            />
           </h2>
         </div>
 
@@ -746,24 +1241,56 @@ export function BetaEducationBlock({
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <div className="text-sm font-bold">{item.school}</div>
+                  <div className="text-sm font-bold">
+                    <BetaInlineEditableText
+                      value={item.school}
+                      ariaLabel={`Trường học ${idx + 1}`}
+                      testId={`beta-inline-edit-education-school-${idx}`}
+                      onSave={(school) => updateEducationItem(idx, { school })}
+                    />
+                  </div>
                   <div className="text-xs font-medium opacity-85" style={{ color: theme.primaryColor }}>
-                    {item.degree}
+                    <BetaInlineEditableText
+                      value={item.degree}
+                      ariaLabel={`Chuyên ngành ${idx + 1}`}
+                      testId={`beta-inline-edit-education-degree-${idx}`}
+                      onSave={(degree) => updateEducationItem(idx, { degree })}
+                    />
                   </div>
                 </div>
                 <span className="shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-medium opacity-80">
-                  {item.period}
+                  <BetaInlineEditableText
+                    value={item.period}
+                    ariaLabel={`Thời gian học ${idx + 1}`}
+                    testId={`beta-inline-edit-education-period-${idx}`}
+                    onSave={(period) => updateEducationItem(idx, { period })}
+                  />
                 </span>
               </div>
               {item.gpaOrHonors && (
                 <div className="mt-2 inline-flex items-center gap-1 text-xs font-semibold" style={{ color: theme.secondaryColor }}>
                   <Award className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{item.gpaOrHonors}</span>
+                  <span>
+                    <BetaInlineEditableText
+                      value={item.gpaOrHonors}
+                      ariaLabel={`Thành tích học tập ${idx + 1}`}
+                      testId={`beta-inline-edit-education-honors-${idx}`}
+                      onSave={(gpaOrHonors) =>
+                        updateEducationItem(idx, { gpaOrHonors })
+                      }
+                    />
+                  </span>
                 </div>
               )}
               {item.details && (
                 <p className="mt-2 whitespace-pre-line break-words text-xs leading-relaxed opacity-85">
-                  {item.details}
+                  <BetaInlineEditableText
+                    value={item.details}
+                    ariaLabel={`Chi tiết học vấn ${idx + 1}`}
+                    testId={`beta-inline-edit-education-details-${idx}`}
+                    multiline
+                    onSave={(details) => updateEducationItem(idx, { details })}
+                  />
                 </p>
               )}
             </div>
@@ -776,15 +1303,31 @@ export function BetaEducationBlock({
 
 export function BetaExperienceBlock({
   section,
-  theme,
+  theme: baseTheme,
   sectionIndex,
   miniatureMode,
   activeSectionType,
   onSelectSection,
 }: BetaSectionCommonProps & { section: ExperienceSection }) {
+  const theme = getSectionTheme(baseTheme, section);
+  const { updateSection } = useBetaInlineEdit();
+
+  function updateExperienceItem(
+    itemIndex: number,
+    patch: Partial<ExperienceSection['items'][number]>,
+  ) {
+    if (!updateSection) return;
+    const items = section.items.map((item, index) =>
+      index === itemIndex ? { ...item, ...patch } : item,
+    );
+    updateSection(sectionIndex, { ...section, items });
+  }
+
   return (
     <BetaSectionWrapper
       type="experience"
+      section={section}
+      theme={theme}
       sectionIndex={sectionIndex}
       miniatureMode={miniatureMode}
       activeSectionType={activeSectionType}
@@ -800,14 +1343,21 @@ export function BetaExperienceBlock({
           </div>
           <h2
             className="mt-1 break-words text-2xl font-bold sm:text-3xl"
-            style={{ fontFamily: 'var(--font-heading)' }}
+            style={getSectionHeadingStyle(section, theme)}
           >
-            {section.title}
+            <BetaInlineEditableText
+              value={section.title}
+              ariaLabel="Tiêu đề mục kinh nghiệm"
+              testId="beta-inline-edit-experience-title"
+              onSave={(title) =>
+                updateSection?.(sectionIndex, { ...section, title })
+              }
+            />
           </h2>
         </div>
 
         <div className="space-y-4">
-          {section.items.map((item) => (
+          {section.items.map((item, idx) => (
             <div
               key={item.id}
               data-beta-card=""
@@ -820,13 +1370,41 @@ export function BetaExperienceBlock({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 font-bold text-sm">
                   <Briefcase className="h-4 w-4 shrink-0" style={{ color: theme.primaryColor }} aria-hidden="true" />
-                  <span>{item.role}</span>
-                  <span className="opacity-65">• {item.organization}</span>
+                  <BetaInlineEditableText
+                    value={item.role}
+                    ariaLabel={`Vai trò ${idx + 1}`}
+                    testId={`beta-inline-edit-experience-role-${idx}`}
+                    onSave={(role) => updateExperienceItem(idx, { role })}
+                  />
+                  <span className="opacity-65">•</span>
+                  <BetaInlineEditableText
+                    value={item.organization}
+                    ariaLabel={`Tổ chức ${idx + 1}`}
+                    testId={`beta-inline-edit-experience-organization-${idx}`}
+                    onSave={(organization) =>
+                      updateExperienceItem(idx, { organization })
+                    }
+                  />
                 </div>
-                <span className="text-xs opacity-75">{item.period}</span>
+                <span className="text-xs opacity-75">
+                  <BetaInlineEditableText
+                    value={item.period}
+                    ariaLabel={`Thời gian kinh nghiệm ${idx + 1}`}
+                    testId={`beta-inline-edit-experience-period-${idx}`}
+                    onSave={(period) => updateExperienceItem(idx, { period })}
+                  />
+                </span>
               </div>
               <p className="mt-2 whitespace-pre-line break-words text-xs leading-relaxed opacity-90">
-                {item.description}
+                <BetaInlineEditableText
+                  value={item.description}
+                  ariaLabel={`Mô tả kinh nghiệm ${idx + 1}`}
+                  testId={`beta-inline-edit-experience-description-${idx}`}
+                  multiline
+                  onSave={(description) =>
+                    updateExperienceItem(idx, { description })
+                  }
+                />
               </p>
               {item.achievements.length > 0 && (
                 <div className="mt-2">
@@ -869,6 +1447,7 @@ export function BetaProjectCard({
   extraHeaderSlot?: React.ReactNode;
   extraFooterSlot?: React.ReactNode;
 }) {
+  const { updateProject } = useBetaInlineEdit();
   const { hasMedia } = analyzeProjectMedia(project);
   const mediaPos =
     project.mediaPosition ?? (project.layoutInverted ? 'left' : 'right');
@@ -941,8 +1520,47 @@ export function BetaProjectCard({
               className="break-words text-lg font-bold sm:text-xl"
               style={{ fontFamily: 'var(--font-heading)' }}
             >
-              {project.title}
+              <BetaInlineEditableText
+                value={project.title}
+                ariaLabel={`Tiêu đề bài tập ${index + 1}`}
+                testId={`beta-inline-edit-project-title-${project.id}`}
+                onSave={(title) =>
+                  updateProject?.(project.id, { title })
+                }
+              />
             </h3>
+            {project.tags.length > 0 && (
+              <ul
+                aria-label="Thẻ bài tập"
+                className="flex flex-wrap gap-1.5 pt-1"
+              >
+                {project.tags.map((tag, tagIndex) => (
+                  <li
+                    key={`${tag}-${tagIndex}`}
+                    data-testid="beta-project-tag"
+                    className="max-w-full break-words rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                    style={{
+                      color: theme.primaryColor,
+                      backgroundColor: `${theme.primaryColor}12`,
+                    }}
+                  >
+                    <BetaInlineEditableText
+                      value={tag}
+                      ariaLabel={`Thẻ bài tập ${tagIndex + 1}`}
+                      testId={`beta-inline-edit-project-tag-${project.id}-${tagIndex}`}
+                      onSave={(value) => {
+                        const tags = project.tags.map((current, currentIndex) =>
+                          currentIndex === tagIndex ? value.trim() : current,
+                        );
+                        updateProject?.(project.id, {
+                          tags: tags.filter(Boolean),
+                        });
+                      }}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
           {extraHeaderSlot}
         </div>
@@ -968,7 +1586,15 @@ export function BetaProjectCard({
                   Đề bài / Mục tiêu
                 </div>
                 <p className="w-full whitespace-pre-line break-words [overflow-wrap:anywhere] text-sm leading-relaxed opacity-90">
-                  {project.assignmentBrief}
+                  <BetaInlineEditableText
+                    value={project.assignmentBrief}
+                    ariaLabel={`Đề bài bài tập ${index + 1}`}
+                    testId={`beta-inline-edit-project-brief-${project.id}`}
+                    multiline
+                    onSave={(assignmentBrief) =>
+                      updateProject?.(project.id, { assignmentBrief })
+                    }
+                  />
                 </p>
               </div>
             )}
@@ -981,7 +1607,15 @@ export function BetaProjectCard({
                 Giải pháp & Thực hiện
               </div>
               <p className="w-full whitespace-pre-line break-words [overflow-wrap:anywhere] text-sm leading-relaxed">
-                {project.summary}
+                <BetaInlineEditableText
+                  value={project.summary}
+                  ariaLabel={`Tóm tắt bài tập ${index + 1}`}
+                  testId={`beta-inline-edit-project-summary-${project.id}`}
+                  multiline
+                  onSave={(summary) =>
+                    updateProject?.(project.id, { summary })
+                  }
+                />
               </p>
             </div>
 
@@ -1064,7 +1698,7 @@ export function BetaProjectCard({
 
 export function BetaProjectsBlock({
   section,
-  theme,
+  theme: baseTheme,
   sectionIndex,
   miniatureMode = false,
   activeSectionType,
@@ -1078,12 +1712,15 @@ export function BetaProjectsBlock({
   onSelectProject?: (projectId: string) => void;
   onOpenDetail?: (project: ProjectItem) => void;
 }) {
+  const theme = getSectionTheme(baseTheme, section);
   const { config } = useBetaMotion();
   const staggerMs = miniatureMode ? 0 : config.staggerMs;
 
   return (
     <BetaSectionWrapper
       type="projects"
+      section={section}
+      theme={theme}
       sectionIndex={sectionIndex}
       miniatureMode={miniatureMode}
       activeSectionType={activeSectionType}
@@ -1099,7 +1736,7 @@ export function BetaProjectsBlock({
           </div>
           <h2
             className="mt-1 break-words text-2xl font-bold sm:text-3xl"
-            style={{ fontFamily: 'var(--font-heading)' }}
+            style={getSectionHeadingStyle(section, theme)}
           >
             {section.title}
           </h2>
@@ -1157,7 +1794,7 @@ function getConclusionGridClass(layout: NonNullable<ContactSection['conclusion']
 export function BetaConclusionAndFooter({
   section,
   doc,
-  theme,
+  theme: baseTheme,
   sectionIndex,
   miniatureMode = false,
   activeSectionType,
@@ -1166,6 +1803,8 @@ export function BetaConclusionAndFooter({
   section: ContactSection;
   doc: PortfolioDocument;
 }) {
+  const theme = getSectionTheme(baseTheme, section);
+  const { updateSection } = useBetaInlineEdit();
   const config = section.conclusion ?? DEFAULT_CONCLUSION_CONFIG;
   const bgColor = safeCssColor(config.backgroundColor);
   const headingColor = safeCssColor(config.headingColor, theme.textColor) ?? theme.textColor;
@@ -1188,6 +1827,26 @@ export function BetaConclusionAndFooter({
     'Nhập môn Công nghệ số và ứng dụng trí tuệ nhân tạo';
   const institution = courseInfo?.institution ?? '';
   const studentNamePosition = courseInfo?.studentNamePosition ?? 'left';
+
+  function updateConclusion(
+    patch: Partial<NonNullable<ContactSection['conclusion']>>,
+  ) {
+    updateSection?.(sectionIndex, {
+      ...section,
+      conclusion: { ...config, ...patch },
+    });
+  }
+
+  function updateConclusionCard(
+    cardId: string,
+    patch: Partial<ConclusionCard>,
+  ) {
+    updateConclusion({
+      cards: config.cards.map((card) =>
+        card.id === cardId ? { ...card, ...patch } : card,
+      ),
+    });
+  }
 
   const renderCard = (card: ConclusionCard, idx: number) => {
     const isSpotlightFeatured = config.layout === 'spotlight' && idx === 0;
@@ -1239,14 +1898,29 @@ export function BetaConclusionAndFooter({
             textAlign: card.titleAlign,
           }}
         >
-          {card.title}
+          <BetaInlineEditableText
+            value={card.title}
+            ariaLabel={`Tiêu đề thẻ kết luận ${idx + 1}`}
+            testId={`beta-inline-edit-conclusion-card-title-${card.id}`}
+            onSave={(title) =>
+              updateConclusionCard(card.id, { title })
+            }
+          />
         </h3>
         {card.body && (
           <p
             className="mt-2 whitespace-pre-line break-words text-sm leading-relaxed opacity-90"
             style={{ textAlign: card.bodyAlign }}
           >
-            {card.body}
+            <BetaInlineEditableText
+              value={card.body}
+              ariaLabel={`Nội dung thẻ kết luận ${idx + 1}`}
+              testId={`beta-inline-edit-conclusion-card-body-${card.id}`}
+              multiline
+              onSave={(body) =>
+                updateConclusionCard(card.id, { body })
+              }
+            />
           </p>
         )}
         <div className="mt-3">
@@ -1265,6 +1939,8 @@ export function BetaConclusionAndFooter({
   return (
     <BetaSectionWrapper
       type="contact"
+      section={section}
+      theme={theme}
       sectionIndex={sectionIndex}
       miniatureMode={miniatureMode}
       activeSectionType={activeSectionType}
@@ -1286,13 +1962,26 @@ export function BetaConclusionAndFooter({
               className="text-xs font-bold uppercase tracking-[0.2em]"
               style={{ color: accentColor }}
             >
-              {config.eyebrow}
+              <BetaInlineEditableText
+                value={config.eyebrow}
+                ariaLabel="Tiêu đề phụ phần kết luận"
+                testId="beta-inline-edit-conclusion-eyebrow"
+                onSave={(eyebrow) => updateConclusion({ eyebrow })}
+              />
             </div>
             <h2
               className="mt-1 break-words text-2xl font-bold sm:text-3xl"
-              style={{ color: headingColor, fontFamily: 'var(--font-heading)' }}
+              style={{
+                ...getSectionHeadingStyle(section, theme),
+                color: safeCssColor(section.headingColor, headingColor),
+              }}
             >
-              {config.title}
+              <BetaInlineEditableText
+                value={config.title}
+                ariaLabel="Tiêu đề phần kết luận"
+                testId="beta-inline-edit-conclusion-title"
+                onSave={(title) => updateConclusion({ title })}
+              />
             </h2>
           </div>
           <Sparkles className="h-6 w-6 shrink-0" style={{ color: accentColor }} aria-hidden="true" />
@@ -1309,66 +1998,38 @@ export function BetaConclusionAndFooter({
           {config.cards.map((card, idx) => renderCard(card, idx))}
         </div>
 
-        {(config.projectLinks.length > 0 || config.aiTools.length > 0) && (
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            {config.projectLinks.length > 0 && (
-              <div
-                className="min-w-0 rounded-2xl border p-5 space-y-3"
-                style={{ backgroundColor: cardBg, borderColor: cardBorder }}
-              >
-                <div
-                  className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider"
-                  style={{ color: accentColor }}
-                >
-                  <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{config.projectLinksTitle}</span>
+        {config.projectLinks.length > 0 && (
+          <div className="min-w-0 rounded-2xl border p-5 space-y-3"
+            style={{ backgroundColor: cardBg, borderColor: cardBorder }}
+          >
+            <div
+              className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider"
+              style={{ color: accentColor }}
+            >
+              <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{config.projectLinksTitle}</span>
+            </div>
+            <div className="space-y-2">
+              {config.projectLinks.map((item) => (
+                <div key={item.id} className="text-xs leading-relaxed">
+                  <span className="font-semibold">{item.title}: </span>
+                  {item.href ? (
+                    <a
+                      href={safeHref(item.href)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="underline break-all"
+                      style={{ color: accentColor }}
+                    >
+                      {item.text || item.href}
+                    </a>
+                  ) : (
+                    <span className="opacity-85">{item.text}</span>
+                  )}
                 </div>
-                <div className="space-y-2">
-                  {config.projectLinks.map((item) => (
-                    <div key={item.id} className="text-xs leading-relaxed">
-                      <span className="font-semibold">{item.title}: </span>
-                      {item.href ? (
-                        <a
-                          href={safeHref(item.href)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                          className="underline break-all"
-                          style={{ color: accentColor }}
-                        >
-                          {item.text || item.href}
-                        </a>
-                      ) : (
-                        <span className="opacity-85">{item.text}</span>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {config.aiTools.length > 0 && (
-              <div
-                className="min-w-0 rounded-2xl border p-5 space-y-3"
-                style={{ backgroundColor: cardBg, borderColor: cardBorder }}
-              >
-                <div
-                  className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider"
-                  style={{ color: accentColor }}
-                >
-                  <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{config.aiToolsTitle}</span>
-                </div>
-                <div className="space-y-2">
-                  {config.aiTools.map((tool) => (
-                    <div key={tool.id} className="text-xs leading-relaxed">
-                      <span className="font-semibold">{tool.title}: </span>
-                      <span className="opacity-85">{tool.text}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+              ))}
+            </div>
           </div>
         )}
 
@@ -1390,7 +2051,10 @@ export function BetaConclusionAndFooter({
         >
           <div
             className="text-2xl font-extrabold sm:text-3xl"
-            style={{ fontFamily: 'var(--font-heading)', color: theme.primaryColor }}
+            style={{
+              ...getSectionHeadingStyle(section, theme),
+              color: safeCssColor(section.headingColor, theme.primaryColor),
+            }}
           >
             {section.thankYouTitle || 'Thank You !'}
           </div>

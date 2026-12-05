@@ -77,6 +77,188 @@
   background-size: 32px 32px;
 }
 
+.theme-assignment-dossier [data-section-type="hero"] {
+  border-bottom: 4px double var(--primary);
+}
+
+.theme-assignment-dossier [data-section-type="hero"] h1 {
+  letter-spacing: -0.055em;
+}
+
+.theme-assignment-dossier [data-project-card] {
+  border-left: 4px solid var(--primary);
+  border-radius: 0.25rem;
+}
+
+.theme-study-scrapbook [data-section-type="hero"] img {
+  border: 0.5rem solid #fff;
+  box-shadow: 0 0.25rem 1rem rgba(31, 41, 55, 0.16);
+}
+
+.theme-study-scrapbook [data-academic-hero-layout="scrapbook"] {
+  align-items: start;
+}
+
+.theme-study-scrapbook [data-academic-hero-copy] h1 {
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  line-height: 0.98;
+  overflow-wrap: anywhere;
+}
+
+.theme-study-scrapbook [data-academic-hero-portrait] {
+  transform: rotate(1deg);
+  transform-origin: center top;
+}
+
+.theme-study-scrapbook [data-academic-hero-portrait] > div {
+  padding: 1rem;
+  background: var(--section-surface-color, var(--surface));
+}
+
+.theme-study-scrapbook [data-project-card] {
+  border: 1px solid rgba(31, 41, 55, 0.14);
+  border-radius: 0.25rem;
+  box-shadow: 4px 5px 0 rgba(31, 41, 55, 0.08);
+}
+
+.theme-study-scrapbook [data-section-type="projects"] [data-project-content="media"] {
+  padding: 0.75rem;
+  background: var(--section-surface-color, var(--surface));
+}
+
+.theme-swiss-casestudy [data-section-type="hero"] {
+  border-bottom: 2px solid var(--text);
+}
+
+.theme-swiss-casestudy [data-academic-hero-copy] h1 {
+  font-size: clamp(2.75rem, 6vw, 6.25rem);
+  line-height: 0.92;
+  overflow-wrap: anywhere;
+}
+
+.theme-swiss-casestudy [data-academic-hero-portrait] {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  border-left: 1px solid color-mix(in srgb, var(--text) 20%, transparent);
+  padding-left: clamp(1rem, 3vw, 2rem);
+}
+
+.theme-swiss-casestudy [data-section-type="hero"] h1 {
+  font-weight: 900;
+  letter-spacing: -0.065em;
+  text-transform: uppercase;
+}
+
+.theme-swiss-casestudy [data-project-card] {
+  border-radius: 0;
+  border-top: 2px solid var(--primary);
+  box-shadow: none;
+}
+
+.theme-swiss-casestudy [data-section-type="projects"] [data-project-card] {
+  min-height: 18rem;
+  align-content: center;
+}
+
+.theme-academic-bento [data-section-type="hero"] .surface-block,
+.theme-academic-bento [data-section-type="about"] .surface-block,
+.theme-academic-bento [data-section-type="projects"] [data-project-card] {
+  border-radius: 1.5rem;
+}
+
+.theme-academic-bento [data-section-type="projects"] [data-project-card] {
+  min-height: 16rem;
+}
+
+.theme-editorial-magazine [data-section-type="hero"] {
+  border-top: 1px solid rgba(28, 25, 23, 0.24);
+}
+
+.theme-editorial-magazine [data-section-type="hero"] h1 {
+  font-size: clamp(3rem, 7vw, 6.75rem);
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  line-height: 0.96;
+}
+
+.theme-editorial-magazine [data-section-type="projects"] h2 {
+  font-size: clamp(2rem, 4vw, 3.75rem);
+  letter-spacing: -0.04em;
+}
+
+.theme-editorial-magazine [data-section-type="projects"] [data-project-content="media"] {
+  min-height: 16rem;
+}
+
+.theme-academic-print-cv [data-section-type] {
+  border-bottom: 1px solid rgba(15, 23, 42, 0.16);
+}
+
+.theme-academic-print-cv [data-section-type="hero"] h1 {
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+
+.theme-academic-print-cv [data-project-card] {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.theme-academic-print-cv [data-section-type="hero"] h1 {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.theme-academic-print-cv [data-academic-monograph-header] {
+  justify-content: flex-start;
+  column-gap: 2rem;
+}
+
+.theme-academic-print-cv [data-section-type="projects"] [data-project-card] {
+  border-width: 0 0 1px;
+  padding-inline: 0;
+}
+
+@media (max-width: 639px) {
+  .theme-swiss-casestudy [data-academic-hero-portrait] {
+    border-left: 0;
+    border-top: 1px solid color-mix(in srgb, var(--text) 20%, transparent);
+    padding: 1.25rem 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .theme-assignment-dossier [data-project-card],
+  .theme-study-scrapbook [data-project-card],
+  .theme-academic-bento [data-project-card] {
+    transition: box-shadow 180ms ease, translate 180ms ease;
+  }
+
+  .theme-assignment-dossier [data-project-card]:hover,
+  .theme-study-scrapbook [data-project-card]:hover,
+  .theme-academic-bento [data-project-card]:hover {
+    box-shadow: 0 0.75rem 1.5rem rgba(15, 23, 42, 0.12);
+    translate: 0 -3px;
+  }
+}
+
+@media print {
+  .theme-academic-print-cv,
+  .theme-academic-print-cv [data-section-type] {
+    background: #fff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+  }
+
+  .theme-academic-print-cv [data-project-card] {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+
 /* ==========================================================================
    CSS Motion & Fluid Animation System (R4 Foundation & M2 Visual Effects)
    ========================================================================== */
@@ -165,29 +347,11 @@
   animation: sparkle 3.5s ease-in-out infinite;
 }
 
-.hover-tilt {
-  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-  will-change: transform;
-}
-.hover-tilt:hover {
-  transform: perspective(900px) rotateX(2.5deg) rotateY(-3.5deg)
-    translateY(-4px) scale(1.02);
-}
-
 .card-glow {
   box-shadow:
     0 10px 30px -10px
       color-mix(in srgb, var(--primary, #a96b54) 13%, transparent),
     0 0 0 1px color-mix(in srgb, var(--primary, #a96b54) 9%, transparent);
-  transition:
-    box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.3s ease;
-}
-.card-glow:hover {
-  box-shadow:
-    0 18px 45px -8px
-      color-mix(in srgb, var(--primary, #a96b54) 22%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--primary, #a96b54) 18%, transparent);
 }
 
 /* Scroll Reveal Utilities */
@@ -197,6 +361,7 @@
   transition:
     opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
     transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
   will-change: opacity, transform;
 }
 
@@ -211,6 +376,7 @@
   transition:
     opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
     transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
   will-change: opacity, transform;
 }
 
@@ -225,6 +391,7 @@
   transition:
     opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
     transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
   will-change: opacity, transform;
 }
 
@@ -239,6 +406,7 @@
   transition:
     opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
     transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
   will-change: opacity, transform;
 }
 
@@ -275,24 +443,6 @@
   will-change: auto;
 }
 
-[data-effect-tilt="enabled"] [data-section-type] .rounded-2xl.border,
-[data-effect-tilt="enabled"] [data-section-type] [data-about-frame],
-[data-effect-tilt="enabled"] [data-section-type] .surface-block,
-[data-effect-tilt="enabled"] [data-section-type] article,
-[data-effect-tilt="enabled"] [data-section-type] .hover-lift {
-  transition:
-    transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1),
-    box-shadow 0.28s ease;
-  transform-style: preserve-3d;
-}
-[data-effect-tilt="enabled"] [data-section-type] .rounded-2xl.border:hover,
-[data-effect-tilt="enabled"] [data-section-type] [data-about-frame]:hover,
-[data-effect-tilt="enabled"] [data-section-type] .surface-block:hover,
-[data-effect-tilt="enabled"] [data-section-type] article:hover,
-[data-effect-tilt="enabled"] [data-section-type] .hover-lift:hover {
-  transform: perspective(1000px) rotateX(1.5deg) rotateY(-2deg) translateY(-3px);
-}
-
 [data-effect-glow="enabled"] [data-section-type] .rounded-2xl.border,
 [data-effect-glow="enabled"] [data-section-type] [data-about-frame],
 [data-effect-glow="enabled"] [data-section-type] .surface-block,
@@ -301,16 +451,6 @@
   box-shadow:
     0 8px 24px -12px color-mix(in srgb, var(--primary) 55%, transparent),
     0 0 0 1px color-mix(in srgb, var(--primary) 20%, transparent);
-  transition: box-shadow 0.3s ease;
-}
-[data-effect-glow="enabled"] [data-section-type] .rounded-2xl.border:hover,
-[data-effect-glow="enabled"] [data-section-type] [data-about-frame]:hover,
-[data-effect-glow="enabled"] [data-section-type] .surface-block:hover,
-[data-effect-glow="enabled"] [data-section-type] .card-glow:hover,
-[data-effect-glow="enabled"] [data-section-type] article:hover {
-  box-shadow:
-    0 14px 32px -10px color-mix(in srgb, var(--primary) 65%, transparent),
-    0 0 18px color-mix(in srgb, var(--primary) 22%, transparent);
 }
 
 .portfolio-parallax-layer {
@@ -325,20 +465,77 @@
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.hover-lift {
-  transition:
-    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.hover-lift:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.12);
-}
+@media (hover: hover) and (pointer: fine) {
+  .hover-tilt {
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    will-change: transform;
+  }
 
-@media (hover: none) {
-  .hover-tilt:hover,
+  .hover-lift {
+    transition:
+      transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .hover-tilt:hover {
+    transform: perspective(900px) rotateX(2.5deg) rotateY(-3.5deg)
+      translateY(-4px) scale(1.02);
+  }
+
   .hover-lift:hover {
-    transform: none;
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.12);
+  }
+
+  .card-glow {
+    transition:
+      box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.3s ease;
+  }
+
+  .card-glow:hover {
+    box-shadow:
+      0 18px 45px -8px
+        color-mix(in srgb, var(--primary, #a96b54) 22%, transparent),
+      0 0 0 1px color-mix(in srgb, var(--primary, #a96b54) 18%, transparent);
+  }
+
+  [data-effect-tilt="enabled"] [data-section-type] .rounded-2xl.border,
+  [data-effect-tilt="enabled"] [data-section-type] [data-about-frame],
+  [data-effect-tilt="enabled"] [data-section-type] .surface-block,
+  [data-effect-tilt="enabled"] [data-section-type] article,
+  [data-effect-tilt="enabled"] [data-section-type] .hover-lift {
+    transition:
+      transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1),
+      box-shadow 0.28s ease;
+    transform-style: preserve-3d;
+  }
+
+  [data-effect-tilt="enabled"] [data-section-type] .rounded-2xl.border:hover,
+  [data-effect-tilt="enabled"] [data-section-type] [data-about-frame]:hover,
+  [data-effect-tilt="enabled"] [data-section-type] .surface-block:hover,
+  [data-effect-tilt="enabled"] [data-section-type] article:hover,
+  [data-effect-tilt="enabled"] [data-section-type] .hover-lift:hover {
+    transform: perspective(1000px) rotateX(1.5deg) rotateY(-2deg)
+      translateY(-3px);
+  }
+
+  [data-effect-glow="enabled"] [data-section-type] .rounded-2xl.border,
+  [data-effect-glow="enabled"] [data-section-type] [data-about-frame],
+  [data-effect-glow="enabled"] [data-section-type] .surface-block,
+  [data-effect-glow="enabled"] [data-section-type] .card-glow,
+  [data-effect-glow="enabled"] [data-section-type] article {
+    transition: box-shadow 0.3s ease;
+  }
+
+  [data-effect-glow="enabled"] [data-section-type] .rounded-2xl.border:hover,
+  [data-effect-glow="enabled"] [data-section-type] [data-about-frame]:hover,
+  [data-effect-glow="enabled"] [data-section-type] .surface-block:hover,
+  [data-effect-glow="enabled"] [data-section-type] .card-glow:hover,
+  [data-effect-glow="enabled"] [data-section-type] article:hover {
+    box-shadow:
+      0 14px 32px -10px color-mix(in srgb, var(--primary) 65%, transparent),
+      0 0 18px color-mix(in srgb, var(--primary) 22%, transparent);
   }
 }
 
@@ -410,10 +607,17 @@
   *,
   ::before,
   ::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    animation: none !important;
+    transition: none !important;
     scroll-behavior: auto !important;
+  }
+
+  :root [data-effect-tilt],
+  :root [data-effect-tilt] *,
+  :root [data-effect-tilt] *::before,
+  :root [data-effect-tilt] *::after {
+    animation: none !important;
+    transition: none !important;
   }
 
   .reveal-on-scroll,

@@ -269,6 +269,138 @@ export const ARCHETYPE_PROFILES: Record<TemplateId, ArchetypeProfile> = {
     alternateProjectMedia: true,
     heroLayoutMode: 'pedagogical-journal',
   },
+  'assignment-dossier': {
+    id: 'assignment-dossier',
+    badgeLabel: 'Assignment Dossier',
+    frameVariant: 'rounded-card',
+    navVariant: 'canva-pills',
+    showSlideNumbers: false,
+    slideLabelPrefix: 'Hồ sơ',
+    dividerVariant: 'sparkles',
+    wrapperClassName: 'theme-assignment-dossier',
+    alternateProjectMedia: false,
+    heroLayoutMode: 'editorial',
+  },
+  'study-scrapbook': {
+    id: 'study-scrapbook',
+    badgeLabel: 'Study Scrapbook',
+    frameVariant: 'polaroid',
+    navVariant: 'canva-pills',
+    showSlideNumbers: false,
+    slideLabelPrefix: 'Trang',
+    dividerVariant: 'sparkles',
+    wrapperClassName: 'theme-study-scrapbook',
+    alternateProjectMedia: true,
+    heroLayoutMode: 'editorial',
+  },
+  'swiss-casestudy': {
+    id: 'swiss-casestudy',
+    badgeLabel: 'Swiss Case Study',
+    frameVariant: 'rounded-card',
+    navVariant: 'minimal-bar',
+    showSlideNumbers: true,
+    slideLabelPrefix: 'Case',
+    dividerVariant: 'hairline',
+    wrapperClassName: 'theme-swiss-casestudy',
+    alternateProjectMedia: false,
+    heroLayoutMode: 'minimal',
+  },
+  'academic-bento': {
+    id: 'academic-bento',
+    badgeLabel: 'Academic Bento',
+    frameVariant: 'rounded-card',
+    navVariant: 'badge-bar',
+    showSlideNumbers: false,
+    slideLabelPrefix: 'Mục',
+    dividerVariant: 'bento-dots',
+    wrapperClassName: 'theme-academic-bento',
+    alternateProjectMedia: false,
+    heroLayoutMode: 'bento',
+  },
+  'editorial-magazine': {
+    id: 'editorial-magazine',
+    badgeLabel: 'Editorial Magazine',
+    frameVariant: 'rounded-card',
+    navVariant: 'canva-pills',
+    showSlideNumbers: false,
+    slideLabelPrefix: 'Bài',
+    dividerVariant: 'sparkles',
+    wrapperClassName: 'theme-editorial-magazine',
+    alternateProjectMedia: true,
+    heroLayoutMode: 'editorial',
+  },
+  'academic-print-cv': {
+    id: 'academic-print-cv',
+    badgeLabel: 'Academic Print CV',
+    frameVariant: 'rounded-card',
+    navVariant: 'minimal-bar',
+    showSlideNumbers: false,
+    slideLabelPrefix: 'Mục',
+    dividerVariant: 'hairline',
+    wrapperClassName: 'theme-academic-print-cv',
+    alternateProjectMedia: false,
+    heroLayoutMode: 'academic-monograph',
+  },
+  'folio-flow': {
+    id: 'folio-flow',
+    badgeLabel: 'FolioFlow Modern',
+    frameVariant: 'rounded-card',
+    navVariant: 'canva-pills',
+    showSlideNumbers: false,
+    slideLabelPrefix: 'Flow',
+    dividerVariant: 'sparkles',
+    wrapperClassName: 'theme-folio-flow',
+    alternateProjectMedia: false,
+    heroLayoutMode: 'bento',
+  },
+  'studio-atelier': {
+    id: 'studio-atelier',
+    badgeLabel: 'Studio Atelier',
+    frameVariant: 'rounded-card',
+    navVariant: 'canva-pills',
+    showSlideNumbers: true,
+    slideLabelPrefix: '案件',
+    dividerVariant: 'sparkles',
+    wrapperClassName: 'theme-studio-atelier',
+    alternateProjectMedia: true,
+    heroLayoutMode: 'editorial',
+  },
+  'contour-telemetry': {
+    id: 'contour-telemetry',
+    badgeLabel: 'Contour Telemetry',
+    frameVariant: 'rounded-card',
+    navVariant: 'minimal-bar',
+    showSlideNumbers: false,
+    slideLabelPrefix: 'Telemetry',
+    dividerVariant: 'hairline',
+    wrapperClassName: 'theme-contour-telemetry',
+    alternateProjectMedia: false,
+    heroLayoutMode: 'bento',
+  },
+  'cyber-lanyard': {
+    id: 'cyber-lanyard',
+    badgeLabel: 'Cyber Lanyard',
+    frameVariant: 'rounded-card',
+    navVariant: 'terminal-bar',
+    showSlideNumbers: false,
+    slideLabelPrefix: 'Pass',
+    dividerVariant: 'code-comment',
+    wrapperClassName: 'theme-cyber-lanyard',
+    alternateProjectMedia: false,
+    heroLayoutMode: 'editorial',
+  },
+  'kinetic-gallery': {
+    id: 'kinetic-gallery',
+    badgeLabel: 'Kinetic Gallery',
+    frameVariant: 'rounded-card',
+    navVariant: 'minimal-bar',
+    showSlideNumbers: true,
+    slideLabelPrefix: 'FIG.',
+    dividerVariant: 'hairline',
+    wrapperClassName: 'theme-kinetic-gallery',
+    alternateProjectMedia: true,
+    heroLayoutMode: 'exhibit',
+  },
 };
 
 export function getArchetypeProfile(archetypeId?: TemplateId): ArchetypeProfile {
@@ -287,6 +419,10 @@ export function getFontStack(fontName?: string): string {
       return 'var(--font-jakarta), "Plus Jakarta Sans", sans-serif';
     case 'Space Grotesk':
       return '"Space Grotesk", var(--font-jakarta), sans-serif';
+    case 'Cormorant Garamond':
+      return 'var(--font-cormorant), "Cormorant Garamond", Georgia, serif';
+    case 'Bricolage Grotesque':
+      return 'var(--font-bricolage), "Bricolage Grotesque", sans-serif';
     default:
       return 'var(--font-body), "Be Vietnam Pro", system-ui, sans-serif';
   }
@@ -560,6 +696,20 @@ export function getCardDecoration(
           boxShadow: `0 6px 18px -4px ${theme.primaryColor}16`,
         },
       };
+    case 'assignment-dossier':
+    case 'study-scrapbook':
+    case 'swiss-casestudy':
+    case 'academic-bento':
+    case 'editorial-magazine':
+    case 'academic-print-cv':
+      return {
+        className: `${radius} border transition-all duration-200 hover:shadow-md`,
+        style: {
+          backgroundColor: theme.surfaceColor,
+          borderColor: tokens.borderSubtle,
+          boxShadow: `0 4px 16px -8px ${theme.textColor}24`,
+        },
+      };
     case 'canva-editorial':
     default:
       return {
@@ -640,6 +790,36 @@ export function getBackdropStyle(
       return {
         backgroundImage: `linear-gradient(to right, #9B302D12 1px, transparent 1px), linear-gradient(to bottom, #9B302D12 1px, transparent 1px)`,
         backgroundSize: '24px 24px',
+      };
+    case 'assignment-dossier':
+      return {
+        backgroundImage: `linear-gradient(to right, ${theme.primaryColor}0A 1px, transparent 1px), linear-gradient(to bottom, ${theme.primaryColor}0A 1px, transparent 1px)`,
+        backgroundSize: '36px 36px',
+      };
+    case 'study-scrapbook':
+      return {
+        backgroundImage: `radial-gradient(${theme.primaryColor}15 1.5px, transparent 1.5px)`,
+        backgroundSize: '22px 22px',
+      };
+    case 'swiss-casestudy':
+      return {
+        backgroundImage: `linear-gradient(to right, ${theme.textColor}0B 1px, transparent 1px)`,
+        backgroundSize: '8.333vw 100%',
+      };
+    case 'academic-bento':
+      return {
+        backgroundImage: `radial-gradient(${theme.primaryColor}12 1px, transparent 1px)`,
+        backgroundSize: '24px 24px',
+      };
+    case 'editorial-magazine':
+      return {
+        backgroundImage: `linear-gradient(to right, ${theme.primaryColor}08 1px, transparent 1px)`,
+        backgroundSize: '64px 100%',
+      };
+    case 'academic-print-cv':
+      return {
+        backgroundImage: `linear-gradient(to bottom, ${theme.textColor}08 1px, transparent 1px)`,
+        backgroundSize: '100% 32px',
       };
     case 'pedagogical-mauve':
     case 'pedagogical-rose':
@@ -750,6 +930,72 @@ export function getArchetypeDefaultVariants(templateId: TemplateId) {
         about: 'two-column-bio',
         projects: 'grid',
       } as const;
+    case 'assignment-dossier':
+      return {
+        hero: 'editorial-asymmetric',
+        about: 'cards',
+        projects: 'case-study-cards',
+      } as const;
+    case 'study-scrapbook':
+      return {
+        hero: 'centered',
+        about: 'cards',
+        projects: 'masonry-gallery',
+      } as const;
+    case 'swiss-casestudy':
+      return {
+        hero: 'minimal-center',
+        about: 'two-column-bio',
+        projects: 'case-study-cards',
+      } as const;
+    case 'academic-bento':
+      return {
+        hero: 'bento-intro',
+        about: 'bento-facts',
+        projects: 'bento-projects',
+      } as const;
+    case 'editorial-magazine':
+      return {
+        hero: 'editorial-magazine',
+        about: 'editorial-poster',
+        projects: 'masonry-gallery',
+      } as const;
+    case 'academic-print-cv':
+      return {
+        hero: 'academic-monograph',
+        about: 'academic-cv',
+        projects: 'academic-monograph',
+      } as const;
+    case 'folio-flow':
+      return {
+        hero: 'editorial-asymmetric',
+        about: 'two-column-bio',
+        projects: 'staggered-cards',
+      } as const;
+    case 'studio-atelier':
+      return {
+        hero: 'editorial-magazine',
+        about: 'spotlight',
+        projects: 'case-study-cards',
+      } as const;
+    case 'contour-telemetry':
+      return {
+        hero: 'bento-intro',
+        about: 'bento-facts',
+        projects: 'case-study-cards',
+      } as const;
+    case 'cyber-lanyard':
+      return {
+        hero: 'split-modern',
+        about: 'profile-dashboard',
+        projects: 'grid',
+      } as const;
+    case 'kinetic-gallery':
+      return {
+        hero: 'editorial-asymmetric',
+        about: 'editorial-poster',
+        projects: 'staggered-cards',
+      } as const;
     case 'canva-editorial':
     default:
       return {
@@ -802,6 +1048,28 @@ export function formatSectionEyebrow(
       return `STORY ${indexLabel} ★ ${text}`;
     case 'oceanic-teal':
       return `${indexLabel} — ${text}`;
+    case 'assignment-dossier':
+      return `DOSSIER ${indexLabel} • ${text}`;
+    case 'study-scrapbook':
+      return `${indexLabel} ✦ ${text}`;
+    case 'swiss-casestudy':
+      return `CASE ${indexLabel} / ${text}`;
+    case 'academic-bento':
+      return `${indexLabel} // ${text}`;
+    case 'editorial-magazine':
+      return `${indexLabel}. ${text}`;
+    case 'academic-print-cv':
+      return `${indexLabel} — ${text}`;
+    case 'folio-flow':
+      return `${indexLabel}. / ${text}`;
+    case 'studio-atelier':
+      return `ATELIER ${indexLabel} · ${text}`;
+    case 'contour-telemetry':
+      return `${indexLabel} // ${text.toUpperCase()}`;
+    case 'cyber-lanyard':
+      return `> ${indexLabel} // ${text}`;
+    case 'kinetic-gallery':
+      return `FIG. ${indexLabel} — ${text}`;
     case 'canva-editorial':
     default:
       return text;

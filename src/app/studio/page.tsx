@@ -90,6 +90,17 @@ const TEMPLATE_OPTIONS: Array<{ id: TemplateId; label: string }> = [
   { id: 'creative-showcase', label: 'Creative Showcase' },
   { id: 'growth-marketer', label: 'Growth Marketer' },
   { id: 'tech-developer', label: 'Tech & AI Developer' },
+  { id: 'assignment-dossier', label: 'Hồ sơ Bài tập (Dossier)' },
+  { id: 'study-scrapbook', label: 'Sổ tay Học tập (Scrapbook)' },
+  { id: 'swiss-casestudy', label: 'Nghiên cứu Tình huống (Swiss)' },
+  { id: 'academic-bento', label: 'Học thuật Bento' },
+  { id: 'editorial-magazine', label: 'Tạp chí Học thuật (Editorial)' },
+  { id: 'academic-print-cv', label: 'Hồ sơ Chuẩn in (Print CV)' },
+  { id: 'folio-flow', label: 'FolioFlow (Cobalt & Cream)' },
+  { id: 'studio-atelier', label: 'Studio Atelier (Obsidian & Gold)' },
+  { id: 'contour-telemetry', label: 'Contour Telemetry' },
+  { id: 'cyber-lanyard', label: 'Cyber Lanyard' },
+  { id: 'kinetic-gallery', label: 'Kinetic Gallery' },
 ];
 
 function SortableSectionRow({
@@ -188,6 +199,7 @@ export default function StudioPage() {
 
   const [wizardOpen, setWizardOpen] = useState(false);
   const [draftLibraryOpen, setDraftLibraryOpen] = useState(false);
+  const draftLibraryTriggerRef = useRef<HTMLButtonElement>(null);
   const [archiveImportOpen, setArchiveImportOpen] = useState(false);
   const [draftId, setDraftId] = useState<string | null>(null);
   const draftIdRef = useRef<string | null>(null);
@@ -544,6 +556,7 @@ export default function StudioPage() {
             <span className="hidden sm:inline">Mở ZIP</span>
           </button>
           <button
+            ref={draftLibraryTriggerRef}
             type="button"
             onClick={() => setDraftLibraryOpen(true)}
             className="inline-flex items-center gap-1 rounded-full border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-50 whitespace-nowrap shrink-0"
@@ -980,7 +993,10 @@ export default function StudioPage() {
       <DraftLibraryDialog
         open={draftLibraryOpen}
         currentDraftId={draftId}
-        onClose={() => setDraftLibraryOpen(false)}
+        onClose={() => {
+          setDraftLibraryOpen(false);
+          requestAnimationFrame(() => draftLibraryTriggerRef.current?.focus());
+        }}
         onOpenDraft={handleOpenDraft}
       />
       {archiveImportOpen && (

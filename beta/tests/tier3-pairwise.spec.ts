@@ -128,6 +128,7 @@ test.describe('@beta-e2e @tier3 Tier 3 — Pairwise Cross-Feature Matrix', () =>
   }) => {
     const { consoleErrors, pageErrors } = attachErrorListeners(page);
     const doc = createSampleBetaDoc({ betaArchetype: 'assignment-dossier' });
+    await page.setViewportSize({ width: 390, height: 844 });
     doc.motion = {
       revealStyle: 'blur-fade',
       staggerMs: 70,
@@ -139,6 +140,19 @@ test.describe('@beta-e2e @tier3 Tier 3 — Pairwise Cross-Feature Matrix', () =>
 
     await seedBetaDraftInBrowser(page, doc);
     await page.goto('/beta/studio', { waitUntil: 'networkidle' });
+    const root = page.getByTestId(BETA_SELECTORS.rendered.portfolioRoot);
+    await expect(root).toHaveAttribute(
+      'data-beta-archetype',
+      'assignment-dossier',
+    );
+    const projectSection = doc.base.sections.find(
+      (section) => section.type === 'projects',
+    );
+    if (projectSection?.type === 'projects') {
+      await expect(root).toContainText(projectSection.projects[0].title);
+    }
+    await assertNoHorizontalOverflow(page);
+
     const zipBuf = await downloadStudioZipBuffer(
       page,
       BETA_SELECTORS.studio.exportZip,
@@ -209,6 +223,7 @@ test.describe('@beta-e2e @tier3 Tier 3 — Pairwise Cross-Feature Matrix', () =>
   }) => {
     const { consoleErrors, pageErrors } = attachErrorListeners(page);
     const doc = createSampleBetaDoc({ betaArchetype: 'swiss-casestudy' });
+    await page.setViewportSize({ width: 390, height: 844 });
     doc.motion = {
       ...doc.motion,
       staggerMs: 150,
@@ -239,6 +254,14 @@ test.describe('@beta-e2e @tier3 Tier 3 — Pairwise Cross-Feature Matrix', () =>
 
     await seedBetaDraftInBrowser(page, doc);
     await page.goto('/beta/studio', { waitUntil: 'networkidle' });
+    const root = page.getByTestId(BETA_SELECTORS.rendered.portfolioRoot);
+    await expect(root).toHaveAttribute(
+      'data-beta-archetype',
+      'swiss-casestudy',
+    );
+    await expect(root).toContainText('Prompt cải tiến');
+    await assertNoHorizontalOverflow(page);
+
     const zipBuf = await downloadStudioZipBuffer(
       page,
       BETA_SELECTORS.studio.exportZip,
@@ -277,6 +300,7 @@ test.describe('@beta-e2e @tier3 Tier 3 — Pairwise Cross-Feature Matrix', () =>
   }) => {
     const { consoleErrors, pageErrors } = attachErrorListeners(page);
     const doc = createSampleBetaDoc({ betaArchetype: 'academic-bento' });
+    await page.setViewportSize({ width: 390, height: 844 });
     doc.base.sections = doc.base.sections.map((sec): PortfolioSection => {
       if (sec.type === 'about') return { ...sec, showAvatar: false };
       if (sec.type === 'skills') {
@@ -289,6 +313,12 @@ test.describe('@beta-e2e @tier3 Tier 3 — Pairwise Cross-Feature Matrix', () =>
     await page.goto('/beta/preview?template=academic-bento', {
       waitUntil: 'networkidle',
     });
+    const root = page.getByTestId(BETA_SELECTORS.rendered.portfolioRoot);
+    await expect(root).toHaveAttribute('data-beta-archetype', 'academic-bento');
+    const ownerName = doc.base.profileOwner?.fullName;
+    expect(ownerName).toBeTruthy();
+    if (ownerName) await expect(root).toContainText(ownerName);
+    await assertNoHorizontalOverflow(page);
     await page
       .getByTestId(BETA_SELECTORS.preview.resolutionButton('1920x1080'))
       .click();
@@ -299,7 +329,7 @@ test.describe('@beta-e2e @tier3 Tier 3 — Pairwise Cross-Feature Matrix', () =>
       page.locator('[data-section-type="about"] img'),
     ).toHaveCount(0);
 
-    const skillsSection = page
+    const skillsSection = root
       .locator('[data-section-type="skills"], #skills')
       .first();
     await expect(skillsSection).toBeVisible();
@@ -336,6 +366,7 @@ test.describe('@beta-e2e @tier3 Tier 3 — Pairwise Cross-Feature Matrix', () =>
   }) => {
     const { consoleErrors, pageErrors } = attachErrorListeners(page);
     const doc = createR1EdgeCaseBetaDoc('editorial-magazine');
+    await page.setViewportSize({ width: 390, height: 844 });
     doc.base.sections = doc.base.sections.map((sec): PortfolioSection =>
       sec.type === 'projects'
         ? {
@@ -355,6 +386,11 @@ test.describe('@beta-e2e @tier3 Tier 3 — Pairwise Cross-Feature Matrix', () =>
     await expect(
       page.getByTestId(BETA_SELECTORS.rendered.portfolioRoot),
     ).toHaveAttribute('data-beta-archetype', 'editorial-magazine');
+    const root = page.getByTestId(BETA_SELECTORS.rendered.portfolioRoot);
+    await expect(root).toContainText(
+      'Bài 1: Kiểm nghiệm Dược phẩm & Video Thực hành GMP',
+    );
+    await assertNoHorizontalOverflow(page);
 
     const topMediaCard = page.getByTestId(
       BETA_SELECTORS.rendered.projectCard('proj-video-docx'),
@@ -400,6 +436,7 @@ test.describe('@beta-e2e @tier3 Tier 3 — Pairwise Cross-Feature Matrix', () =>
     await page.emulateMedia({ reducedMotion: 'reduce' });
 
     const doc = createR1EdgeCaseBetaDoc('academic-print-cv');
+    await page.setViewportSize({ width: 390, height: 844 });
     doc.base.sections = doc.base.sections.map((sec): PortfolioSection =>
       sec.type === 'contact' && sec.conclusion
         ? { ...sec, conclusion: { ...sec.conclusion, layout: 'compact' as const } }
@@ -408,6 +445,16 @@ test.describe('@beta-e2e @tier3 Tier 3 — Pairwise Cross-Feature Matrix', () =>
 
     await seedBetaDraftInBrowser(page, doc);
     await page.goto('/beta/studio', { waitUntil: 'networkidle' });
+    const root = page.getByTestId(BETA_SELECTORS.rendered.portfolioRoot);
+    await expect(root).toHaveAttribute(
+      'data-beta-archetype',
+      'academic-print-cv',
+    );
+    await expect(root).toContainText(
+      'Bài 1: Kiểm nghiệm Dược phẩm & Video Thực hành GMP',
+    );
+    await assertNoHorizontalOverflow(page);
+
     const zipBuf = await downloadStudioZipBuffer(
       page,
       BETA_SELECTORS.studio.exportZip,

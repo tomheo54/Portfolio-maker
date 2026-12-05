@@ -26,6 +26,7 @@ import {
 import { getBackgroundPreset } from "@/data/background-presets";
 import { sanitizeSlug } from "./portfolio-repository";
 import { DEFAULT_CONCLUSION_CONFIG } from "@/templates/blocks/conclusion-defaults";
+import { getVisibleSkillCategories } from "@/templates/blocks/skills-visibility";
 
 function escapeHtml(text: string): string {
   return text
@@ -2926,9 +2927,9 @@ function renderSkillsHtml(
         ? "grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));"
         : ""
     }">
-      ${skills.categories
+      ${getVisibleSkillCategories(skills)
         .map(
-          (cat, categoryIndex) => {
+          ({ category: cat, index: categoryIndex }) => {
             const cardW = cat.width || skills.cardWidth;
             const cardH = cat.height || skills.cardHeight;
             let customCss = "";
@@ -3426,17 +3427,11 @@ function renderConclusionHtml(
       return `<li><span style="color:${accentColor};font-weight:700;">${String(index + 1).padStart(2, "0")}.</span> ${href ? `<a href="${escapeHtml(href)}">${label}</a>` : label}</li>`;
     })
     .join("");
-  const aiToolsHtml = config.aiTools
-    .map(
-      (item) =>
-        `<li><strong style="color:${accentColor};">${escapeHtml(item.title)}:</strong> ${escapeHtml(item.text)}</li>`,
-    )
-    .join("");
   const panelsHtml =
-    projectLinksHtml || aiToolsHtml || config.closingNote
+    projectLinksHtml || config.closingNote
       ? `<div class="conclusion-panels">
           ${projectLinksHtml ? `<section class="conclusion-panel" style="border-color:${cardBorder};color:${textColor};font-family:${sectionFont};"><h3>${escapeHtml(config.projectLinksTitle)}</h3><ol>${projectLinksHtml}</ol></section>` : ""}
-          ${aiToolsHtml || config.closingNote ? `<section class="conclusion-panel" style="border-color:${cardBorder};color:${textColor};font-family:${sectionFont};"><h3>${escapeHtml(config.aiToolsTitle)}</h3><ol>${aiToolsHtml}</ol>${config.closingNote ? `<p class="conclusion-closing-note" style="border-color:${cardBorder};">${escapeHtml(config.closingNote)}</p>` : ""}</section>` : ""}
+          ${config.closingNote ? `<p class="conclusion-closing-note" style="border-color:${cardBorder};">${escapeHtml(config.closingNote)}</p>` : ""}
         </div>`
       : "";
 

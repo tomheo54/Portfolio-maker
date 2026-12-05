@@ -709,6 +709,7 @@ export function SectionInspector({
                     <button
                       key={layout.id}
                       type="button"
+                      aria-pressed={section.variant === layout.id}
                       onClick={() =>
                         updateSection(idx, {
                           ...section,
@@ -822,6 +823,7 @@ export function SectionInspector({
                 </label>
                 <input
                   type="text"
+                  aria-label="Họ và tên"
                   value={section.fullName}
                   onChange={(e) => {
                     updateSection(idx, {
@@ -840,6 +842,7 @@ export function SectionInspector({
                 </label>
                 <input
                   type="text"
+                  aria-label="Chức danh / Ngành học"
                   value={section.roleTitle}
                   onChange={(e) => {
                     updateSection(idx, {
@@ -1722,6 +1725,26 @@ export function SectionInspector({
                             }}
                             className="w-full rounded border border-stone-200 px-2 py-0.5 text-xs font-bold"
                           />
+                          <label className="flex items-center gap-1 text-[9px] text-stone-500 font-medium">
+                            <input
+                              type="checkbox"
+                              checked={cat.isVisible !== false}
+                              aria-label={`Hiển thị nhóm ${cat.name} trên portfolio`}
+                              onChange={(event) => {
+                                const next = [...section.categories];
+                                next[cIdx] = {
+                                  ...cat,
+                                  isVisible: event.target.checked,
+                                };
+                                updateSection(idx, {
+                                  ...section,
+                                  categories: next,
+                                });
+                              }}
+                              className="h-3 w-3 accent-stone-700"
+                            />
+                            Hiển thị trong portfolio
+                          </label>
                           <div className="flex items-center gap-2">
                             <label className="flex items-center gap-1 text-[9px] text-stone-500 font-medium">
                               Rộng:

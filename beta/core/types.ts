@@ -18,6 +18,7 @@ import {
   ProjectItemSchema,
   ProjectMediaItemSchema,
   ProjectsSectionSchema,
+  SectionMotifSchema,
   SkillsSectionSchema,
   TableOfContentsConfigSchema,
   TemplateIdSchema,
@@ -43,6 +44,7 @@ import {
   type ProjectItem,
   type ProjectMediaItem,
   type ProjectsSection,
+  type SectionMotif,
   type SkillsSection,
   type TableOfContentsConfig,
   type TemplateId,
@@ -71,6 +73,7 @@ export {
   ProjectItemSchema,
   ProjectMediaItemSchema,
   ProjectsSectionSchema,
+  SectionMotifSchema,
   SkillsSectionSchema,
   TableOfContentsConfigSchema,
   TemplateIdSchema,
@@ -99,6 +102,7 @@ export type {
   ProjectItem,
   ProjectMediaItem,
   ProjectsSection,
+  SectionMotif,
   SkillsSection,
   TableOfContentsConfig,
   TemplateId,
@@ -276,12 +280,17 @@ export const BETA_BASE_TEMPLATE_FALLBACK: Record<BetaArchetypeId, TemplateId> = 
   'academic-bento': 'bento-grid',
   'editorial-magazine': 'warm-editorial',
   'academic-print-cv': 'academic-presentation',
+  'folio-flow': 'folio-flow',
+  'studio-atelier': 'studio-atelier',
+  'contour-telemetry': 'contour-telemetry',
+  'cyber-lanyard': 'cyber-lanyard',
+  'kinetic-gallery': 'kinetic-gallery',
 };
 
 export function isOriginalTempArchetype(
   id: BetaArchetypeId,
 ): id is TemplateId {
-  return TemplateIdSchema.safeParse(id).success;
+  return !BetaNewArchetypeIdSchema.safeParse(id).success;
 }
 
 export function resolveBaseTemplateId(id: BetaArchetypeId): TemplateId {

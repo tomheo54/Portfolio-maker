@@ -21,6 +21,7 @@ import {
   BetaConclusionAndFooter,
   BetaEducationBlock,
   BetaExperienceBlock,
+  BetaHeroEditableText,
   BetaProjectCard,
   BetaSectionWrapper,
   BetaSkillsBlock,
@@ -167,6 +168,8 @@ export function AcademicPrintCvTemplate({
               <BetaSectionWrapper
                 key={`hero-${idx}`}
                 type="hero"
+                section={hero}
+                theme={theme}
                 sectionIndex={idx}
                 miniatureMode={miniatureMode}
                 activeSectionType={activeSectionType}
@@ -232,7 +235,14 @@ export function AcademicPrintCvTemplate({
                           className="chapter-eyebrow text-xs font-bold uppercase tracking-[0.2em]"
                           style={{ color: theme.primaryColor }}
                         >
-                          {hero.headline.trim()}
+                          <BetaHeroEditableText
+                            section={hero}
+                            sectionIndex={idx}
+                            field="headline"
+                            value={hero.headline.trim()}
+                            ariaLabel="Tiêu đề mở đầu"
+                            testId="beta-inline-edit-hero-headline"
+                          />
                         </div>
                       )}
 
@@ -240,18 +250,40 @@ export function AcademicPrintCvTemplate({
                         className="break-words text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl"
                         style={{ fontFamily: 'var(--font-heading)' }}
                       >
-                        {hero.fullName}
+                        <BetaHeroEditableText
+                          section={hero}
+                          sectionIndex={idx}
+                          field="fullName"
+                          value={hero.fullName}
+                          ariaLabel="Họ và tên"
+                          testId="beta-inline-edit-hero-name"
+                        />
                       </h1>
 
                       <p
                         className="text-base font-semibold sm:text-lg"
                         style={{ color: theme.primaryColor }}
                       >
-                        {hero.roleTitle}
+                        <BetaHeroEditableText
+                          section={hero}
+                          sectionIndex={idx}
+                          field="roleTitle"
+                          value={hero.roleTitle}
+                          ariaLabel="Chức danh"
+                          testId="beta-inline-edit-hero-role"
+                        />
                       </p>
 
                       <p className="whitespace-pre-line break-words text-sm leading-relaxed opacity-90 sm:text-base">
-                        {hero.shortBio}
+                        <BetaHeroEditableText
+                          section={hero}
+                          sectionIndex={idx}
+                          field="shortBio"
+                          value={hero.shortBio}
+                          ariaLabel="Giới thiệu ngắn"
+                          testId="beta-inline-edit-hero-bio"
+                          multiline
+                        />
                       </p>
 
                       {hero.quickTags.length > 0 && (
@@ -262,7 +294,15 @@ export function AcademicPrintCvTemplate({
                               className="rounded-md border px-2.5 py-1 text-xs font-medium"
                               style={{ borderColor: `${theme.primaryColor}30` }}
                             >
-                              {tag}
+                              <BetaHeroEditableText
+                                section={hero}
+                                sectionIndex={idx}
+                                field="quickTag"
+                                itemIndex={tIdx}
+                                value={tag}
+                                ariaLabel={`Thẻ mở đầu ${tIdx + 1}`}
+                                testId={`beta-inline-edit-hero-tag-${tIdx}`}
+                              />
                             </span>
                           ))}
                         </div>
@@ -371,6 +411,8 @@ export function AcademicPrintCvTemplate({
               <BetaSectionWrapper
                 key={`projects-${idx}`}
                 type="projects"
+                section={projSec}
+                theme={theme}
                 sectionIndex={idx}
                 miniatureMode={miniatureMode}
                 activeSectionType={activeSectionType}

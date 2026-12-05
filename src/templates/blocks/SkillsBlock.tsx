@@ -8,6 +8,7 @@ import {
   getCardDecoration,
   getThemeTokens,
 } from '@/templates/archetypes/archetypeStyles';
+import { getVisibleSkillCategories } from './skills-visibility';
 import { CanvaFourPointStar } from './CanvaOrnaments';
 import { InlineEditableText } from '@/components/studio/InlineEditableText';
 import { usePortfolioStore } from '@/store/usePortfolioStore';
@@ -58,6 +59,7 @@ export function SkillsBlock({
   const tokens = getThemeTokens(theme);
   const isMinimal = archetypeId === 'framer-minimal';
   const isTerminal = archetypeId === 'tech-developer';
+  const visibleCategories = getVisibleSkillCategories(section);
 
   const showBars =
     section.variant === 'progress-bars' || section.variant === 'canva-visual-grid';
@@ -88,7 +90,7 @@ export function SkillsBlock({
     gridColsClass = 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4';
   } else if (section.cardColumns === 3) {
     gridColsClass = 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3';
-  } else if (section.categories.length === 1 && (section.cardWidth || section.cardHeight)) {
+  } else if (visibleCategories.length === 1 && (section.cardWidth || section.cardHeight)) {
     gridColsClass = 'grid-cols-1';
   }
 
@@ -172,7 +174,7 @@ export function SkillsBlock({
 
           {/* Unboxed editorial columns directly on paper */}
           <div className={`grid ${gridColsClass} gap-8`}>
-            {section.categories.map((cat, idx) => {
+            {visibleCategories.map(({ category: cat, index: idx }) => {
               const cardW = resolveCardWidth(cat.width);
               const cardH = resolveCardHeight(cat.height);
               return (
@@ -300,7 +302,7 @@ export function SkillsBlock({
       </div>
 
       <div className={`grid ${gridColsClass} gap-6`}>
-        {section.categories.map((cat, idx) => {
+        {visibleCategories.map(({ category: cat, index: idx }) => {
           const cardW = resolveCardWidth(cat.width);
           const cardH = resolveCardHeight(cat.height);
           return (

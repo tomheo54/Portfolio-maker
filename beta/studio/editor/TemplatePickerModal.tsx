@@ -8,6 +8,7 @@ import {
 } from '@beta/core/catalog';
 import { useBetaPortfolioStore } from '@beta/core/store';
 import { BETA_TEMPLATE_CATEGORIES, type BetaTemplateCategory } from '@beta/core/types';
+import { BetaTemplateMiniature } from '@beta/templates';
 
 export interface TemplatePickerModalProps {
   open: boolean;
@@ -123,6 +124,9 @@ export function TemplatePickerModal({
                   <p className="mt-1 text-xs font-medium text-stone-600">
                     {tpl.subtitle}
                   </p>
+                  <div className="mt-3">
+                    <BetaTemplateMiniature meta={tpl} />
+                  </div>
                   <p className="mt-1 line-clamp-2 text-[11px] text-stone-500">
                     {tpl.description}
                   </p>
@@ -132,6 +136,8 @@ export function TemplatePickerModal({
                   <button
                     type="button"
                     data-testid={`beta-template-use-${tpl.id}`}
+                    aria-label={`${active ? 'Đang chọn' : 'Dùng mẫu này'}: ${tpl.name}`}
+                    aria-pressed={active}
                     onClick={() => {
                       switchTemplatePreserveContent(tpl.id);
                       onClose();

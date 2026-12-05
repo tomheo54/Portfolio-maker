@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import type { ProjectItem, ProjectsSection } from '@beta/core/types';
 
 export interface ProjectsInspectorPanelProps {
@@ -9,6 +9,7 @@ export interface ProjectsInspectorPanelProps {
   selectedProjectId: string | null;
   onSelectProject: (id: string) => void;
   onUpdateProject: (projectId: string, partial: Partial<ProjectItem>) => void;
+  onReorderProject: (projectId: string, delta: number) => void;
 }
 
 const BULLET_SHAPE_OPTIONS: ReadonlyArray<{
@@ -29,6 +30,7 @@ export function ProjectsInspectorPanel({
   selectedProjectId,
   onSelectProject,
   onUpdateProject,
+  onReorderProject,
 }: ProjectsInspectorPanelProps) {
   const activeProject =
     section.projects.find((p) => p.id === selectedProjectId) ??
@@ -47,6 +49,9 @@ export function ProjectsInspectorPanel({
     (activeProject.layoutInverted ? 'left' : 'right');
   const effectiveMediaType = activeProject.mediaType ?? 'image';
   const links = activeProject.links ?? [];
+  const activeProjectIndex = section.projects.findIndex(
+    (project) => project.id === activeProject.id,
+  );
 
   return (
     <div className="space-y-3.5 text-xs">
@@ -61,6 +66,7 @@ export function ProjectsInspectorPanel({
               <button
                 key={proj.id}
                 type="button"
+                data-testid={`beta-inspector-project-select-${proj.id}`}
                 onClick={() => onSelectProject(proj.id)}
                 className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
                   active
@@ -73,12 +79,40 @@ export function ProjectsInspectorPanel({
             );
           })}
         </div>
+        <div className="flex items-center justify-between rounded-lg border border-stone-200 bg-stone-50 px-2 py-1">
+          <span className="text-[11px] text-stone-600">
+            Vị trí {activeProjectIndex + 1} / {section.projects.length}
+          </span>
+          <div className="flex">
+            <button
+              type="button"
+              data-testid={`beta-inspector-project-up-${activeProject.id}`}
+              aria-label="Đưa bài tập lên trước"
+              disabled={activeProjectIndex <= 0}
+              onClick={() => onReorderProject(activeProject.id, -1)}
+              className="rounded p-1 text-stone-600 hover:bg-white disabled:opacity-30"
+            >
+              <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              data-testid={`beta-inspector-project-down-${activeProject.id}`}
+              aria-label="Đưa bài tập xuống sau"
+              disabled={activeProjectIndex < 0 || activeProjectIndex >= section.projects.length - 1}
+              onClick={() => onReorderProject(activeProject.id, 1)}
+              className="rounded p-1 text-stone-600 hover:bg-white disabled:opacity-30"
+            >
+              <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
       </div>
 
       <label className="block">
         <span className="font-semibold text-stone-700">Tên bài tập</span>
         <input
           type="text"
+          data-testid="beta-inspector-project-title"
           value={activeProject.title}
           onChange={(e) =>
             onUpdateProject(activeProject.id, { title: e.target.value })
@@ -105,9 +139,29 @@ export function ProjectsInspectorPanel({
         <span className="font-semibold text-stone-700">Giải pháp / Tóm tắt</span>
         <textarea
           rows={3}
+          data-testid="beta-inspector-project-summary"
           value={activeProject.summary}
           onChange={(e) =>
             onUpdateProject(activeProject.id, { summary: e.target.value })
+          }
+          className="mt-1 w-full rounded-xl border border-stone-200 bg-white px-2.5 py-1.5 text-xs focus:border-amber-700 focus:outline-none"
+        />
+      </label>
+
+      <label className="block">
+        <span className="font-semibold text-stone-700">Thẻ bài tập</span>
+        <textarea
+          rows={2}
+          data-testid="beta-inspector-project-tags"
+          value={activeProject.tags.join('\n')}
+          placeholder="Mỗi thẻ trên một dòng"
+          onChange={(event) =>
+            onUpdateProject(activeProject.id, {
+              tags: event.target.value
+                .split('\n')
+                .map((tag) => tag.trim())
+                .filter(Boolean),
+            })
           }
           className="mt-1 w-full rounded-xl border border-stone-200 bg-white px-2.5 py-1.5 text-xs focus:border-amber-700 focus:outline-none"
         />
@@ -305,6 +359,8 @@ export function ProjectsInspectorPanel({
             </div>
             <input
               type="url"
+              aria-label={`URL đính kèm ${idx + 1}`}
+              data-testid={`beta-inspector-project-link-url-${idx}`}
               value={linkItem.url}
               placeholder="https://example.com/tai-lieu"
               onChange={(e) => {

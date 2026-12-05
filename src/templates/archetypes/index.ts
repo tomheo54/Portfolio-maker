@@ -12,3 +12,8 @@ export * from './ClinicalNavyTemplate';
 export * from './ContentCreatorTemplate';
 export * from './EducationalTerracottaTemplate';
 export * from './PedagogicalMauveTemplate';
+export * from './FolioFlowTemplate';
+export * from './StudioAtelierTemplate';
+export * from './ContourTelemetryTemplate';
+export * from './CyberLanyardTemplate';
+export * from './KineticGalleryTemplate';

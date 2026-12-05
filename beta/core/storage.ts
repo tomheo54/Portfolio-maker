@@ -348,8 +348,7 @@ export async function writeBetaDraft(
   const validatedDoc = BetaPortfolioDocumentSchema.parse(doc);
   const safeId =
     id?.trim() ||
-    validatedDoc.base.slug ||
-    `beta-draft-${Date.now()}`;
+    `beta-draft-${globalThis.crypto.randomUUID()}`;
   const prunedHistory = pruneHistorySnapshots(history);
   const prunedFuture = pruneFutureSnapshots(future);
 

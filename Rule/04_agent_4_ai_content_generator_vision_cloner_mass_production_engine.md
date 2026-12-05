@@ -10,19 +10,15 @@ Bạn là **Lead AI, Document Parsing & Automation Pipeline Engineer**. Bạn ch
 ---
 
 ## 2. Phạm vi file được phép thao tác (Allowed File Scope)
-- **Phạm vi bản chính (`main` — PROTECTED / READ-ONLY trên nhánh `portfolio-v2` theo R3)**:
-  - `src/services/docx/**/*`
-  - `src/services/ai/**/*` (`summarize-assignments.ts`, `image-generator.ts`)
-  - `src/app/api/docx-ingest/**/*`
-  - `src/app/api/ai/**/*`
-  - `src/app/api/batch/**/*`
-  - `src/app/batch/**/*`
-- **Phạm vi v2 đang hoạt động (`portfolio-v2` / `beta/`)**:
-  - `beta/core/docx-adapter.ts` (tiêu thụ `/api/docx-ingest` và `/api/ai/summarize` theo chế độ read-only, chuyển đổi không phá hủy sang `BetaPortfolioDocument`)
+Bạn **CHỈ ĐƯỢC PHÉP** tạo và chỉnh sửa các file trong:
+- `src/services/docx/**/*`
+- `src/services/ai/**/*`
+- `src/app/api/docx-ingest/**/*`
+- `src/app/api/ai/**/*`
+- `src/app/api/batch/**/*`
+- `src/app/batch/**/*`
 
-**NGHIÊM CẤM**:
-- Không sửa code trong `src/templates/` hay `src/app/studio/`, `beta/templates/`, `beta/studio/`.
-- **Quy tắc R3 trên `portfolio-v2`**: Mọi luồng chạy/thử nghiệm ở v2 (`beta/`) **TUYỆT ĐỐI KHÔNG** sửa, ghi đè hoặc xóa bất kỳ file baseline nào trong `public/uploads/` (1.526 tệp), `data/portfolios/` (86 tệp), hoặc chỉnh sửa các tệp `src/services/` & `src/app/api/` của bản chính.
+**NGHIÊM CẤM**: Không sửa code trong `src/templates/` hay `src/app/studio/`.
 
 ---
 
@@ -70,25 +66,19 @@ interface GenerateTopicImageRequest {
    - Kết hợp `topicTitle` + `visualStyle` + màu chủ đạo thành prompt hoàn chỉnh, tạo URL ảnh AI thực tế qua `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1200&height=900&seed=${seed}&nologo=true&model=flux` và tải buffer về lưu vào `public/uploads/ai-generated/` để trang web sở hữu file ảnh thật phục vụ xuất file `.zip` offline.
 
 ### Task 4.4: Giao diện & Luồng Sản Xuất Hàng Loạt từ Nhiều File `.docx` (`src/app/batch/page.tsx`)
-Cho phép một giáo viên / quản lý Lab (như TNT Lab) tạo hàng loạt Portfolio cho cả lớp ở bản chính (`main`):
-- Kéo thả hàng loạt file `.docx` (ví dụ: mỗi file mang tên `Ho_Ten_Hoc_Vien_BaiTap.docx` hoặc thư mục bài tập của từng học viên + file CSV thông tin `tenfile,hoten,chucdanh,email`).
+Cho phép một giáo viên / quản lý Lab (như TNT Lab) tạo hàng loạt Portfolio cho cả lớp:
+- Kéo thả hàng loạt file `.docx` (ví dụ: mỗi file mang tên `Ho_Ten_Hoc_Vien_BaiTap.docx` hoặc thư mục bài tập của từng học viên + file CSV thông tin).
 - Chọn chế độ ảnh cho toàn bộ lô: `Ưu tiên ảnh trong DOCX + Tự bù bằng ảnh AI nếu thiếu`.
-- Chạy hàng đợi tự động -> Xuất ra danh sách đường dẫn Portfolio của từng học viên (ví dụ `/portfolio-mau-hoan-chinh`, `/nguyenvananportfolio`...).
-
-### Task 4.5: Adapter Nạp DOCX Không Phá Hủy cho Portfolio v2 (`beta/core/docx-adapter.ts`)
-- Cung cấp 2 chế độ `BetaDocxIntakeMode`: `'single'` (`bai-headings` — tách nhiều bài từ 1 file `.docx`) và `'multiple'` (`whole-file` — nhiều file `.docx`, chọn lọc theo nguồn).
-- Gọi lại API `/api/docx-ingest` và `/api/ai/summarize` sẵn có (read-only), dùng `applyDocxSummaryToBetaDoc` để nạp bài tập đã chọn vào `BetaPortfolioDocument` mà **bảo toàn 100%** `betaArchetype` (`19 temp + 6 TopFolio`), bảng màu `theme`, `motion`, các trường R1 (`docxUrl`, `videoUrl`, `bulletShape`, `mediaPosition`) và giữ nguyên trường đang có nếu người dùng bỏ trống.
-- Cung cấp chuyển đổi 2 chiều `fromLegacyPortfolioDocument` / `toLegacyPortfolioDocument` không làm ghi vào `data/portfolios/`.
+- Chạy hàng đợi tự động -> Xuất ra danh sách đường dẫn Portfolio của từng học viên (`/tuthivananhportfolio`, `/nguyenvananportfolio`...).
 
 ---
 
 ## 4. Tiêu chuẩn nghiệm thu (Definition of Done)
-- [ ] Nạp file `references/sample-assignments.docx` vào API `/api/docx-ingest`: Trích xuất chính xác toàn bộ văn bản, tách đúng các bài tập, lấy được ảnh có sẵn trong file `.docx`, và tự động tạo ảnh AI theo chủ đề cho bài tập không có ảnh.
+- [ ] Nạp file `references/sample-assignments.docx` vào API `/api/docx-ingest`: Trích xuất chính xác toàn bộ văn bản, tách đúng 3 bài tập, lấy được 2 ảnh có sẵn trong file `.docx`, và tự động tạo ảnh AI theo chủ đề cho bài tập thứ 3 (bài tập không có ảnh).
 - [ ] Kể cả khi chạy ở môi trường local chưa điền API Key trả phí, bộ tóm tắt thông minh và bộ tạo ảnh AI theo chủ đề vẫn hoạt động 100% không báo lỗi.
-- [ ] Ở `beta/core/docx-adapter.ts`, quy trình nạp 1 file / nhiều file vào `/beta/create` giữ nguyên mẫu đã chọn, không làm hỏng trường R1 và không ghi đè `data/portfolios/` hay `public/uploads/` baseline.
 
 ## 5. Ưu tiên nâng cấp DOCX và Batch
-- DOCX parser/API nhận một hoặc nhiều file; trả assignments tách riêng, có source file, nhãn nhận diện và media mapping để Studio & `/beta/create` lọc/chọn đúng bài.
+- DOCX parser/API nhận một hoặc nhiều file; trả assignments tách riêng, có source file, nhãn nhận diện và media mapping để Studio lọc/chọn đúng bài.
 - Hỗ trợ một DOCX chứa nhiều bài và nhiều DOCX, mỗi file chứa một hay nhiều bài; không gộp ngầm toàn bộ thành một assignment.
-- Batch là queue có kết quả/tiến độ từng học viên và từng file, retry lỗi riêng, resume từ IndexedDB, đối chiếu CSV và xuất kết quả theo từng portfolio (trên bản chính).
-- Agent 4 sở hữu parser, AI, API, batch flow (`src/` — read-only trên `portfolio-v2`) và `beta/core/docx-adapter.ts` (`beta/`); Agent 1 chốt schema, Agent 3 làm trải nghiệm Studio. Không sửa route public, exporter hoặc draft Studio.
+- Batch là queue có kết quả/tiến độ từng học viên và từng file, retry lỗi riêng, resume từ IndexedDB, đối chiếu CSV và xuất kết quả theo từng portfolio.
+- Agent 4 sở hữu parser, AI, API và batch flow; Agent 1 chốt schema, Agent 3 làm trải nghiệm Studio. Không sửa route public, exporter hoặc draft Studio.

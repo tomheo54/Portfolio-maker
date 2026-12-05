@@ -28,6 +28,7 @@ import {
   BetaConclusionAndFooter,
   BetaEducationBlock,
   BetaExperienceBlock,
+  BetaHeroEditableText,
   BetaSectionWrapper,
   BetaSkillsBlock,
 } from '../shared/BetaSectionBlocks';
@@ -109,6 +110,8 @@ export function EditorialMagazineTemplate({
               <BetaSectionWrapper
                 key={`hero-${idx}`}
                 type="hero"
+                section={hero}
+                theme={theme}
                 sectionIndex={idx}
                 miniatureMode={miniatureMode}
                 activeSectionType={activeSectionType}
@@ -148,7 +151,14 @@ export function EditorialMagazineTemplate({
                           className="chapter-eyebrow text-xs font-bold uppercase tracking-[0.22em] italic"
                           style={{ color: theme.primaryColor }}
                         >
-                          {hero.headline.trim()}
+                          <BetaHeroEditableText
+                            section={hero}
+                            sectionIndex={idx}
+                            field="headline"
+                            value={hero.headline.trim()}
+                            ariaLabel="Tiêu đề mở đầu"
+                            testId="beta-inline-edit-hero-headline"
+                          />
                         </div>
                       )}
 
@@ -156,18 +166,40 @@ export function EditorialMagazineTemplate({
                         className="break-words text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl"
                         style={{ fontFamily: 'var(--font-heading)' }}
                       >
-                        {hero.fullName}
+                        <BetaHeroEditableText
+                          section={hero}
+                          sectionIndex={idx}
+                          field="fullName"
+                          value={hero.fullName}
+                          ariaLabel="Họ và tên"
+                          testId="beta-inline-edit-hero-name"
+                        />
                       </h1>
 
                       <p
                         className="text-lg italic sm:text-xl"
                         style={{ color: theme.secondaryColor, fontFamily: 'var(--font-heading)' }}
                       >
-                        {hero.roleTitle}
+                        <BetaHeroEditableText
+                          section={hero}
+                          sectionIndex={idx}
+                          field="roleTitle"
+                          value={hero.roleTitle}
+                          ariaLabel="Chức danh"
+                          testId="beta-inline-edit-hero-role"
+                        />
                       </p>
 
                       <p className="whitespace-pre-line break-words text-sm leading-relaxed opacity-90 sm:text-base">
-                        {hero.shortBio}
+                        <BetaHeroEditableText
+                          section={hero}
+                          sectionIndex={idx}
+                          field="shortBio"
+                          value={hero.shortBio}
+                          ariaLabel="Giới thiệu ngắn"
+                          testId="beta-inline-edit-hero-bio"
+                          multiline
+                        />
                       </p>
 
                       {hero.ctaButtons.length > 0 && (
@@ -298,6 +330,8 @@ export function EditorialMagazineTemplate({
               <BetaSectionWrapper
                 key={`projects-${idx}`}
                 type="projects"
+                section={projSec}
+                theme={theme}
                 sectionIndex={idx}
                 miniatureMode={miniatureMode}
                 activeSectionType={activeSectionType}

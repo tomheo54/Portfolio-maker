@@ -22,6 +22,8 @@ import {
   ArrowUp,
   ArrowDown,
 } from "lucide-react";
+import { useReducedMotion } from "motion/react";
+import * as m from "motion/react-m";
 import type {
   ImageMode,
   PortfolioDocument,
@@ -43,6 +45,7 @@ import {
   setActivePortfolioDraftId,
   writePortfolioDraft,
 } from "@/services/browser/portfolio-draft";
+import { MotionPreferenceProvider } from "@/components/motion/MotionPreferenceProvider";
 
 interface BatchPortfolioResult {
   slug: string;
@@ -197,6 +200,7 @@ async function discoverDocxAssignments(file: File, assignmentMode: DocxImportMod
 }
 
 export default function BatchFactoryPage() {
+  const prefersReducedMotion = useReducedMotion();
   const [files, setFiles] = useState<BatchFile[]>([]);
   const [docxImportMode, setDocxImportMode] = useState<DocxImportMode>("multiple-files");
   const [fileOptions, setFileOptions] = useState<
@@ -812,23 +816,35 @@ export default function BatchFactoryPage() {
                   )}
                 </div>
                 {files.length > 0 && (
-                  <div className="mt-3 space-y-1.5 text-left">
-                    {files.map((item) => (
-                      <div key={item.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs">
-                        <span className="min-w-0 flex-1 truncate font-medium text-stone-700" title={item.relativePath}>{item.relativePath}</span>
-                        <span className={`inline-flex items-center gap-1 font-semibold ${item.status === "succeeded" ? "text-emerald-700" : item.status === "failed" ? "text-rose-700" : item.status === "processing" ? "text-amber-700" : "text-stone-500"}`}>
-                          {item.status === "processing" ? <Loader2 className="h-3 w-3 animate-spin" /> : item.status === "failed" ? <AlertCircle className="h-3 w-3" /> : item.status === "succeeded" ? <CheckCircle2 className="h-3 w-3" /> : <Clock3 className="h-3 w-3" />}
-                          {item.status === "processing" ? "Đang xử lý" : item.status === "failed" ? "Lỗi" : item.status === "succeeded" ? "Hoàn tất" : "Đang chờ"}
-                        </span>
-                        {item.status === "failed" && <span className="w-full text-rose-700" role="alert">{item.error}</span>}
-                        {item.status === "failed" && !isRunning && (
-                          <button type="button" onClick={() => void handleRunBatch(item.id)} className="inline-flex items-center gap-1 rounded-full border border-rose-200 px-2.5 py-1 font-semibold text-rose-700 hover:bg-rose-50">
-                            <RefreshCw className="h-3 w-3" /> Chạy lại
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                  </div>
+                  <MotionPreferenceProvider>
+                    <div className="mt-3 space-y-1.5 text-left">
+                      {files.map((item) => (
+                        <div key={item.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs">
+                          <span className="min-w-0 flex-1 truncate font-medium text-stone-700" title={item.relativePath}>{item.relativePath}</span>
+                          <m.span
+                            key={item.status}
+                            data-testid="batch-status-motion"
+                            initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{
+                              duration: prefersReducedMotion ? 0 : 0.18,
+                              ease: [0.22, 1, 0.36, 1],
+                            }}
+                            className={`inline-flex items-center gap-1 font-semibold ${item.status === "succeeded" ? "text-emerald-700" : item.status === "failed" ? "text-rose-700" : item.status === "processing" ? "text-amber-700" : "text-stone-500"}`}
+                          >
+                            {item.status === "processing" ? <Loader2 className="h-3 w-3 animate-spin" /> : item.status === "failed" ? <AlertCircle className="h-3 w-3" /> : item.status === "succeeded" ? <CheckCircle2 className="h-3 w-3" /> : <Clock3 className="h-3 w-3" />}
+                            {item.status === "processing" ? "Đang xử lý" : item.status === "failed" ? "Lỗi" : item.status === "succeeded" ? "Hoàn tất" : "Đang chờ"}
+                          </m.span>
+                          {item.status === "failed" && <span className="w-full text-rose-700" role="alert">{item.error}</span>}
+                          {item.status === "failed" && !isRunning && (
+                            <button type="button" onClick={() => void handleRunBatch(item.id)} className="inline-flex items-center gap-1 rounded-full border border-rose-200 px-2.5 py-1 font-semibold text-rose-700 hover:bg-rose-50">
+                              <RefreshCw className="h-3 w-3" /> Chạy lại
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </MotionPreferenceProvider>
                 )}
                 {files.map((item, index) => (
                   <div key={`assignments-${item.id}`} className="mt-3 w-full rounded-xl border border-stone-200 bg-white p-3 text-left">

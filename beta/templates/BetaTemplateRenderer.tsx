@@ -8,6 +8,7 @@ import {
   type BetaArchetypeId,
   type BetaMotionConfig,
   type BetaPortfolioDocument,
+  type ProjectItem,
   type PortfolioSection,
 } from '@beta/core/types';
 import {
@@ -22,6 +23,11 @@ import { EditorialMagazineTemplate } from './archetypes/EditorialMagazineTemplat
 import { StudyScrapbookTemplate } from './archetypes/StudyScrapbookTemplate';
 import { SwissCaseStudyTemplate } from './archetypes/SwissCaseStudyTemplate';
 import { TempArchetypeBridge } from './TempArchetypeBridge';
+import {
+  BetaInlineEditProvider,
+  type BetaInlineEditContextValue,
+} from './shared/BetaInlineEditContext';
+import { BetaTableOfContents } from './shared/BetaTableOfContents';
 import './shared/beta-templates.css';
 
 export interface BetaTemplateRendererProps {
@@ -36,11 +42,14 @@ export interface BetaTemplateRendererProps {
   miniatureMode?: boolean;
   replayKey?: number;
   className?: string;
+  onUpdateSection?: (index: number, section: PortfolioSection) => void;
+  onUpdateProject?: (projectId: string, partial: Partial<ProjectItem>) => void;
 }
 
 function BetaRenderedPortfolioInner({
   doc,
   resolvedArchetype,
+  editable,
   activeSectionType,
   selectedProjectId,
   onSelectSection,
@@ -51,6 +60,7 @@ function BetaRenderedPortfolioInner({
 }: {
   doc: BetaPortfolioDocument;
   resolvedArchetype: BetaArchetypeId;
+  editable: boolean;
   activeSectionType?: string | null;
   selectedProjectId?: string | null;
   onSelectSection?: (type: PortfolioSection['type'], index?: number) => void;
@@ -115,6 +125,7 @@ function BetaRenderedPortfolioInner({
   return (
     <div
       data-testid={!miniatureMode ? 'beta-rendered-portfolio' : undefined}
+      data-beta-inline-edit-enabled={editable ? 'true' : 'false'}
       data-beta-archetype={resolvedArchetype}
       data-base-template={baseTemplateId}
       data-reveal-style={effectiveRevealStyle}
@@ -122,6 +133,12 @@ function BetaRenderedPortfolioInner({
       data-card-elevation={cardElevationValue}
       className={`beta-portfolio-root relative w-full max-w-full min-w-0 ${className}`}
     >
+      {!miniatureMode && doc.base.theme.tableOfContents && (
+        <BetaTableOfContents
+          sections={doc.base.sections}
+          config={doc.base.theme.tableOfContents}
+        />
+      )}
       {renderArchetype()}
     </div>
   );
@@ -129,6 +146,7 @@ function BetaRenderedPortfolioInner({
 
 export function BetaTemplateRenderer({
   doc,
+  editable = false,
   activeSectionIndex = null,
   activeSectionType = null,
   selectedProjectId = null,
@@ -138,6 +156,8 @@ export function BetaTemplateRenderer({
   miniatureMode = false,
   replayKey = 0,
   className = '',
+  onUpdateSection,
+  onUpdateProject,
 }: BetaTemplateRendererProps) {
   const resolvedArchetype = useMemo<BetaArchetypeId>(() => {
     const parsed = BetaArchetypeIdSchema.safeParse(doc.betaArchetype);
@@ -165,6 +185,16 @@ export function BetaTemplateRenderer({
     return normalizedDoc.motion;
   }, [normalizedDoc.motion, miniatureMode]);
 
+  const inlineEditEnabled =
+    editable &&
+    !isOriginalTempArchetype(resolvedArchetype) &&
+    Boolean(onUpdateSection && onUpdateProject);
+  const inlineEditContext: BetaInlineEditContextValue = {
+    editable: inlineEditEnabled,
+    updateSection: onUpdateSection,
+    updateProject: onUpdateProject,
+  };
+
   const resolvedActiveSectionType = useMemo(() => {
     if (activeSectionType) return activeSectionType;
     if (
@@ -178,23 +208,26 @@ export function BetaTemplateRenderer({
   }, [activeSectionType, activeSectionIndex, normalizedDoc.base.sections]);
 
   return (
-    <BetaMotionProvider config={effectiveMotion} replayKey={replayKey}>
-      <PageTransitionShell
-        preset={effectiveMotion.transitionPreset}
-        activeKey={resolvedArchetype}
-      >
-        <BetaRenderedPortfolioInner
-          doc={normalizedDoc}
-          resolvedArchetype={resolvedArchetype}
-          activeSectionType={resolvedActiveSectionType}
-          selectedProjectId={selectedProjectId}
-          onSelectSection={onSelectSection}
-          onSelectProject={onSelectProject}
-          previewMode={previewMode}
-          miniatureMode={miniatureMode}
-          className={className}
-        />
-      </PageTransitionShell>
-    </BetaMotionProvider>
+    <BetaInlineEditProvider value={inlineEditContext}>
+      <BetaMotionProvider config={effectiveMotion} replayKey={replayKey}>
+        <PageTransitionShell
+          preset={effectiveMotion.transitionPreset}
+          activeKey={resolvedArchetype}
+        >
+          <BetaRenderedPortfolioInner
+            doc={normalizedDoc}
+            resolvedArchetype={resolvedArchetype}
+            editable={inlineEditEnabled}
+            activeSectionType={resolvedActiveSectionType}
+            selectedProjectId={selectedProjectId}
+            onSelectSection={onSelectSection}
+            onSelectProject={onSelectProject}
+            previewMode={previewMode}
+            miniatureMode={miniatureMode}
+            className={className}
+          />
+        </PageTransitionShell>
+      </BetaMotionProvider>
+    </BetaInlineEditProvider>
   );
 }

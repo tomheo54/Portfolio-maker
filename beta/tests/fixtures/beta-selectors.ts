@@ -86,6 +86,8 @@ export const BETA_SELECTORS = {
     openTemplatePicker: 'beta-studio-open-template-picker',
     exportHtml: 'beta-studio-export-html',
     exportZip: 'beta-studio-export-zip',
+    publish: 'beta-studio-publish',
+    publishSlug: 'beta-studio-publish-slug',
     printPdf: 'beta-studio-print-pdf',
     draftHistory: 'beta-studio-draft-history',
     draftItem: (id: string) => `beta-studio-draft-item-${id}`,
@@ -151,7 +153,7 @@ export const BETA_LABELS = {
   resetFilters: 'Xem tất cả mẫu',
   searchTemplatesAria: 'Tìm kiếm mẫu portfolio',
   exportHtml: 'Xuất HTML',
-  exportZip: 'Xuất ZIP',
+  exportZip: 'Lưu web vào máy',
   changeTemplate: 'Đổi mẫu giao diện',
   categories: {
     all: 'Tất cả',

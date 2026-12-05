@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import JSZip from 'jszip';
 import { Check, Copy, Download, FileUp, FolderOpen, Trash2, X } from 'lucide-react';
+import { useReducedMotion } from 'motion/react';
+import * as m from 'motion/react-m';
 import {
   deletePortfolioDraft,
   listPortfolioDrafts,
@@ -11,6 +13,7 @@ import {
 } from '@/services/browser/portfolio-draft';
 import { PortfolioDocumentSchema, type PortfolioDocument } from '@/schema/portfolio.schema';
 import { sanitizeSlug } from '@/utils/slug';
+import { MotionPreferenceProvider } from '@/components/motion/MotionPreferenceProvider';
 import {
   PORTFOLIO_SOURCE_FORMAT,
   PORTFOLIO_SOURCE_MANIFEST_FILENAME,
@@ -143,6 +146,12 @@ export function DraftLibraryDialog({
   const [working, setWorking] = useState(false);
   const [pendingDraft, setPendingDraft] = useState<PortfolioDraftRecord | null>(null);
   const importRef = useRef<HTMLInputElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (open) closeButtonRef.current?.focus();
+  }, [open]);
 
   const duplicateDraft = async (draft: PortfolioDraftRecord) => {
     try {
@@ -498,14 +507,27 @@ export function DraftLibraryDialog({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-950/40 p-3" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <section role="dialog" aria-modal="true" aria-labelledby="draft-library-title" className="max-h-[90vh] w-full max-w-2xl overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl">
+    <MotionPreferenceProvider>
+      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-950/40 p-3" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <m.section
+        data-testid="studio-dialog-motion"
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{
+          duration: prefersReducedMotion ? 0 : 0.22,
+          ease: [0.22, 1, 0.36, 1],
+        }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="draft-library-title"
+        className="max-h-[90vh] w-full max-w-2xl overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl"
+      >
         <header className="flex items-center justify-between border-b border-stone-100 px-4 py-3">
           <div>
             <h2 id="draft-library-title" className="font-semibold text-stone-900">Dự án đang làm trên máy này</h2>
             <p className="text-xs text-stone-500">Bản nháp, ảnh và lịch sử chỉnh sửa được lưu trong trình duyệt.</p>
           </div>
-          <button type="button" onClick={onClose} className="rounded-lg p-2 text-stone-500 hover:bg-stone-100" aria-label="Đóng"><X className="h-4 w-4" /></button>
+          <button ref={closeButtonRef} type="button" onClick={onClose} className="rounded-lg p-2 text-stone-500 hover:bg-stone-100" aria-label="Đóng"><X className="h-4 w-4" /></button>
         </header>
 
         <div className="flex flex-wrap gap-2 border-b border-stone-100 px-4 py-3">
@@ -554,7 +576,7 @@ export function DraftLibraryDialog({
           ))}
         </div>
         <footer className="border-t border-stone-100 px-4 py-3 text-[11px] text-stone-500">Hỗ trợ khôi phục dự án trực tiếp từ file nén ZIP đã xuất hoặc file JSON portfolio để chỉnh sửa tiếp ngay lập tức.</footer>
-      </section>
+      </m.section>
       {pendingDraft && (
         <DraftDeleteConfirmation
           draftName={pendingDraft.name}
@@ -563,6 +585,7 @@ export function DraftLibraryDialog({
           onConfirm={() => void removeDraft()}
         />
       )}
-    </div>
+      </div>
+    </MotionPreferenceProvider>
   );
 }

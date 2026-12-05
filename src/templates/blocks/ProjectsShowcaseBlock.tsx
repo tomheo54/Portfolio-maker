@@ -1773,6 +1773,7 @@ export function ProjectsShowcaseBlock({
   return (
     <section
       id="projects"
+      data-template-id={archetypeId}
       className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 scroll-mt-24 sm:scroll-mt-28"
       style={{ color: `var(--section-text-color, ${theme.textColor})` }}
     >

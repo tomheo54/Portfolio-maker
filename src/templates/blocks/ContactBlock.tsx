@@ -69,9 +69,7 @@ function ConclusionBlock({ section, theme, projects = [], archetypeId }: {
       : config.layout === "timeline"
         ? "grid grid-cols-12 gap-0"
         : "grid grid-cols-12 gap-5";
-  const panelsClass = config.layout === "stacked" || config.layout === "editorial"
-    ? "mt-10 grid grid-cols-1 gap-6"
-    : "mt-10 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]";
+  const panelsClass = "mt-10 grid grid-cols-1 gap-6";
   const card = (item: ConclusionCard, index: number) => {
     const isMasonry = config.layout === "masonry";
     const isTimeline = config.layout === "timeline";
@@ -264,10 +262,6 @@ function ConclusionBlock({ section, theme, projects = [], archetypeId }: {
         <div className="rounded-3xl border p-6 shadow-sm sm:p-8" style={{ backgroundColor: config.cardBackgroundColor || theme.surfaceColor, borderColor: config.cardBorderColor || `${theme.primaryColor}35`, color: textColor, fontFamily: family }}>
           <h3 className="font-editorial text-xl font-bold sm:text-2xl" style={{ color: headingColor }}>{config.projectLinksTitle}</h3>
           <ol className="mt-5 space-y-3">{projectLinks.map((item, index) => <li key={item.id} className="flex items-start gap-3 text-sm leading-relaxed"><span className="font-bold" style={{ color: accentColor }}>{String(index + 1).padStart(2, "0")}.</span>{item.href ? <a href={item.href} target={item.href.startsWith("#") ? undefined : "_blank"} rel={item.href.startsWith("#") ? undefined : "noreferrer"} className="underline decoration-current/30 underline-offset-4">{item.title}{item.text ? `: ${item.text}` : ""}</a> : <span>{item.title}{item.text ? `: ${item.text}` : ""}</span>}</li>)}</ol>
-        </div>
-        <div className="rounded-3xl border p-6 shadow-sm sm:p-8" style={{ backgroundColor: config.cardBackgroundColor || theme.surfaceColor, borderColor: config.cardBorderColor || `${theme.primaryColor}35`, color: textColor, fontFamily: family }}>
-          <h3 className="font-editorial text-xl font-bold sm:text-2xl" style={{ color: headingColor }}>{config.aiToolsTitle}</h3>
-          <ol className="mt-5 space-y-4 text-sm leading-relaxed">{config.aiTools.map((item) => <li key={item.id}><strong style={{ color: accentColor }}>{item.title}: </strong>{item.text}</li>)}</ol>
           {config.closingNote && <p className="mt-5 border-t pt-4 text-xs leading-relaxed opacity-80" style={{ borderColor: config.cardBorderColor || `${theme.primaryColor}35` }}>{config.closingNote}</p>}
         </div>
       </div>

@@ -421,7 +421,7 @@ export function getRecommendedThemeForBetaArchetype(
       getDefaultPresetForTemplate(id);
     return { ...preset.theme };
   }
-  return { ...BETA_NEW_ARCHETYPE_THEMES[id] };
+  return { ...BETA_NEW_ARCHETYPE_THEMES[id as BetaNewArchetypeId] };
 }
 
 function buildSampleBasePortfolio(): PortfolioDocument {

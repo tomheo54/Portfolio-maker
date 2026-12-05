@@ -965,6 +965,77 @@ test.describe("AI Portfolio Factory E2E Suite", () => {
     await expect(skillRows).toHaveCount(skillCount - 1);
   });
 
+  test("Skill category visibility can be toggled in Studio", async ({
+    page,
+  }) => {
+    await page.goto("/studio", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /Section đang chọn/i }).click();
+
+    const sectionNavigation = page.getByLabel("Bố cục Sections và Giao diện");
+    await sectionNavigation.getByText(/^\d+\. Kỹ năng \(Skills\)$/).click();
+
+    const categoryVisibility = page.getByRole("checkbox", {
+      name: "Hiển thị nhóm Công cụ AI & Sáng tạo (Tools) trên portfolio",
+    });
+    const previewSkills = page.frameLocator("iframe").locator("#skills");
+    await expect(categoryVisibility).toBeChecked();
+    await categoryVisibility.uncheck();
+    await expect(previewSkills).not.toContainText(
+      "Công cụ AI & Sáng tạo (Tools)",
+    );
+    await expect(categoryVisibility).not.toBeChecked();
+
+    const templateSelect = page.locator(
+      'select[aria-label="Chọn bộ Template"]',
+    );
+    for (const templateId of [
+      "folio-flow",
+      "studio-atelier",
+      "contour-telemetry",
+      "cyber-lanyard",
+      "kinetic-gallery",
+    ]) {
+      await templateSelect.selectOption(templateId);
+      await expect(previewSkills).not.toContainText(
+        "Công cụ AI & Sáng tạo (Tools)",
+      );
+    }
+
+    await templateSelect.selectOption("canva-editorial");
+    await categoryVisibility.check();
+    await expect(previewSkills).toContainText(
+      "Công cụ AI & Sáng tạo (Tools)",
+    );
+  });
+
+  test("Cyber Lanyard hero omits skills from hidden categories", async ({
+    page,
+  }) => {
+    await page.goto("/studio", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /Section đang chọn/i }).click();
+
+    const sectionNavigation = page.getByLabel("Bố cục Sections và Giao diện");
+    await sectionNavigation.getByText(/^\d+\. Kỹ năng \(Skills\)$/).click();
+
+    const hiddenSkill = "Quản lý tệp tin & cấu trúc thư mục khoa học";
+    const visibilityToggle = page.getByRole("checkbox", {
+      name: "Hiển thị nhóm Kỹ năng Số & Quản trị Dữ liệu trên portfolio",
+    });
+    const templateSelect = page.locator(
+      'select[aria-label="Chọn bộ Template"]',
+    );
+    const previewHero = page.frameLocator("iframe").locator("#hero");
+
+    await templateSelect.selectOption("cyber-lanyard");
+    await previewHero
+      .getByRole("button", { name: /Lật xem thông tin thẻ/ })
+      .click();
+    await expect(previewHero).toContainText(hiddenSkill);
+    await sectionNavigation.getByText(/^\d+\. Kỹ năng \(Skills\)$/).click();
+    await visibilityToggle.uncheck();
+    await expect(previewHero).not.toContainText(hiddenSkill);
+  });
+
   test("Test 7B: About Layout Choices Use Distinct Structures", async ({
     page,
   }) => {

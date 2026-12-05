@@ -53,6 +53,17 @@ export const TemplateIdSchema = z.enum([
   "oceanic-teal",
   "educational-terracotta",
   "pedagogical-rose",
+  "assignment-dossier",
+  "study-scrapbook",
+  "swiss-casestudy",
+  "academic-bento",
+  "editorial-magazine",
+  "academic-print-cv",
+  "folio-flow",
+  "studio-atelier",
+  "contour-telemetry",
+  "cyber-lanyard",
+  "kinetic-gallery",
 ]);
 
 /**
@@ -387,6 +398,7 @@ export const SkillsSectionSchema = z.object({
   categories: z.array(
     z.object({
       name: z.string(),
+      isVisible: z.boolean().optional(),
       width: z.string().optional(),
       height: z.string().optional(),
       skills: z.array(

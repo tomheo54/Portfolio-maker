@@ -314,7 +314,7 @@ test.describe('@beta-e2e @tier1 @m1-ready Tier 1 — Isolation & R3 Preservation
     await page.goto('/beta/studio', { waitUntil: 'networkidle' });
     await expect(page.getByTestId('beta-studio-main')).toBeVisible();
 
-    const exportBtn = page.getByRole('button', { name: /^Xuất ZIP/ });
+    const exportBtn = page.getByTestId(BETA_SELECTORS.studio.exportZip);
     await expect(exportBtn).toBeVisible();
 
     const downloadPromise = page.waitForEvent('download');

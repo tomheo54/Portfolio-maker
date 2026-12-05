@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Download,
   FileCode2,
+  Globe,
   History,
   Palette,
   Printer,
@@ -24,11 +25,12 @@ import {
   saveBetaDraftWithSync,
   undoBetaWithSync,
 } from '../hooks/useBetaStudioHydration';
+import { sanitizeSlug } from '@/utils/slug';
 
 export interface BetaStudioToolbarProps {
   onOpenTemplatePicker: () => void;
   onOpenDraftHistory: () => void;
-  onExportMessage: (msg: string | null) => void;
+  onExportMessage: (msg: string | null, isError?: boolean) => void;
 }
 
 const STATUS_LABELS: Record<string, string> = {
@@ -50,10 +52,30 @@ export function BetaStudioToolbar({
   const future = useBetaPortfolioStore((state) => state.future);
   const autoSaveStatus = useBetaPortfolioStore((state) => state.autoSaveStatus);
   const triggerReplay = useBetaPortfolioStore((state) => state.triggerReplay);
+  const setDocument = useBetaPortfolioStore((state) => state.setDocument);
 
   const [exporting, setExporting] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const [publishSlug, setPublishSlug] = useState(
+    sanitizeSlug(document.base.slug),
+  );
 
   const templateMeta = getBetaTemplateById(betaArchetype);
+
+  useEffect(() => {
+    setPublishSlug(sanitizeSlug(document.base.slug));
+  }, [document.base.slug]);
+
+  function commitPublishSlug() {
+    const slug = sanitizeSlug(publishSlug);
+    setPublishSlug(slug);
+    if (slug !== document.base.slug) {
+      setDocument({
+        ...document,
+        base: { ...document.base, slug },
+      });
+    }
+  }
 
   function handleExportHtml() {
     onExportMessage(null);
@@ -74,6 +96,7 @@ export function BetaStudioToolbar({
     } catch (err) {
       onExportMessage(
         err instanceof Error ? err.message : 'Lỗi khi xuất HTML v2.',
+        true,
       );
     }
   }
@@ -90,13 +113,66 @@ export function BetaStudioToolbar({
       anchor.download = `${document.base.slug || 'portfolio-v2'}.zip`;
       anchor.click();
       URL.revokeObjectURL(url);
-      onExportMessage('Đã xuất tệp ZIP Portfolio v2 thành công.');
+      onExportMessage(
+        'Đã lưu gói website. Giải nén để đưa lên GitHub Pages.',
+      );
     } catch (err) {
       onExportMessage(
         err instanceof Error ? err.message : 'Lỗi khi xuất ZIP v2.',
+        true,
       );
     } finally {
       setExporting(false);
+    }
+  }
+
+  async function handlePublishWeb() {
+    setPublishing(true);
+    onExportMessage(null);
+    const slug = sanitizeSlug(publishSlug);
+    const publishDocument = {
+      ...document,
+      base: { ...document.base, slug },
+    };
+    setPublishSlug(slug);
+    if (slug !== document.base.slug) setDocument(publishDocument);
+
+    try {
+      const motionAssets = buildBetaStandaloneMotionAssets(document.motion);
+      const blob = await exportBetaPortfolioZip(publishDocument, {
+        motionAssets,
+        rootDirectory: slug,
+      });
+      const response = await fetch(
+        `/beta/api/publish?slug=${encodeURIComponent(slug)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/zip' },
+          body: blob,
+        },
+      );
+      const result = (await response.json()) as {
+        error?: unknown;
+        previewUrl?: unknown;
+      };
+      if (!response.ok) {
+        throw new Error(
+          typeof result.error === 'string'
+            ? result.error
+            : 'Không thể Publish website.',
+        );
+      }
+      if (typeof result.previewUrl !== 'string') {
+        throw new Error('API Publish trả về đường dẫn xem trước không hợp lệ.');
+      }
+      window.location.assign(result.previewUrl);
+    } catch (err) {
+      onExportMessage(
+        err instanceof Error ? err.message : 'Lỗi khi tạo gói Publish web.',
+        true,
+      );
+    } finally {
+      setPublishing(false);
     }
   }
 
@@ -213,14 +289,54 @@ export function BetaStudioToolbar({
           <button
             type="button"
             data-testid="beta-studio-export-zip"
-            disabled={exporting}
+            disabled={exporting || publishing}
             onClick={() => void handleExportZip()}
             className="inline-flex items-center gap-1 rounded-full bg-amber-800 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-amber-900 disabled:opacity-50"
           >
             <Download className="h-3.5 w-3.5" />
-            <span>{exporting ? 'Đang xuất ZIP...' : 'Xuất ZIP'}</span>
+            <span>{exporting ? 'Đang lưu website...' : 'Lưu web vào máy'}</span>
+          </button>
+          <button
+            type="button"
+            data-testid="beta-studio-publish"
+            disabled={publishing || exporting}
+            onClick={() => void handlePublishWeb()}
+            className="inline-flex items-center gap-1 rounded-full bg-emerald-800 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-900 disabled:opacity-50"
+          >
+            <Globe className="h-3.5 w-3.5" />
+            <span>{publishing ? 'Đang Publish...' : 'Publish web'}</span>
           </button>
         </div>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-stone-100 pt-3">
+        <label
+          htmlFor="beta-studio-publish-slug"
+          className="text-xs font-semibold text-stone-700"
+        >
+          Tên đường dẫn
+        </label>
+        <div className="flex items-center rounded-full border border-stone-200 bg-stone-50 px-3 py-1.5 focus-within:ring-2 focus-within:ring-emerald-700">
+          <span aria-hidden="true" className="text-xs text-stone-500">
+            /
+          </span>
+          <input
+            id="beta-studio-publish-slug"
+            data-testid="beta-studio-publish-slug"
+            value={publishSlug}
+            onChange={(event) => setPublishSlug(event.target.value)}
+            onBlur={commitPublishSlug}
+            maxLength={80}
+            aria-label="Tên đường dẫn portfolio"
+            aria-describedby="beta-studio-publish-path"
+            className="w-40 bg-transparent px-1 text-xs font-semibold text-stone-900 outline-none"
+          />
+        </div>
+        <span
+          id="beta-studio-publish-path"
+          className="text-xs text-stone-500"
+        >
+          URL: /{sanitizeSlug(publishSlug)}
+        </span>
       </div>
     </div>
   );

@@ -165,14 +165,12 @@ export function TempArchetypeBridge({
           conclusion: section.conclusion
             ? {
                 ...section.conclusion,
+                aiToolsTitle: '',
                 projectLinks: section.conclusion.projectLinks.map((pl) => ({
                   ...pl,
                   href: pl.href ? safeHref(pl.href) : undefined,
                 })),
-                aiTools: section.conclusion.aiTools.map((tool) => ({
-                  ...tool,
-                  href: tool.href ? safeHref(tool.href) : undefined,
-                })),
+                aiTools: [],
               }
             : undefined,
         };
@@ -188,7 +186,7 @@ export function TempArchetypeBridge({
         ? {
             ...base.profileOwner,
             avatarUrl: safeImgSrc(base.profileOwner.avatarUrl) ?? '',
-            introVideoUrl: safeVideoUrl(base.profileOwner.introVideoUrl) ?? undefined,
+            introVideoUrl: undefined,
           }
         : undefined,
       theme: {

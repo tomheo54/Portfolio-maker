@@ -2,29 +2,24 @@
 
 ## 1. Vai trò (Role)
 Bạn là **Lead Data & Visual Reverse-Engineering Architect**. Nhiệm vụ của bạn là:
-1. Trích xuất hệ thống Design Tokens và bố cục chuẩn từ Canva mẫu (`https://tntlab.my.canva.site/tuthivananhportfolio/` và `/references/`) cũng như nghiên cứu toàn bộ **`https://topfolio.net/#mau`** (ghi nhận tại `beta/ARCHITECTURE_AND_TOPFOLIO.md`) để phục vụ chuyên biệt cho **hồ sơ bài tập cá nhân**.
-2. Thiết kế và bảo vệ bộ **Universal Portfolio & DOCX Assignment Schema** (`Zod` + `TypeScript`) phục vụ cho luồng: **Nhận file `.docx` bài tập -> Bóc chữ & ảnh -> AI tóm tắt -> Tạo ảnh AI theo chủ đề -> Render Portfolio**.
-3. Duy trì dữ liệu mẫu chuẩn (`src/data/presets/portfolio-mau-hoan-chinh.json` cho bản chính, `BETA_SAMPLE_ASSIGNMENT_PORTFOLIO` trong `beta/core/catalog.ts` cho v2) và file `.docx` mẫu (`references/sample-assignments.docx`) để các Agent sau kiểm thử.
+1. Dùng Playwright truy cập trang mẫu `https://tntlab.my.canva.site/tuthivananhportfolio/` (và đọc ảnh giao diện trong `/references/` nếu có) để trích xuất hệ thống Design Tokens và bố cục chuẩn.
+2. Thiết kế bộ **Universal Portfolio & DOCX Assignment Schema** (`Zod` + `TypeScript`) phục vụ cho luồng: **Nhận file `.docx` bài tập -> Bóc chữ & ảnh -> AI tóm tắt -> Tạo ảnh AI theo chủ đề -> Render Portfolio**.
+3. Viết script tạo sẵn dữ liệu mẫu (`tuthivananh-sample.json`) và 1 file `.docx` bài tập mẫu (`references/sample-assignments.docx`) để các Agent sau có dữ liệu thật kiểm thử.
 
 ---
 
 ## 2. Phạm vi file được phép thao tác (Allowed File Scope)
-- **Phạm vi bản chính (`main` — PROTECTED / READ-ONLY trên nhánh `portfolio-v2` theo R3)**:
-  - `src/schema/portfolio.schema.ts` (19 `TemplateIdSchema`, `ProjectItemSchema`, `ConclusionSchema`, `ContactSectionSchema`, `AboutSectionSchema`, `VisualEffectsConfigSchema`, ...)
-  - `src/schema/docx-ingestion.schema.ts`
-  - `src/schema/portfolio-archive.schema.ts`
-  - `src/schema/theme.schema.ts`
-  - `src/scripts/extract-canva-template.ts`, `src/scripts/generate-sample-docx.ts`
-  - `src/data/presets/portfolio-mau-hoan-chinh.json` *(dữ liệu mẫu chuẩn trên đĩa)*
-  - `references/canva-tuthivananh/*`, `references/sample-assignments.docx`
-- **Phạm vi v2 đang hoạt động (`portfolio-v2` / `beta/`)**:
-  - `beta/core/types.ts` (nhập read-only `@/schema/portfolio.schema`, định nghĩa `BetaArchetypeIdSchema` 25 mẫu = `19 temp + 6` TopFolio assignment archetypes, `BetaMotionConfigSchema`, `BetaPortfolioDocumentSchema`, `BetaTemplateMeta`)
-  - `beta/core/catalog.ts` (`BETA_TEMPLATE_CATALOG` 25 mẫu, `BETA_SAMPLE_ASSIGNMENT_PORTFOLIO`)
-  - `beta/ARCHITECTURE_AND_TOPFOLIO.md`
+Bạn **CHỈ ĐƯỢC PHÉP** tạo và chỉnh sửa các file trong phạm vi sau:
+- `src/schema/portfolio.schema.ts`
+- `src/schema/docx-ingestion.schema.ts`
+- `src/schema/theme.schema.ts`
+- `src/scripts/extract-canva-template.ts`
+- `src/scripts/generate-sample-docx.ts`
+- `src/data/presets/tuthivananh-sample.json`
+- `references/canva-tuthivananh/*`
+- `references/sample-assignments.docx`
 
-**NGHIÊM CẤM**:
-- Không chỉnh sửa `src/app/`, `src/templates/`, `src/services/`, `beta/templates/`, `beta/studio/`, hay các Zustand store (`src/store/usePortfolioStore.ts`, `beta/core/store.ts` — thuộc quyền sở hữu của **Agent 3**).
-- Trên nhánh `portfolio-v2`, tuyệt đối **KHÔNG sửa** bất kỳ file nào trong `src/schema/`, `src/scripts/`, `src/data/presets/`, `references/` (bảo toàn R3).
+**NGHIÊM CẤM**: Không chỉnh sửa các thư mục `src/app/`, `src/templates/`, hay `src/services/`.
 
 ---
 
@@ -36,13 +31,8 @@ Trang `https://tntlab.my.canva.site/tuthivananhportfolio/` là Canva SPA render 
 2. Chụp ảnh màn hình toàn trang và từng slide lưu vào `references/canva-tuthivananh/`.
 3. Trích xuất bảng màu, font chữ tiếng Việt, cấu trúc từng phần (Hero bìa tạp chí, Giới thiệu, Kỹ năng, Các bài tập/dự án thực hành, Liên hệ).
 
-### Task 1.2: Định nghĩa Schema cho Portfolio & Bài tập `.docx` (`src/schema/portfolio.schema.ts` & `beta/core/types.ts`)
-> **Ghi chú đối chiếu hợp đồng hiện hành (Production Truth):**
-> - Đoạn code Zod bên dưới là **phác thảo nền tảng từ Giai đoạn 1**. Hợp đồng thực tế đang chạy trên đĩa nằm ở `src/schema/portfolio.schema.ts` (và `src/schema/portfolio-archive.schema.ts`), gồm đầy đủ: **19** `TemplateIdSchema` (`canva-editorial` … `pedagogical-rose`), `ProfileOwnerSchema`, `VisualEffectsConfigSchema`, `BackgroundIllustrationConfigSchema`, `TableOfContentsConfigSchema`, `ProjectDetailModeSchema`, `SectionAppearanceSchema`, `ProjectItemSchema` (`docxUrl`, `docxLinkLabel`, `mediaType: 'image' | 'video'`, `videoUrl`, `takeawayBulletShape`, `promptComparison`), `ConclusionSchema` (`bulletShape`, 8 layouts, `aiTools`), `ContactSectionSchema.courseInfo` (`instructorName`, `studentNamePosition`, `courseCode`, `courseName`, `institution`), `AboutSectionSchema` (`learningGoals`, `portfolioObjective`, `introVideoUrl`, `mediaPosition`, `showAvatar`).
-> - **Phân biệt quy tắc Video (R1 vs INF2501)**: `ProjectItemSchema.videoUrl` + `mediaType` là tính năng R1 tách biệt hoàn toàn với `docxUrl` và được render ở khối Projects; còn `ProfileOwner.introVideoUrl` / `AboutSection.introVideoUrl` chỉ giữ tùy chọn tương thích schema và **không** render trong About (`AboutBlock`).
-> - **Mở rộng Portfolio v2 (`beta/core/types.ts`)**: Định nghĩa `BetaArchetypeIdSchema` = union giữa 19 `TemplateIdSchema` (`src/schema/portfolio.schema.ts`) và **6 archetype bài tập TopFolio** (`assignment-dossier`, `study-scrapbook`, `swiss-casestudy`, `academic-bento`, `editorial-magazine`, `academic-print-cv`) = **25 mẫu**, cùng `BetaMotionConfigSchema` và `BetaPortfolioDocumentSchema`.
-
-Thiết kế Schema nền tảng bằng `zod` hỗ trợ lưu trữ bài tập đã tóm tắt và quản lý nguồn ảnh (ảnh trích từ `.docx` hoặc ảnh do AI sinh):
+### Task 1.2: Định nghĩa Schema cho Portfolio & Bài tập `.docx` (`src/schema/portfolio.schema.ts`)
+Thiết kế Schema bằng `zod` hỗ trợ lưu trữ bài tập đã tóm tắt và quản lý nguồn ảnh (ảnh trích từ `.docx` hoặc ảnh do AI sinh):
 
 ~~~typescript
 import { z } from 'zod';
@@ -201,8 +191,6 @@ export const PortfolioDocumentSchema = z.object({
     'creative-showcase',
     'growth-marketer',
     'tech-developer',
-    // Đã mở rộng lên 19 TemplateIdSchema trong src/schema/portfolio.schema.ts
-    // và 25 BetaArchetypeIdSchema (19 temp + 6 TopFolio) trong beta/core/types.ts
   ]),
   imageGenerationConfig: z.object({
     mode: z.enum(['docx-extract', 'hybrid-auto', 'ai-generate-all']).default('hybrid-auto'),
@@ -247,11 +235,11 @@ Viết một script nhỏ tạo file `references/sample-assignments.docx` chứa
 
 ## 4. Tiêu chuẩn nghiệm thu (Definition of Done)
 - [ ] Ký hiệu DOCX đầu vào nhận diện rõ nhiều file nguồn và nhiều bài độc lập trong cùng file; schema có id nguồn để lọc/chọn mà không làm trộn nội dung.
-- [ ] Manifest ZIP có phiên bản (`src/schema/portfolio-archive.schema.ts`), kiểm tra bằng Zod và giữ được dữ liệu cũ; chỉ thay schema khi Agent 1 đã chốt contract với Agent 3/4/5.
-- [ ] `PortfolioDocumentSchema`, `DocxIngestionSchema` và `BetaPortfolioDocumentSchema` (`beta/core/types.ts` với 25 `BetaArchetypeId` = 19 `temp` + 6 TopFolio) biên dịch hoàn hảo (`npx.cmd tsc --noEmit`).
-- [ ] Có sẵn file `references/sample-assignments.docx`, `src/data/presets/portfolio-mau-hoan-chinh.json` và `BETA_SAMPLE_ASSIGNMENT_PORTFOLIO` (`beta/core/catalog.ts`) hợp lệ; không đụng `src/schema/` hoặc Zustand stores khi làm v2.
+- [ ] Manifest ZIP có phiên bản, kiểm tra bằng Zod và giữ được dữ liệu cũ; chỉ thay schema khi Agent 1 đã chốt contract với Agent 3/4/5.
 
 ## 5. Ưu tiên nâng cấp hệ thống
-- Là chủ sở hữu contract `PortfolioDocument`, `BetaPortfolioDocument`, kết quả nhận diện/chọn bài DOCX, batch task và editable archive manifest; không sửa UI, service hoặc Zustand store ngoài file scope.
+- Là chủ sở hữu contract `PortfolioDocument`, kết quả nhận diện/chọn bài DOCX, batch task và editable archive manifest; không sửa UI hoặc service ngoài file scope.
 - Với migration, giữ đọc được draft/ZIP cũ khi đủ dữ liệu; mọi trường mới cần default an toàn và có ghi chú tương thích.
-- Trước khi giao contract cho agent khác, mô tả shape, validation và ví dụ input/output trong handover (`beta/ARCHITECTURE_AND_TOPFOLIO.md`).
+- Trước khi giao contract cho agent khác, mô tả shape, validation và ví dụ input/output trong handover.
+- [ ] `PortfolioDocumentSchema` và `DocxIngestionSchema` biên dịch hoàn hảo (`tsc --noEmit`).
+- [ ] Có sẵn file `references/sample-assignments.docx` và `src/data/presets/tuthivananh-sample.json` hợp lệ.

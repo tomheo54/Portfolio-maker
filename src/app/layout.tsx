@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import {
   Be_Vietnam_Pro,
+  Bricolage_Grotesque,
+  Cormorant_Garamond,
   Lora,
   Merriweather,
   Playfair_Display,
@@ -45,6 +47,19 @@ const spaceGrotesk = Space_Grotesk({
   variable: '--font-space-grotesk',
 });
 
+const cormorantGaramond = Cormorant_Garamond({
+  subsets: ['latin', 'vietnamese'],
+  weight: ['500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-cormorant',
+});
+
+const bricolageGrotesque = Bricolage_Grotesque({
+  subsets: ['latin', 'vietnamese'],
+  weight: ['500', '600', '700', '800'],
+  variable: '--font-bricolage',
+});
+
 export const metadata: Metadata = {
   title: 'AI Portfolio Factory | DOCX Assignment-to-Portfolio Builder',
   description:
@@ -59,7 +74,7 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`${beVietnamPro.variable} ${playfairDisplay.variable} ${lora.variable} ${plusJakarta.variable} ${merriweather.variable} ${spaceGrotesk.variable}`}
+      className={`${beVietnamPro.variable} ${playfairDisplay.variable} ${lora.variable} ${plusJakarta.variable} ${merriweather.variable} ${spaceGrotesk.variable} ${cormorantGaramond.variable} ${bricolageGrotesque.variable}`}
     >
       <body className="min-h-screen antialiased">{children}</body>
     </html>

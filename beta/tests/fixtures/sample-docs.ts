@@ -23,9 +23,19 @@ import {
   type ProjectItem,
 } from '@beta/core/types';
 
+const BETA_NEW_ARCHETYPE_ID_SET = new Set<string>(BETA_NEW_ARCHETYPE_IDS);
+
 export const BETA_ALL_ARCHETYPE_IDS: BetaArchetypeId[] = [
   ...BETA_NEW_ARCHETYPE_IDS,
-  ...TemplateIdSchema.options,
+  ...TemplateIdSchema.options.filter(
+    (id) =>
+      !BETA_NEW_ARCHETYPE_ID_SET.has(id) &&
+      id !== 'folio-flow' &&
+      id !== 'studio-atelier' &&
+      id !== 'contour-telemetry' &&
+      id !== 'cyber-lanyard' &&
+      id !== 'kinetic-gallery',
+  ),
 ];
 
 export const TINY_SVG_DATA_URL =

@@ -26,6 +26,8 @@ export function BetaStudioCanvas() {
   const setSelectedProjectId = useBetaPortfolioStore(
     (state) => state.setSelectedProjectId,
   );
+  const updateSection = useBetaPortfolioStore((state) => state.updateSection);
+  const updateProject = useBetaPortfolioStore((state) => state.updateProject);
 
   return (
     <section
@@ -49,6 +51,8 @@ export function BetaStudioCanvas() {
           setSelectedProjectId(projectId);
           setActiveSectionId('projects');
         }}
+        onUpdateSection={updateSection}
+        onUpdateProject={updateProject}
         replayKey={replayKey}
       />
     </section>

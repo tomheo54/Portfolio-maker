@@ -3396,6 +3396,7 @@ export function AboutBlock({
   return (
     <section
       id="about"
+      data-template-id={archetypeId}
       className="reveal-on-scroll mx-auto max-w-6xl px-3 sm:px-6 lg:px-8 w-full min-w-0"
       style={{ color: `var(--section-text-color, ${theme.textColor})` }}
     >

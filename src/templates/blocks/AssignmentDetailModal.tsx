@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
+import { useReducedMotion } from "motion/react";
+import * as m from "motion/react-m";
 import {
   X,
   ArrowLeft,
@@ -28,6 +30,7 @@ import type { ProjectItem, ThemeConfig } from "@/schema/portfolio.schema";
 import { getThemeTokens } from "@/templates/archetypes/archetypeStyles";
 import { parseVideoEmbedUrl, isVideoUrl } from "@/utils/video";
 import { InlineEditableText } from "@/components/studio/InlineEditableText";
+import { MotionPreferenceProvider } from "@/components/motion/MotionPreferenceProvider";
 
 function getEffectiveVideoUrl(project: ProjectItem): string | undefined {
   if (project.mediaType === "image" || project.productType === "image") return undefined;
@@ -74,6 +77,7 @@ export function AssignmentDetailModal({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   const tokens = getThemeTokens(theme);
   const isPage = presentation === "page";
@@ -1267,20 +1271,35 @@ export function AssignmentDetailModal({
   }
 
   return createPortal(
-    <div
-      className={`fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-md transition-all duration-300 ${
-        isFullscreen ? "p-0" : "p-3 sm:p-6"
-      }`}
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label={project.title}
-      data-detail-presentation="modal"
-    >
-      {edgeNavButtons}
-      {cardContent}
-      {lightboxOverlay}
-    </div>,
+    <MotionPreferenceProvider>
+      <div
+        className={`fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-md transition-[padding] duration-300 ${
+          isFullscreen ? "p-0" : "p-3 sm:p-6"
+        }`}
+        onClick={onClose}
+        role="dialog"
+        aria-modal="true"
+        aria-label={project.title}
+        data-detail-presentation="modal"
+      >
+        <m.div
+          data-testid="project-detail-motion"
+          initial={
+            prefersReducedMotion ? false : { opacity: 0, scale: 0.98 }
+          }
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{
+            duration: prefersReducedMotion ? 0 : 0.22,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+          className="flex w-full items-center justify-center"
+        >
+          {edgeNavButtons}
+          {cardContent}
+          {lightboxOverlay}
+        </m.div>
+      </div>
+    </MotionPreferenceProvider>,
     document.body
   );
 }

@@ -257,13 +257,15 @@ test.describe('@beta-e2e @tier2 Tier 2 — Boundary Value & Corner Cases', () =>
     expect(offline.pageErrors).toEqual([]);
   });
 
-  test('T2-BVA-06: Desktop & Mobile 0px horizontal overflow matrix across 1440x900, 1280x800, and 390x844 on all /beta* routes and exported ZIP', async ({
+  test('T2-BVA-06: 0px horizontal overflow matrix at 390, 768, 1024, 1280, and 1440px on all /beta* routes and exported ZIP', async ({
     page,
   }) => {
     const { consoleErrors, pageErrors } = attachErrorListeners(page);
     const viewports = [
       { width: 1440, height: 900 },
       { width: 1280, height: 800 },
+      { width: 1024, height: 900 },
+      { width: 768, height: 900 },
       { width: 390, height: 844 },
     ];
     const routes = ['/beta', '/beta/create', '/beta/preview', '/beta/studio'];

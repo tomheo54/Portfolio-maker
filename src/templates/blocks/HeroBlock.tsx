@@ -86,9 +86,11 @@ export function HeroBlock({
     activeHeroVariant === "bento" ||
     activeHeroVariant === "bento-intro" ||
     (!section.variant && (archetypeId === "bento-grid" || archetypeId === "vibrant-student"));
+  const isAcademicBento = archetypeId === "academic-bento";
   const isCreative =
     archetypeId === "creative-showcase" || archetypeId === "creative-bold";
   const isGrowth = activeHeroVariant === "editorial-magazine" || (archetypeId === "growth-marketer" && !section.variant);
+  const isAcademicMagazine = archetypeId === "editorial-magazine";
   const isWarmEditorial =
     activeHeroVariant === "editorial-asymmetric" ||
     (!section.variant && (archetypeId === "warm-editorial" || archetypeId === "artistic-organic"));
@@ -111,6 +113,11 @@ export function HeroBlock({
 
   const isCentered =
     section.variant === "centered" || section.variant === "minimal-center";
+  const isStudyScrapbook =
+    archetypeId === "study-scrapbook" && activeHeroVariant === "centered";
+  const isSwissAcademic =
+    archetypeId === "swiss-casestudy" &&
+    activeHeroVariant === "minimal-center";
   const isSplitLeft = section.variant === "split-left";
   const isSplitRight =
     section.variant === "split-right" || section.variant === "split-modern";
@@ -448,7 +455,11 @@ export function HeroBlock({
 
   // Dedicated Renderers for Copy & Avatar
   const renderCopyBlock = (centered = false) => (
-    <div className={`space-y-6 ${centered ? "text-center" : ""}`}>
+    <div
+      className={`${
+        isAcademicMagazine ? "space-y-4 sm:space-y-6" : "space-y-6"
+      } ${centered ? "text-center" : ""}`}
+    >
       {renderEyebrow()}
 
       <div>
@@ -542,9 +553,59 @@ export function HeroBlock({
     </div>
   );
 
+  const renderAcademicIdentity = () => (
+    <div>
+      {renderEyebrow()}
+      <h1
+        className={`mt-3 font-editorial text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl ${
+          isMinimal ? "font-light tracking-wide uppercase" : ""
+        }`}
+      >
+        <InlineEditableText
+          value={section.fullName}
+          editable={editable}
+          ariaLabel="Họ và tên"
+          onSave={(val) => updateHero({ fullName: val })}
+        />
+      </h1>
+      <p
+        className={`mt-3 text-base font-semibold sm:text-xl ${
+          isMinimal ? "text-sm uppercase tracking-[0.15em]" : ""
+        }`}
+        style={{
+          color: tokens.isDarkBg ? theme.primaryColor : theme.secondaryColor,
+        }}
+      >
+        <InlineEditableText
+          value={section.roleTitle}
+          editable={editable}
+          ariaLabel="Chức danh"
+          onSave={(val) => updateHero({ roleTitle: val })}
+        />
+      </p>
+    </div>
+  );
+
+  const renderAcademicDetails = () => (
+    <div className="space-y-6">
+      <p className="max-w-xl text-base leading-relaxed opacity-85">
+        <InlineEditableText
+          value={section.shortBio}
+          editable={editable}
+          multiline
+          ariaLabel="Mô tả bản thân"
+          onSave={(val) => updateHero({ shortBio: val })}
+        />
+      </p>
+      {renderQuickTags(false)}
+      {renderCtaButtons(false)}
+    </div>
+  );
+
   return (
     <section
       id="hero"
+      data-template-id={archetypeId}
       className={`relative overflow-hidden px-4 pb-12 pt-10 sm:px-6 lg:px-8 ${
         isMinimal ? "lg:pb-20 lg:pt-20" : "lg:pb-16 lg:pt-16"
       }`}
@@ -1223,6 +1284,7 @@ export function HeroBlock({
         ) : isAcademicMonograph ? (
           <div className="space-y-6">
             <div
+              data-academic-monograph-header
               className="flex max-w-full flex-wrap items-center justify-between gap-2.5 border-b-2 pb-3"
               style={{ borderColor: `${theme.primaryColor}40` }}
             >
@@ -1580,6 +1642,48 @@ export function HeroBlock({
           <div className="mx-auto max-w-4xl py-8">
             {renderCopyBlock(true)}
           </div>
+        ) : isStudyScrapbook ? (
+          <div
+            data-academic-hero-layout="scrapbook"
+            className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12"
+          >
+            <div
+              data-academic-hero-copy
+              className="min-w-0 lg:col-span-7"
+            >
+              {renderAcademicIdentity()}
+            </div>
+            <div
+              data-academic-hero-portrait
+              className="mx-auto w-full max-w-sm lg:col-span-5 lg:row-span-2"
+            >
+              {renderAvatarBlock()}
+            </div>
+            <div className="min-w-0 lg:col-span-7">
+              {renderAcademicDetails()}
+            </div>
+          </div>
+        ) : isSwissAcademic ? (
+          <div
+            data-academic-hero-layout="swiss"
+            className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12"
+          >
+            <div
+              data-academic-hero-copy
+              className="min-w-0 border-l-2 border-[var(--primary)] pl-5 sm:pl-8 lg:col-span-7"
+            >
+              {renderAcademicIdentity()}
+            </div>
+            <div
+              data-academic-hero-portrait
+              className="mx-auto w-full max-w-sm lg:col-span-5 lg:row-span-2"
+            >
+              {renderAvatarBlock()}
+            </div>
+            <div className="min-w-0 border-l-2 border-[var(--primary)] pl-5 sm:pl-8 lg:col-span-7">
+              {renderAcademicDetails()}
+            </div>
+          </div>
         ) : isCentered ? (
           <div className="mx-auto max-w-3xl space-y-6 text-center">
             <div className="flex justify-center">
@@ -1628,14 +1732,20 @@ export function HeroBlock({
           <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
             {/* Cell 1: Main Intro */}
             <div
-              className={`surface-block flex flex-col justify-between p-7 sm:p-10 ${
+              className={`surface-block flex flex-col justify-between ${
+                isAcademicBento ? "p-4 sm:p-10" : "p-7 sm:p-10"
+              } ${
                 isInverted
                   ? "lg:col-span-7 lg:order-2"
                   : "lg:col-span-7 lg:order-1"
               } ${cardDec.className}`}
               style={cardDec.style}
             >
-              <div className="space-y-5">
+              <div
+                className={
+                  isAcademicBento ? "space-y-3 sm:space-y-5" : "space-y-5"
+                }
+              >
                 {renderEyebrow()}
                 <div>
                   <h1 className="font-editorial text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl">
@@ -1669,7 +1779,11 @@ export function HeroBlock({
                 </p>
               </div>
               <div
-                className="mt-6 space-y-5 border-t pt-5"
+                className={
+                  isAcademicBento
+                    ? "mt-3 space-y-3 border-t pt-3 sm:mt-6 sm:space-y-5 sm:pt-5"
+                    : "mt-6 space-y-5 border-t pt-5"
+                }
                 style={{ borderColor: tokens.borderSubtle }}
               >
                 {renderQuickTags(false)}
@@ -1726,7 +1840,13 @@ export function HeroBlock({
               </span>
             </div>
 
-            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+            <div
+              className={`grid grid-cols-1 items-center ${
+                isAcademicMagazine
+                  ? "gap-6 sm:gap-10 lg:grid-cols-12 lg:gap-12"
+                  : "gap-10 lg:grid-cols-12 lg:gap-12"
+              }`}
+            >
               <div
                 className={`space-y-6 ${isInverted ? "lg:col-span-7 lg:order-2" : "lg:col-span-7 lg:order-1"}`}
               >

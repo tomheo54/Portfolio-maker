@@ -23,10 +23,12 @@ import {
   type ExperienceSection,
   type HeroSection,
   type PortfolioDocument,
+  type PortfolioSection,
   type ProjectItem,
   type ProjectMediaItem,
   type ProjectsSection,
   type SkillsSection,
+  type TableOfContentsConfig,
   type TemplateId,
 } from './types';
 
@@ -46,6 +48,7 @@ export interface BetaExportOptions {
   inlineCss?: boolean;
   motionAssets?: BetaMotionAssets;
   assetMap?: Map<string, BetaCollectedAsset>;
+  rootDirectory?: string;
 }
 
 const DATA_MIME_TO_EXT: Record<string, string> = {
@@ -646,6 +649,10 @@ body {
   overflow-x: hidden;
 }
 h1, h2, h3, .font-editorial { font-family: var(--font-heading); }
+.beta-export-section h1, .beta-export-section h2, .beta-export-section h3 {
+  color: var(--section-heading, inherit);
+  font-family: var(--section-heading-font, var(--font-heading));
+}
 a { color: var(--primary); }
 .portfolio-export-root { position: relative; min-height: 100vh; }
 .portfolio-export-background {
@@ -659,6 +666,39 @@ a { color: var(--primary); }
   width: 100%;
   height: 100%;
   object-fit: cover;
+  filter: blur(var(--background-blur, 0px));
+}
+.portfolio-export-background[data-background-position="top-right"] {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+}
+.portfolio-export-background[data-background-position="bottom-left"] {
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-end;
+}
+.portfolio-export-background[data-background-position="center"] {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.portfolio-export-background[data-background-position="pattern-repeat"] {
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+.portfolio-export-background[data-background-position="top-right"] svg,
+.portfolio-export-background[data-background-position="bottom-left"] svg,
+.portfolio-export-background[data-background-position="center"] svg {
+  width: 65% !important;
+  height: 65% !important;
+}
+.portfolio-export-background[data-background-position="pattern-repeat"] svg {
+  width: 180px !important;
+  height: 180px !important;
+}
+.portfolio-export-background svg {
+  filter: blur(var(--background-blur, 0px));
 }
 .nav {
   position: sticky;
@@ -696,6 +736,121 @@ a { color: var(--primary); }
   background: var(--primary);
   color: #fff;
 }
+.beta-export-toc {
+  position: relative;
+  z-index: 30;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 10px 20px;
+}
+.beta-export-toc--floating {
+  position: sticky;
+  top: 12px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  margin: 12px 20px;
+  padding: 0;
+}
+.beta-export-toc--right { margin-left: auto; }
+.beta-export-toc summary {
+  cursor: pointer;
+  border: 1px solid ${hexToRgba(primary, 0.2)};
+  border-radius: 999px;
+  background: var(--surface);
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.beta-export-toc ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.beta-export-toc--floating ul {
+  display: grid;
+  gap: 4px;
+  min-width: 180px;
+  max-height: 60vh;
+  overflow: auto;
+  border: 1px solid ${hexToRgba(primary, 0.2)};
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 8px;
+}
+.beta-export-toc a {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  border-radius: 999px;
+  padding: 6px 12px;
+  color: var(--text);
+  font-size: 12px;
+  text-decoration: none;
+}
+.beta-export-toc--pill a {
+  background: var(--text);
+  color: var(--surface);
+}
+.beta-export-toc--outline a { border: 1px solid ${hexToRgba(primary, 0.3)}; }
+.beta-export-toc--minimal a { border-radius: 6px; }
+.beta-export-section-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 14px;
+}
+.beta-export-section-tags span {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  border: 1px solid color-mix(in srgb, var(--section-accent, var(--primary)) 24%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--section-accent, var(--primary)) 8%, transparent);
+  color: var(--section-accent, var(--primary));
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.beta-export-about-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-rows: minmax(32px, auto);
+  gap: 12px;
+  margin-top: 16px;
+}
+.beta-export-about-card {
+  grid-column: span 6;
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--section-accent, var(--primary)) 22%, transparent);
+  border-radius: var(--radius);
+  background: var(--section-surface, var(--surface));
+  padding: 16px;
+}
+.beta-export-about-card[data-about-positioned="false"] { grid-row: auto; }
+[data-about-layout="story-card"] .beta-export-about-card[data-about-positioned="false"],
+[data-about-layout="editorial-poster"] .beta-export-about-card[data-about-positioned="false"] {
+  grid-column: span 12;
+}
+.beta-export-about-card[data-about-positioned="true"] { min-height: 100%; }
+.beta-export-about-card h3 { margin: 0 0 8px; color: var(--section-accent, var(--primary)); }
+[data-about-frame="soft"] .beta-export-about-card { border-radius: 20px; box-shadow: 0 6px 20px -14px var(--section-accent, var(--primary)); }
+[data-about-frame="glass"] .beta-export-about-card {
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--section-surface, var(--surface)) 75%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 32px -22px var(--section-accent, var(--primary));
+}
+[data-about-frame="elevated"] .beta-export-about-card { box-shadow: 0 16px 32px -18px var(--section-accent, var(--primary)); }
+[data-about-frame="outline"] .beta-export-about-card { border-width: 2px; }
+[data-about-frame="dashed"] .beta-export-about-card { border: 2px dashed var(--section-accent, var(--primary)); }
+[data-about-frame="editorial"] .beta-export-about-card { border-width: 0 0 0 4px; border-radius: 0; }
+.beta-export-section[data-section-motif="geometric-dots"] {
+  background-image: radial-gradient(color-mix(in srgb, var(--section-accent, var(--primary)) 12%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+[data-section-motif="soft-paper-waves"] { background-image: radial-gradient(ellipse at top, color-mix(in srgb, var(--section-accent, var(--primary)) 8%, transparent), transparent 70%); }
 .btn-print {
   border: 1px solid var(--primary);
   background: var(--primary);
@@ -999,11 +1154,91 @@ section { padding: 32px 0; }
 }
 @media (max-width: 768px) {
   .hero-grid, .project-grid { grid-template-columns: 1fr; }
+  .beta-export-about-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .beta-export-about-card { grid-column: span 2 !important; grid-row: auto !important; }
+  .beta-export-toc--floating { margin-right: 12px; margin-left: 12px; }
 }
 @media print {
   .no-print { display: none !important; }
 }
 `;
+}
+
+function renderSectionAppearanceAttributes(
+  section: PortfolioSection,
+  className = 'beta-export-section',
+): string {
+  const styles = [
+    section.accentColor &&
+      `--section-accent:${safeCssColor(section.accentColor, 'var(--primary)')}`,
+    section.backgroundColor &&
+      `background-color:${safeCssColor(section.backgroundColor, 'transparent')}`,
+    section.surfaceColor &&
+      `--section-surface:${safeCssColor(section.surfaceColor, 'var(--surface)')}`,
+    section.textColor &&
+      `color:${safeCssColor(section.textColor, 'var(--text)')}`,
+    section.headingColor &&
+      `--section-heading:${safeCssColor(section.headingColor, 'var(--primary)')}`,
+    section.headingFont &&
+      `--section-heading-font:${safeFontFamily(section.headingFont) ?? 'var(--font-heading)'}`,
+    section.bodyFont &&
+      `font-family:${safeFontFamily(section.bodyFont) ?? 'var(--font-body)'}`,
+  ]
+    .filter(Boolean)
+    .join(';');
+  return `class="${className}" data-section-motif="${escapeHtml(section.motif ?? 'none')}"${styles ? ` style="${styles}"` : ''}`;
+}
+
+function renderSectionTagsHtml(section: PortfolioSection): string {
+  if (!section.tags?.length) return '';
+  return `<div class="beta-export-section-tags" aria-label="Thẻ mục">${section.tags
+    .map((tag) => `<span>#${escapeHtml(tag)}</span>`)
+    .join('')}</div>`;
+}
+
+function renderSectionHeadingHtml(
+  section: PortfolioSection,
+  title: string,
+): string {
+  const styles = [
+    section.headingColor &&
+      `color:${safeCssColor(section.headingColor, 'var(--primary)')}`,
+    section.headingFont &&
+      `font-family:${safeFontFamily(section.headingFont) ?? 'var(--font-heading)'}`,
+  ]
+    .filter(Boolean)
+    .join(';');
+  return `<h2 class="section-heading"${styles ? ` style="${styles}"` : ''}>${escapeHtml(title)}</h2>`;
+}
+
+function renderTableOfContentsHtml(
+  sections: PortfolioSection[],
+  config: TableOfContentsConfig,
+): string {
+  const seen = new Set<PortfolioSection['type']>();
+  const items = sections.flatMap((section) => {
+    if (seen.has(section.type)) return [];
+    seen.add(section.type);
+    const label =
+      'title' in section && section.title.trim()
+        ? section.title.trim()
+        : NAV_LABELS[section.type] ?? section.type;
+    return [{ id: section.type, label }];
+  });
+  if (!items.length) return '';
+
+  const links = items
+    .map(
+      ({ id, label }) =>
+        `<li><a href="#${id}">${escapeHtml(label)}</a></li>`,
+    )
+    .join('');
+  const classes = `beta-export-toc beta-export-toc--${config.placement} beta-export-toc--${config.side} beta-export-toc--${config.style}`;
+  const attributes = `class="${classes}" data-placement="${config.placement}" data-side="${config.side}" data-style="${config.style}"`;
+  if (config.placement === 'top') {
+    return `<nav ${attributes} aria-label="Mục lục portfolio"><ul>${links}</ul></nav>`;
+  }
+  return `<details ${attributes}><summary>Mục lục</summary><nav aria-label="Mục lục portfolio"><ul>${links}</ul></nav></details>`;
 }
 
 function renderHeroSectionHtml(
@@ -1025,7 +1260,7 @@ function renderHeroSectionHtml(
   };
 
   if (isMedicalRuby) {
-    return `<section id="hero" data-beta-reveal>
+    return `<section id="hero" ${renderSectionAppearanceAttributes(hero)} data-beta-reveal>
       <div class="medical-ruby-hero">
         <div class="medical-ribbon">
           <span>🏆 ${customText('hero_med_badge', 'HỒ SƠ NĂNG LỰC DƯỢC HỌC • CHUẨN GMP/GSP • CLINICAL PHARMACY')}</span>
@@ -1064,13 +1299,14 @@ function renderHeroSectionHtml(
     </section>`;
   }
 
-  return `<section id="hero" class="surface-block" data-beta-reveal>
+  return `<section id="hero" ${renderSectionAppearanceAttributes(hero, 'surface-block beta-export-section')} data-beta-reveal>
     <div class="hero-grid">
       <div>
         <p class="chapter-eyebrow">${escapeHtml(hero.headline)}</p>
         <h1 class="font-editorial" style="font-size:clamp(30px,5vw,48px);margin:10px 0;">${escapeHtml(hero.fullName)}</h1>
         <p style="font-size:17px;font-weight:600;color:var(--primary);margin:0 0 12px;">${escapeHtml(hero.roleTitle)}</p>
         <p style="margin:0 0 16px;">${escapeHtml(hero.shortBio)}</p>
+        ${renderSectionTagsHtml(hero)}
         ${
           hero.quickTags.length
             ? `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;">${hero.quickTags
@@ -1101,8 +1337,98 @@ function renderHeroSectionHtml(
 }
 
 function renderAboutSectionHtml(about: AboutSection): string {
-  return `<section id="about" class="surface-block" data-beta-reveal>
-    <h2 class="section-heading">${escapeHtml(about.title)}</h2>
+  const hiddenContactFields = new Set(about.contactInfo.hiddenFields ?? []);
+  const contactDetails = [
+    !hiddenContactFields.has('email') && about.contactInfo.email
+      ? `Email: ${escapeHtml(about.contactInfo.email)}`
+      : '',
+    !hiddenContactFields.has('phone') && about.contactInfo.phone
+      ? `Điện thoại: ${escapeHtml(about.contactInfo.phone)}`
+      : '',
+    !hiddenContactFields.has('location') && about.contactInfo.location
+      ? `Địa điểm: ${escapeHtml(about.contactInfo.location)}`
+      : '',
+    !hiddenContactFields.has('website') && about.contactInfo.website
+      ? `Website: ${escapeHtml(about.contactInfo.website)}`
+      : '',
+    ...(about.contactInfo.customItems ?? []).map(
+      (item) => `${escapeHtml(item.label)}: ${escapeHtml(item.value)}`,
+    ),
+  ].filter(
+    (value): value is string => typeof value === 'string' && value.length > 0,
+  );
+  const cardContent = {
+    contact: contactDetails.length ? contactDetails.join('<br />') : '',
+    education: [
+      about.educationSchool,
+      about.educationDegree,
+      about.educationPeriod,
+    ]
+      .filter(
+        (value): value is string =>
+          typeof value === 'string' && value.length > 0,
+      )
+      .map(escapeHtml)
+      .join('<br />'),
+    learningGoals: about.learningGoals ? escapeHtml(about.learningGoals) : '',
+    portfolioObjective: about.portfolioObjective
+      ? escapeHtml(about.portfolioObjective)
+      : '',
+  };
+  const cardIds = [
+    ...(about.cardOrder ?? []),
+    'contact',
+    'education',
+    'learningGoals',
+    'portfolioObjective',
+  ].filter(
+    (id, index, list): id is keyof typeof cardContent =>
+      id in cardContent && list.indexOf(id) === index,
+  );
+  const cardsHtml = cardIds
+    .filter((id) => cardContent[id])
+    .map((id) => {
+      const position = about.cardPositions?.[id];
+      const column = position
+        ? Math.max(0, Math.min(11, Math.trunc(position.column)))
+        : 0;
+      const row = position
+        ? Math.max(0, Math.min(100, Math.trunc(position.row)))
+        : 0;
+      const width = position
+        ? Math.max(1, Math.min(12 - column, Math.trunc(position.width)))
+        : 6;
+      const height = position
+        ? Math.max(1, Math.min(12, Math.trunc(position.height)))
+        : 1;
+      const positionStyle = position
+        ? `grid-column:${column + 1} / span ${width};grid-row:${row + 1} / span ${height};`
+        : '';
+      const headingStyle = about.cardHeadingFont
+        ? `font-family:${safeFontFamily(about.cardHeadingFont) ?? 'var(--font-heading)'};`
+        : '';
+      const bodyStyle = about.cardBodyFont
+        ? `font-family:${safeFontFamily(about.cardBodyFont) ?? 'var(--font-body)'};`
+        : '';
+      const title =
+        about.cardTitles?.[id] ??
+        ({
+          contact: 'Thông tin liên hệ',
+          education: 'Đào tạo',
+          learningGoals: 'Mục tiêu học tập',
+          portfolioObjective: 'Mục tiêu Portfolio',
+        } as const)[id];
+      return `<article class="beta-export-about-card" data-about-card="${id}" data-about-positioned="${position ? 'true' : 'false'}" style="${positionStyle}">
+        <h3 style="${headingStyle}">${escapeHtml(title)}</h3>
+        <div style="${bodyStyle}white-space:pre-line;overflow-wrap:anywhere;">${cardContent[id]}</div>
+      </article>`;
+    })
+    .join('');
+  const aboutFrame = about.cardFrame ?? 'template';
+
+  return `<section id="about" ${renderSectionAppearanceAttributes(about, 'surface-block beta-export-section')} data-about-layout="${escapeHtml(about.variant)}" data-about-frame="${escapeHtml(aboutFrame)}" data-beta-reveal>
+    ${renderSectionHeadingHtml(about, about.title)}
+    ${renderSectionTagsHtml(about)}
     <p>${escapeHtml(about.biography)}</p>
     ${
       about.highlights.length
@@ -1114,12 +1440,14 @@ function renderAboutSectionHtml(about: AboutSection): string {
             .join('')}</div>`
         : ''
     }
+    ${cardsHtml ? `<div class="beta-export-about-grid">${cardsHtml}</div>` : ''}
   </section>`;
 }
 
 function renderSkillsSectionHtml(skills: SkillsSection): string {
-  return `<section id="skills" class="surface-block" data-beta-reveal>
-    <h2 class="section-heading">${escapeHtml(skills.title)}</h2>
+  return `<section id="skills" ${renderSectionAppearanceAttributes(skills, 'surface-block beta-export-section')} data-beta-reveal>
+    ${renderSectionHeadingHtml(skills, skills.title)}
+    ${renderSectionTagsHtml(skills)}
     <div class="skills-grid">
       ${skills.categories
         .map(
@@ -1141,8 +1469,9 @@ function renderSkillsSectionHtml(skills: SkillsSection): string {
 }
 
 function renderExperienceSectionHtml(exp: ExperienceSection): string {
-  return `<section id="experience" class="surface-block" data-beta-reveal>
-    <h2 class="section-heading">${escapeHtml(exp.title)}</h2>
+  return `<section id="experience" ${renderSectionAppearanceAttributes(exp, 'surface-block beta-export-section')} data-beta-reveal>
+    ${renderSectionHeadingHtml(exp, exp.title)}
+    ${renderSectionTagsHtml(exp)}
     ${exp.items
       .map(
         (item) => `<div style="margin-bottom:14px;">
@@ -1155,8 +1484,9 @@ function renderExperienceSectionHtml(exp: ExperienceSection): string {
 }
 
 function renderEducationSectionHtml(edu: EducationSection): string {
-  return `<section id="education" class="surface-block" data-beta-reveal>
-    <h2 class="section-heading">${escapeHtml(edu.title)}</h2>
+  return `<section id="education" ${renderSectionAppearanceAttributes(edu, 'surface-block beta-export-section')} data-beta-reveal>
+    ${renderSectionHeadingHtml(edu, edu.title)}
+    ${renderSectionTagsHtml(edu)}
     ${edu.items
       .map(
         (item) => `<div style="margin-bottom:12px;">
@@ -1221,8 +1551,9 @@ function renderProjectsSectionHtml(
     ? 'Highlight Projects'
     : projectsSec.title;
 
-  return `<section id="projects" data-beta-reveal>
-    <h2 class="section-heading">${escapeHtml(sectionTitle)}</h2>
+  return `<section id="projects" ${renderSectionAppearanceAttributes(projectsSec)} data-beta-reveal>
+    ${renderSectionHeadingHtml(projectsSec, sectionTitle)}
+    ${renderSectionTagsHtml(projectsSec)}
     ${projectsSec.subtitle ? `<p>${escapeHtml(projectsSec.subtitle)}</p>` : ''}
     ${projectsSec.projects
       .map((proj, idx) => {
@@ -1334,6 +1665,7 @@ function renderProjectsSectionHtml(
 function renderConclusionHtml(
   config: ConclusionConfig,
   projects: ProjectItem[] = [],
+  section?: ContactSection,
 ): string {
   const accentColor = safeCssColor(config.accentColor) ?? 'var(--primary)';
   const cardBorder = safeCssColor(config.cardBorderColor) ?? 'var(--primary)';
@@ -1394,14 +1726,15 @@ function renderConclusionHtml(
     })
     .join('');
 
-  const aiToolsHtml = config.aiTools
-    .map(
-      (item) =>
-        `<li><strong style="color:${accentColor};">${escapeHtml(item.title)}:</strong> ${escapeHtml(item.text)}</li>`,
-    )
-    .join('');
+  const sectionAppearance = section
+    ? renderSectionAppearanceAttributes(
+        section,
+        'conclusion-export beta-export-section',
+      )
+    : 'class="conclusion-export"';
 
-  return `<section id="conclusion" class="conclusion-export" data-conclusion-layout="${config.layout}" data-beta-reveal>
+  return `<section id="conclusion" ${sectionAppearance} data-conclusion-layout="${config.layout}" data-beta-reveal>
+    ${section ? renderSectionTagsHtml(section) : ''}
     <p class="chapter-eyebrow" style="color:${accentColor};">${escapeHtml(config.eyebrow)}</p>
     <h2 class="section-heading">${escapeHtml(config.title)}</h2>
     <div class="conclusion-grid">${cardsHtml}</div>
@@ -1411,12 +1744,8 @@ function renderConclusionHtml(
           ? `<section class="conclusion-panel" style="border-color:${cardBorder};"><h3>${escapeHtml(config.projectLinksTitle)}</h3><ol>${projectLinksHtml}</ol></section>`
           : ''
       }
-      ${
-        aiToolsHtml || config.closingNote
-          ? `<section class="conclusion-panel" style="border-color:${cardBorder};"><h3>${escapeHtml(config.aiToolsTitle)}</h3><ol>${aiToolsHtml}</ol>${config.closingNote ? `<p class="conclusion-closing-note">${escapeHtml(config.closingNote)}</p>` : ''}</section>`
-          : ''
-      }
     </div>
+    ${config.closingNote ? `<p class="conclusion-closing-note">${escapeHtml(config.closingNote)}</p>` : ''}
   </section>`;
 }
 
@@ -1471,9 +1800,10 @@ function renderContactSectionHtml(
   const conclusionHtml = renderConclusionHtml(
     contact.conclusion ?? DEFAULT_CONCLUSION_CONFIG,
     projects,
+    contact,
   );
 
-  return `${conclusionHtml}<section id="contact" data-beta-reveal>
+  return `${conclusionHtml}<section id="contact" ${renderSectionAppearanceAttributes(contact)} data-beta-reveal>
     <div class="contact-box">
       <p style="text-transform:uppercase;letter-spacing:0.18em;font-size:12px;opacity:0.85;margin:0;">${escapeHtml(contact.thankYouMessage)}</p>
       <h2 style="margin:8px 0;">${escapeHtml(contact.title)}</h2>
@@ -1606,14 +1936,24 @@ export function exportBetaPortfolioHtml(
   const background = base.theme.backgroundIllustration;
   if (background && background.mode !== 'none') {
     const opacity = Math.max(0, Math.min(1, background.opacity ?? 0.35));
+    const blur = Math.max(0, Math.min(20, background.blur ?? 0));
+    const position = background.position ?? 'cover';
+    const backgroundAttributes = `data-background-position="${position}" data-background-blur="${blur}"`;
+    const backgroundStyle = `opacity:${opacity};--background-blur:${blur}px;`;
     const safeCustomBgUrl = safeImgSrc(background.customUrl);
     if (background.mode === 'custom' && safeCustomBgUrl) {
-      backgroundLayerHtml = `<div class="portfolio-export-background" style="opacity:${opacity};" aria-hidden="true"><img class="portfolio-export-background-art" src="${escapeHtml(resolveSrc(safeCustomBgUrl))}" alt="" /></div>`;
+      const objectPosition =
+        position === 'top-right'
+          ? 'right top'
+          : position === 'bottom-left'
+            ? 'left bottom'
+            : 'center';
+      backgroundLayerHtml = `<div class="portfolio-export-background" ${backgroundAttributes} style="${backgroundStyle}" aria-hidden="true"><img class="portfolio-export-background-art" style="object-position:${objectPosition};" src="${escapeHtml(resolveSrc(safeCustomBgUrl))}" alt="" /></div>`;
     } else if (background.mode === 'preset') {
       const preset = getBackgroundPreset(background.presetId);
       if (preset) {
         const safeBgColor = safeCssColor(base.theme.primaryColor, '#735340');
-        backgroundLayerHtml = `<div class="portfolio-export-background" style="opacity:${opacity};color:${escapeHtml(safeBgColor)};" aria-hidden="true">${preset.rawSvg.replace('<svg ', '<svg width="100%" height="100%" ')}</div>`;
+        backgroundLayerHtml = `<div class="portfolio-export-background" ${backgroundAttributes} style="${backgroundStyle}color:${escapeHtml(safeBgColor)};" aria-hidden="true">${preset.rawSvg.replace('<svg ', '<svg width="100%" height="100%" ')}</div>`;
       }
     }
   }
@@ -1694,6 +2034,7 @@ export function exportBetaPortfolioHtml(
         </div>
       </div>
     </nav>
+    ${base.theme.tableOfContents ? renderTableOfContentsHtml(base.sections, base.theme.tableOfContents) : ''}
     <main class="container">
       ${sectionsHtml}
     </main>
@@ -1708,6 +2049,15 @@ export async function exportBetaPortfolioZip(
   options?: Omit<BetaExportOptions, 'inlineCss'>,
 ): Promise<Blob> {
   const zip = new JSZip();
+  const rootDirectory = options?.rootDirectory;
+  if (
+    rootDirectory !== undefined &&
+    !/^[a-z0-9][a-z0-9_-]{0,79}$/.test(rootDirectory)
+  ) {
+    throw new Error('Thư mục gói ZIP không hợp lệ.');
+  }
+  const bundle = rootDirectory ? zip.folder(rootDirectory) : zip;
+  if (!bundle) throw new Error('Không thể tạo thư mục gói ZIP.');
   const assetMap = options?.assetMap ?? (await collectBetaAssets(doc.base));
   const motionAssets =
     options?.motionAssets ?? buildBetaStandaloneMotionAssets(doc.motion);
@@ -1745,15 +2095,15 @@ export async function exportBetaPortfolioZip(
     }) as PortfolioDocument,
   });
 
-  zip.file('index.html', html);
-  zip.file('assets/styles.css', css);
-  zip.file(
+  bundle.file('index.html', html);
+  bundle.file('assets/styles.css', css);
+  bundle.file(
     PORTFOLIO_SOURCE_MANIFEST_FILENAME,
     JSON.stringify(manifest, null, 2),
   );
 
   assetMap.forEach((asset) => {
-    zip.file(asset.zipPath, asset.data, { compression: 'STORE' });
+    bundle.file(asset.zipPath, asset.data, { compression: 'STORE' });
   });
 
   const projectsSec = doc.base.sections.find(
@@ -1768,18 +2118,18 @@ export async function exportBetaPortfolioZip(
         projectsSec.projects,
         assetMap,
       );
-      zip.file(`projects/project-${idx + 1}.html`, projHtml);
+      bundle.file(`projects/project-${idx + 1}.html`, projHtml);
 
       if (proj.slug) {
         const safeSlug = sanitizeSlug(proj.slug);
         if (safeSlug && safeSlug !== `project-${idx + 1}`) {
-          zip.file(`projects/${safeSlug}.html`, projHtml);
+          bundle.file(`projects/${safeSlug}.html`, projHtml);
         }
       }
       if (proj.id) {
         const safeId = sanitizeSlug(proj.id);
         if (safeId && safeId !== `project-${idx + 1}`) {
-          zip.file(`projects/${safeId}.html`, projHtml);
+          bundle.file(`projects/${safeId}.html`, projHtml);
         }
       }
     });

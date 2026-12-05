@@ -34,8 +34,8 @@ Ba phương án kiến trúc đã được đặt lên bàn cân:
 | `beta/effects/` | Động cơ hiệu ứng & chuyển cảnh: `BetaMotionProvider`, `BlurFadeReveal`, `StaggerGroup`, `PageTransitionShell`, `HorizontalScrollStrip` (`.hsw`), `motion-assets.ts` (đồng bộ 100% giữa Web & ZIP offline) | Không phụ thuộc CSS/JS bản chính |
 | `beta/templates/` | `BetaTemplateRenderer`, `TempArchetypeBridge` (bọc an toàn 19 mẫu `temp`), 6 archetype bài tập mới, `BetaTemplateMiniature` (khung trình duyệt 16:10 `scale(0.4)`), `sanitize.ts`, `beta-templates.css` | Bọc read-only `@/engine/PortfolioRenderer` & `@/templates/` |
 | `beta/studio/` | Giao diện chia lớp đơn trách nhiệm: `BetaNavHeader`, `useBetaStudioHydration`, `BetaTemplateGallery`, `BetaPreviewShell`, `BetaCreateWizard`, `BetaStudioWorkspace` + các panel Inspector R1 & Motion | Độc lập hoàn toàn với `SectionInspector.tsx` |
-| `beta/routes/` | 4 component route (`/beta`, `/beta/create`, `/beta/preview`, `/beta/studio`) được re-export mỏng từ `src/app/beta/**` | `src/app/beta/*/page.tsx` chỉ dài 1–3 dòng |
-| `beta/tests/` | Bộ kiểm thử hộp đen Playwright 4 tầng (`smoke`, `tier1`–`tier4`) chạy cô lập bằng `beta/playwright.config.ts` | Không sửa `tests/` của bản chính |
+| `beta/routes/` | Route Studio/gallery (`/beta`, `/beta/create`, `/beta/preview`, `/beta/studio`) được gắn qua wrapper Beta-only | Không gọi API lưu Portfolio v1 |
+| `beta/tests/` | Bộ kiểm thử hộp đen Playwright (`smoke`, `tier1`–`tier5`) chạy cô lập bằng `beta/playwright.config.ts` | Không sửa `tests/` của bản chính |
 
 ---
 
@@ -80,7 +80,8 @@ Qua khảo sát trực tiếp `https://topfolio.net/#mau`, `/xem-mau/*`, `/dang-
 - **Đồng bộ Canvas–Inspector & Undo/Redo**: Nhấp trực tiếp vào từng mục hoặc từng thẻ bài tập trên Canvas tự động đồng bộ đúng panel ở Inspector; Undo/Redo giới hạn chuẩn `MAX_BETA_HISTORY_SNAPSHOTS = 5` snapshot; xuất HTML/ZIP/In PDF đạt độ tương đồng 100% khi mở offline.
 
 ### 3.2 Bảo toàn tuyệt đối bản chính & bài đã xuất (R3)
-1. **Cô lập nhánh Git & mã nguồn**: Toàn bộ mã nguồn mới nằm trên nhánh `portfolio-v2` trong thư mục `beta/` (cộng 4 wrapper 1-dòng ở `src/app/beta/**` và cấu hình alias `@beta/*`). Nhánh `main` và toàn bộ thư mục `src/`, `data/`, `public/`, `references/`, `tests/` không bị sửa đổi.
+1. **Cô lập nhánh Git & mã nguồn**: Mã v2 nằm trong `beta/`, với các wrapper route Beta-only tại `src/app/beta/**` và alias `@beta/*`. Không sửa route v1, `data/`, `public/`, `references/` hay `tests/` của bản chính.
 2. **Bảo toàn 1.645 tệp baseline**: Không một thao tác nào từ `/beta*` hay bộ test `beta/tests/` ghi vào `data/portfolios/` (86 tệp) hoặc `public/uploads/` (1.526 tệp).
 3. **Cô lập lưu trữ trình duyệt**: Mọi bản nháp và lựa chọn mẫu của v2 chỉ dùng IndexedDB `portfolio_v2_beta_drafts_db` và `localStorage` tiền tố `portfolio_v2_beta_*` (`portfolio_v2_beta_active_draft`, `portfolio_v2_beta_selected_template`), tuyệt đối không chạm các key `portfolio-studio-*` của bản chính.
 4. **Kiểm soát an toàn xuất bản**: `beta/core/export-v2.ts` kiểm tra chặt `safeImgSrc`, `safeHref`, `safeDocxHref`, `safeVideoUrl` (chặn `javascript:`, `vbscript:`, `file:`, `data:text/html`, `//`, `/\`, ký tự điều khiển và SVG chứa `<script>`/`on*=`) trên cả HTML inline, ZIP `index.html` và trang bài tập con `projects/project-*.html`.
+5. **Lưu và Publish website cho GitHub Pages**: `Lưu web vào máy` vẫn tải ZIP. `Publish web` gửi ZIP đến API chỉ bật trong môi trường phát triển cục bộ, giải nén website vào thư mục gốc `/<slug>/` (slug tối đa 80 ký tự), rồi mở preview tại `/beta/p/<slug>`. Thư mục chứa `index.html`, CSS, ảnh, trang bài tập và manifest nguồn để đưa lên GitHub Pages; không tự đẩy lên GitHub. Thư mục đã tồn tại sẽ không bị ghi đè; route `/<slug>` của v1 được giữ nguyên.

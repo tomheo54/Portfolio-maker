@@ -7,7 +7,6 @@ const config: Config = {
     './src/templates/**/*.{js,ts,jsx,tsx,mdx}',
     './src/engine/**/*.{js,ts,jsx,tsx,mdx}',
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
-    './beta/**/*.{js,ts,jsx,tsx,mdx}',
   ],
   theme: {
     extend: {

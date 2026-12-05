@@ -15,6 +15,11 @@ import {
   EducationalTerracottaTemplate,
   PedagogicalMauveTemplate,
   TemplateShell,
+  FolioFlowTemplate,
+  StudioAtelierTemplate,
+  ContourTelemetryTemplate,
+  CyberLanyardTemplate,
+  KineticGalleryTemplate,
 } from '@/templates/archetypes';
 
 export interface PortfolioRendererProps {
@@ -76,6 +81,12 @@ export function PortfolioRenderer({
     case 'pedagogical-mauve':
     case 'pedagogical-rose':
       return <PedagogicalMauveTemplate {...sharedProps} />;
+    case 'assignment-dossier':
+    case 'study-scrapbook':
+    case 'swiss-casestudy':
+    case 'academic-bento':
+    case 'editorial-magazine':
+    case 'academic-print-cv':
     case 'warm-editorial':
     case 'creative-bold':
     case 'minimal-chic':
@@ -84,6 +95,16 @@ export function PortfolioRenderer({
     case 'academic-presentation':
     case 'oceanic-teal':
       return <TemplateShell {...sharedProps} archetypeId={document.templateId} />;
+    case 'folio-flow':
+      return <FolioFlowTemplate {...sharedProps} />;
+    case 'studio-atelier':
+      return <StudioAtelierTemplate {...sharedProps} />;
+    case 'contour-telemetry':
+      return <ContourTelemetryTemplate {...sharedProps} />;
+    case 'cyber-lanyard':
+      return <CyberLanyardTemplate {...sharedProps} />;
+    case 'kinetic-gallery':
+      return <KineticGalleryTemplate {...sharedProps} />;
     default:
       return <CanvaEditorialTemplate {...sharedProps} />;
   }
