@@ -1,0 +1,2748 @@
+{
+  "url": "https://folioflow-po-3hz7uqqy.manus.space/",
+  "cssVars": {
+    "--blue": "#0042AF",
+    "--cream": "#FEF1D0",
+    "--bg": "#0042AF",
+    "--tx": "#FEF1D0",
+    "--bd": "rgba(254,241,208,.22)",
+    "--serif": "'Cormorant Garamond',Georgia,serif",
+    "--sans": "'Plus Jakarta Sans',system-ui,sans-serif",
+    "--inv-bg": "var(--cream)",
+    "--inv-tx": "var(--blue)",
+    "--accent": "var(--cream)"
+  },
+  "keyframes": [
+    "@keyframes mq { \n  100% { transform: translateX(-50%); }\n}",
+    "@keyframes spin { \n  100% { transform: rotate(360deg); }\n}",
+    "@keyframes ep { \n  50% { box-shadow: rgba(254, 241, 208, 0.14) 0px 0px 0px 8px; }\n}",
+    "@keyframes bn { \n  0%, 100% { transform: scaleY(0.35); }\n  50% { transform: scaleY(1); }\n}"
+  ],
+  "activeAnimations": [
+    {
+      "name": "mq",
+      "tag": "DIV",
+      "className": "",
+      "duration": 32000,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "replace",
+          "transform": "none",
+          "computedOffset": 0
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "transform": "translateX(-50%)",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "bn",
+      "tag": "I",
+      "className": "",
+      "duration": 1000,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "transform": "scaleY(0.35)",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.5,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "transform": "scaleY(1)",
+          "computedOffset": 0.5
+        },
+        {
+          "offset": 1,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "transform": "scaleY(0.35)",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "bn",
+      "tag": "I",
+      "className": "",
+      "duration": 1000,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "transform": "scaleY(0.35)",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.5,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "transform": "scaleY(1)",
+          "computedOffset": 0.5
+        },
+        {
+          "offset": 1,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "transform": "scaleY(0.35)",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "bn",
+      "tag": "I",
+      "className": "",
+      "duration": 1000,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "transform": "scaleY(0.35)",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.5,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "transform": "scaleY(1)",
+          "computedOffset": 0.5
+        },
+        {
+          "offset": 1,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "transform": "scaleY(0.35)",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "bn",
+      "tag": "I",
+      "className": "",
+      "duration": 1000,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "transform": "scaleY(0.35)",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.5,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "transform": "scaleY(1)",
+          "computedOffset": 0.5
+        },
+        {
+          "offset": 1,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "transform": "scaleY(0.35)",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "spin",
+      "tag": "DIV",
+      "className": "ring",
+      "duration": 24000,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "replace",
+          "transform": "none",
+          "computedOffset": 0
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "transform": "rotate(360deg)",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "spin",
+      "tag": "g",
+      "className": "[object SVGAnimatedString]",
+      "duration": 16000,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "replace",
+          "transform": "none",
+          "computedOffset": 0
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "transform": "rotate(360deg)",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "spin",
+      "tag": "g",
+      "className": "[object SVGAnimatedString]",
+      "duration": 22000,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "replace",
+          "transform": "none",
+          "computedOffset": 0
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "transform": "rotate(360deg)",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "spin",
+      "tag": "g",
+      "className": "[object SVGAnimatedString]",
+      "duration": 16000,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "replace",
+          "transform": "none",
+          "computedOffset": 0
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "transform": "rotate(360deg)",
+          "computedOffset": 1
+        }
+      ]
+    }
+  ],
+  "visualLayers": {
+    "canvasCount": 0,
+    "svgFilters": [],
+    "stickyCount": 0
+  },
+  "hoverDiffs": [
+    {
+      "tag": "BUTTON",
+      "text": "TẮT NHỊP ĐIỆU",
+      "transition": "0.35s",
+      "changed": {
+        "bg": {
+          "before": "rgba(0, 0, 0, 0)",
+          "after": "rgb(254, 241, 208)"
+        },
+        "color": {
+          "before": "rgb(254, 241, 208)",
+          "after": "rgb(0, 66, 175)"
+        },
+        "borderColor": {
+          "before": "rgb(254, 241, 208)",
+          "after": "rgb(0, 66, 175)"
+        }
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "LỜI NHẮN",
+      "transition": "0.35s",
+      "changed": {
+        "bg": {
+          "before": "rgba(0, 0, 0, 0)",
+          "after": "rgb(254, 241, 208)"
+        },
+        "color": {
+          "before": "rgb(254, 241, 208)",
+          "after": "rgb(0, 66, 175)"
+        },
+        "borderColor": {
+          "before": "rgb(254, 241, 208)",
+          "after": "rgb(0, 66, 175)"
+        }
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "MỤC LỤC",
+      "transition": "0.35s",
+      "changed": {
+        "bg": {
+          "before": "rgba(0, 0, 0, 0)",
+          "after": "rgb(254, 241, 208)"
+        },
+        "color": {
+          "before": "rgb(254, 241, 208)",
+          "after": "rgb(0, 66, 175)"
+        },
+        "borderColor": {
+          "before": "rgb(254, 241, 208)",
+          "after": "rgb(0, 66, 175)"
+        }
+      }
+    }
+  ],
+  "scrollProbes": [
+    {
+      "scrollY": 0,
+      "animatedInView": [
+        {
+          "tag": "DIV",
+          "className": "dot on",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(-50%, -50%) translate(1430px, 890px);",
+          "transform": "matrix(1, 0, 0, 1, 1423, 883)",
+          "transition": "opacity 0.25s, width 0.25s, height 0.25s"
+        },
+        {
+          "tag": "DIV",
+          "className": "pre",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(0%, -100%); display: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "bars",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "lbl",
+          "inlineStyle": "opacity:.7",
+          "transition": "all"
+        },
+        {
+          "tag": "SECTION",
+          "className": "hero",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 800,
+      "animatedInView": [
+        {
+          "tag": "DIV",
+          "className": "dot on",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(-50%, -50%) translate(1430px, 890px);",
+          "transform": "matrix(1, 0, 0, 1, 1423, 883)",
+          "transition": "opacity 0.25s, width 0.25s, height 0.25s"
+        },
+        {
+          "tag": "DIV",
+          "className": "pre",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(0%, -100%); display: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "bars",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "lbl",
+          "inlineStyle": "opacity:.7",
+          "transition": "all"
+        },
+        {
+          "tag": "SECTION",
+          "className": "hero",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 1600,
+      "animatedInView": [
+        {
+          "tag": "DIV",
+          "className": "dot on",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(-50%, -50%) translate(1430px, 890px);",
+          "transform": "matrix(1, 0, 0, 1, 1423, 883)",
+          "transition": "opacity 0.25s, width 0.25s, height 0.25s"
+        },
+        {
+          "tag": "DIV",
+          "className": "pre",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(0%, -100%); display: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "bars",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "lbl",
+          "inlineStyle": "opacity:.7",
+          "transition": "all"
+        },
+        {
+          "tag": "SECTION",
+          "className": "hero",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 2400,
+      "animatedInView": [
+        {
+          "tag": "DIV",
+          "className": "dot on",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(-50%, -50%) translate(1430px, 890px);",
+          "transform": "matrix(1, 0, 0, 1, 1423, 883)",
+          "transition": "opacity 0.25s, width 0.25s, height 0.25s"
+        },
+        {
+          "tag": "DIV",
+          "className": "pre",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(0%, -100%); display: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "bars",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "lbl",
+          "inlineStyle": "opacity:.7",
+          "transition": "all"
+        },
+        {
+          "tag": "SECTION",
+          "className": "hero",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 3200,
+      "animatedInView": [
+        {
+          "tag": "DIV",
+          "className": "dot on",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(-50%, -50%) translate(1430px, 890px);",
+          "transform": "matrix(1, 0, 0, 1, 1423, 883)",
+          "transition": "opacity 0.25s, width 0.25s, height 0.25s"
+        },
+        {
+          "tag": "DIV",
+          "className": "pre",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(0%, -100%); display: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "bars",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "lbl",
+          "inlineStyle": "opacity:.7",
+          "transition": "all"
+        },
+        {
+          "tag": "SECTION",
+          "className": "hero",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 4000,
+      "animatedInView": [
+        {
+          "tag": "DIV",
+          "className": "dot on hov",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(-50%, -50%) translate(1430px, 890px);",
+          "transform": "matrix(1, 0, 0, 1, 1408, 868)",
+          "transition": "opacity 0.25s, width 0.25s, height 0.25s"
+        },
+        {
+          "tag": "DIV",
+          "className": "pre",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(0%, -100%); display: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "bars",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "lbl",
+          "inlineStyle": "opacity:.7",
+          "transition": "all"
+        },
+        {
+          "tag": "SECTION",
+          "className": "hero",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 4800,
+      "animatedInView": [
+        {
+          "tag": "DIV",
+          "className": "dot on hov",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(-50%, -50%) translate(1430px, 890px);",
+          "transform": "matrix(1, 0, 0, 1, 1408, 868)",
+          "transition": "opacity 0.25s, width 0.25s, height 0.25s"
+        },
+        {
+          "tag": "DIV",
+          "className": "pre",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(0%, -100%); display: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "bars",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "lbl",
+          "inlineStyle": "opacity:.7",
+          "transition": "all"
+        },
+        {
+          "tag": "SECTION",
+          "className": "hero",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 5600,
+      "animatedInView": [
+        {
+          "tag": "DIV",
+          "className": "dot on hov",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(-50%, -50%) translate(1430px, 890px);",
+          "transform": "matrix(1, 0, 0, 1, 1408, 868)",
+          "transition": "opacity 0.25s, width 0.25s, height 0.25s"
+        },
+        {
+          "tag": "DIV",
+          "className": "pre",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(0%, -100%); display: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "bars",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "lbl",
+          "inlineStyle": "opacity:.7",
+          "transition": "all"
+        },
+        {
+          "tag": "SECTION",
+          "className": "hero",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 6400,
+      "animatedInView": [
+        {
+          "tag": "DIV",
+          "className": "dot on",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(-50%, -50%) translate(1430px, 890px);",
+          "transform": "matrix(1, 0, 0, 1, 1423, 883)",
+          "transition": "opacity 0.25s, width 0.25s, height 0.25s"
+        },
+        {
+          "tag": "DIV",
+          "className": "pre",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(0%, -100%); display: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "bars",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "lbl",
+          "inlineStyle": "opacity:.7",
+          "transition": "all"
+        },
+        {
+          "tag": "SECTION",
+          "className": "hero",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 7200,
+      "animatedInView": [
+        {
+          "tag": "DIV",
+          "className": "dot on",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(-50%, -50%) translate(1430px, 890px);",
+          "transform": "matrix(1, 0, 0, 1, 1423, 883)",
+          "transition": "opacity 0.25s, width 0.25s, height 0.25s"
+        },
+        {
+          "tag": "DIV",
+          "className": "pre",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(0%, -100%); display: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "bars",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "lbl",
+          "inlineStyle": "opacity:.7",
+          "transition": "all"
+        },
+        {
+          "tag": "SECTION",
+          "className": "hero",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 8000,
+      "animatedInView": [
+        {
+          "tag": "DIV",
+          "className": "dot on",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(-50%, -50%) translate(1430px, 890px);",
+          "transform": "matrix(1, 0, 0, 1, 1423, 883)",
+          "transition": "opacity 0.25s, width 0.25s, height 0.25s"
+        },
+        {
+          "tag": "DIV",
+          "className": "pre",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(0%, -100%); display: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "bars",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "lbl",
+          "inlineStyle": "opacity:.7",
+          "transition": "all"
+        },
+        {
+          "tag": "SECTION",
+          "className": "hero",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 8800,
+      "animatedInView": [
+        {
+          "tag": "DIV",
+          "className": "dot on",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(-50%, -50%) translate(1430px, 890px);",
+          "transform": "matrix(1, 0, 0, 1, 1423, 883)",
+          "transition": "opacity 0.25s, width 0.25s, height 0.25s"
+        },
+        {
+          "tag": "DIV",
+          "className": "pre",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(0%, -100%); display: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "bars",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "lbl",
+          "inlineStyle": "opacity:.7",
+          "transition": "all"
+        },
+        {
+          "tag": "SECTION",
+          "className": "hero",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 9600,
+      "animatedInView": [
+        {
+          "tag": "DIV",
+          "className": "dot on",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(-50%, -50%) translate(1430px, 890px);",
+          "transform": "matrix(1, 0, 0, 1, 1423, 883)",
+          "transition": "opacity 0.25s, width 0.25s, height 0.25s"
+        },
+        {
+          "tag": "DIV",
+          "className": "pre",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(0%, -100%); display: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "bars",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "lbl",
+          "inlineStyle": "opacity:.7",
+          "transition": "all"
+        },
+        {
+          "tag": "SECTION",
+          "className": "hero",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 10400,
+      "animatedInView": [
+        {
+          "tag": "DIV",
+          "className": "dot on",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(-50%, -50%) translate(1430px, 890px);",
+          "transform": "matrix(1, 0, 0, 1, 1423, 883)",
+          "transition": "opacity 0.25s, width 0.25s, height 0.25s"
+        },
+        {
+          "tag": "DIV",
+          "className": "pre",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(0%, -100%); display: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "bars",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "lbl",
+          "inlineStyle": "opacity:.7",
+          "transition": "all"
+        },
+        {
+          "tag": "SECTION",
+          "className": "hero",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 11200,
+      "animatedInView": [
+        {
+          "tag": "DIV",
+          "className": "dot on",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(-50%, -50%) translate(1430px, 890px);",
+          "transform": "matrix(1, 0, 0, 1, 1423, 883)",
+          "transition": "opacity 0.25s, width 0.25s, height 0.25s"
+        },
+        {
+          "tag": "DIV",
+          "className": "pre",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(0%, -100%); display: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "bars",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "lbl",
+          "inlineStyle": "opacity:.7",
+          "transition": "all"
+        },
+        {
+          "tag": "SECTION",
+          "className": "hero",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 12000,
+      "animatedInView": [
+        {
+          "tag": "DIV",
+          "className": "dot on",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(-50%, -50%) translate(1430px, 890px);",
+          "transform": "matrix(1, 0, 0, 1, 1423, 883)",
+          "transition": "opacity 0.25s, width 0.25s, height 0.25s"
+        },
+        {
+          "tag": "DIV",
+          "className": "pre",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(0%, -100%); display: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "bars",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "lbl",
+          "inlineStyle": "opacity:.7",
+          "transition": "all"
+        },
+        {
+          "tag": "SECTION",
+          "className": "hero",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 12800,
+      "animatedInView": [
+        {
+          "tag": "DIV",
+          "className": "dot on",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(-50%, -50%) translate(1430px, 890px);",
+          "transform": "matrix(1, 0, 0, 1, 1423, 883)",
+          "transition": "opacity 0.25s, width 0.25s, height 0.25s"
+        },
+        {
+          "tag": "DIV",
+          "className": "pre",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(0%, -100%); display: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "bars",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "lbl",
+          "inlineStyle": "opacity:.7",
+          "transition": "all"
+        },
+        {
+          "tag": "SECTION",
+          "className": "hero",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 13600,
+      "animatedInView": [
+        {
+          "tag": "DIV",
+          "className": "dot on",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(-50%, -50%) translate(1430px, 890px);",
+          "transform": "matrix(1, 0, 0, 1, 1423, 883)",
+          "transition": "opacity 0.25s, width 0.25s, height 0.25s"
+        },
+        {
+          "tag": "DIV",
+          "className": "pre",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(0%, -100%); display: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "bars",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "lbl",
+          "inlineStyle": "opacity:.7",
+          "transition": "all"
+        },
+        {
+          "tag": "SECTION",
+          "className": "hero",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 14400,
+      "animatedInView": [
+        {
+          "tag": "DIV",
+          "className": "dot on",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(-50%, -50%) translate(1430px, 890px);",
+          "transform": "matrix(1, 0, 0, 1, 1423, 883)",
+          "transition": "opacity 0.25s, width 0.25s, height 0.25s"
+        },
+        {
+          "tag": "DIV",
+          "className": "pre",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(0%, -100%); display: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "bars",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "lbl",
+          "inlineStyle": "opacity:.7",
+          "transition": "all"
+        },
+        {
+          "tag": "SECTION",
+          "className": "hero",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 15200,
+      "animatedInView": [
+        {
+          "tag": "DIV",
+          "className": "dot on",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(-50%, -50%) translate(1430px, 890px);",
+          "transform": "matrix(1, 0, 0, 1, 1423, 883)",
+          "transition": "opacity 0.25s, width 0.25s, height 0.25s"
+        },
+        {
+          "tag": "DIV",
+          "className": "pre",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(0%, -100%); display: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "bars",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "lbl",
+          "inlineStyle": "opacity:.7",
+          "transition": "all"
+        },
+        {
+          "tag": "SECTION",
+          "className": "hero",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 16000,
+      "animatedInView": [
+        {
+          "tag": "DIV",
+          "className": "dot on",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(-50%, -50%) translate(1430px, 890px);",
+          "transform": "matrix(1, 0, 0, 1, 1423, 883)",
+          "transition": "opacity 0.25s, width 0.25s, height 0.25s"
+        },
+        {
+          "tag": "DIV",
+          "className": "pre",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(0%, -100%); display: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "bars",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "lbl",
+          "inlineStyle": "opacity:.7",
+          "transition": "all"
+        },
+        {
+          "tag": "SECTION",
+          "className": "hero",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 16800,
+      "animatedInView": [
+        {
+          "tag": "DIV",
+          "className": "dot on",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(-50%, -50%) translate(1430px, 890px);",
+          "transform": "matrix(1, 0, 0, 1, 1423, 883)",
+          "transition": "opacity 0.25s, width 0.25s, height 0.25s"
+        },
+        {
+          "tag": "DIV",
+          "className": "pre",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(0%, -100%); display: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "bars",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "lbl",
+          "inlineStyle": "opacity:.7",
+          "transition": "all"
+        },
+        {
+          "tag": "SECTION",
+          "className": "hero",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 17600,
+      "animatedInView": [
+        {
+          "tag": "DIV",
+          "className": "dot on",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(-50%, -50%) translate(1430px, 890px);",
+          "transform": "matrix(1, 0, 0, 1, 1423, 883)",
+          "transition": "opacity 0.25s, width 0.25s, height 0.25s"
+        },
+        {
+          "tag": "DIV",
+          "className": "pre",
+          "inlineStyle": "translate: none; rotate: none; scale: none; transform: translate(0%, -100%); display: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "bars",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "lbl",
+          "inlineStyle": "opacity:.7",
+          "transition": "all"
+        },
+        {
+          "tag": "SECTION",
+          "className": "hero",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "ch",
+          "inlineStyle": "translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition": "all"
+        }
+      ]
+    }
+  ]
+}

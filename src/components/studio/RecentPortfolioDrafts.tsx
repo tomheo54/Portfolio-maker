@@ -127,6 +127,9 @@ async function restoreZipAssets(
 export function RecentPortfolioDrafts() {
   const router = useRouter();
   const [drafts, setDrafts] = useState<PortfolioDraftRecord[]>([]);
+  const [savedPortfolios, setSavedPortfolios] = useState<PortfolioDocument[]>([]);
+  const [savedQuery, setSavedQuery] = useState('');
+  const [showAllSaved, setShowAllSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pendingDraft, setPendingDraft] = useState<PortfolioDraftRecord | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -150,6 +153,14 @@ export function RecentPortfolioDrafts() {
 
   useEffect(() => {
     void refreshDrafts();
+    fetch('/api/portfolios')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { portfolios?: PortfolioDocument[] } | null) => {
+        if (data?.portfolios && Array.isArray(data.portfolios)) {
+          setSavedPortfolios(data.portfolios);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const handleImportFile = async (file?: File) => {
@@ -529,6 +540,94 @@ export function RecentPortfolioDrafts() {
       {!libraryOpen && drafts.length > visibleDrafts.length && (
         <p className="mt-3 text-center text-xs text-stone-500">Đang xem {visibleDrafts.length} / {drafts.length} dự án gần đây</p>
       )}
+      {savedPortfolios.length > 0 && (() => {
+        const q = savedQuery.trim().toLowerCase();
+        const filtered = q
+          ? savedPortfolios.filter(
+              (p) =>
+                (p.profileOwner?.fullName || '').toLowerCase().includes(q) ||
+                p.slug.toLowerCase().includes(q) ||
+                (p.seo?.title || '').toLowerCase().includes(q),
+            )
+          : savedPortfolios;
+        const displayed = showAllSaved || q ? filtered : filtered.slice(0, 9);
+        return (
+          <div className="mt-6 border-t border-stone-200/80 pt-5">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#735340]/75">
+                  Đã xuất bản trên server ({savedPortfolios.length})
+                </p>
+                <h3 className="text-sm font-bold text-stone-900">
+                  Portfolio trong thư mục dữ liệu (data/portfolios)
+                </h3>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="search"
+                  value={savedQuery}
+                  onChange={(e) => setSavedQuery(e.target.value)}
+                  placeholder="Tìm tên hoặc slug..."
+                  className="rounded-full border border-stone-200 bg-white px-3 py-1.5 text-xs text-stone-800 outline-none focus:border-[#A96B54]"
+                />
+                {filtered.length > 9 && !q && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllSaved((prev) => !prev)}
+                    className="cursor-pointer rounded-full border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#735340] hover:bg-stone-50"
+                  >
+                    {showAllSaved ? 'Thu gọn' : `Xem tất cả (${filtered.length})`}
+                  </button>
+                )}
+              </div>
+            </div>
+            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+              {displayed.map((item) => {
+                const displayName = item.profileOwner?.fullName || item.seo?.title || item.slug;
+                return (
+                  <article
+                    key={item.slug}
+                    className="group flex flex-col justify-between rounded-2xl border border-stone-200/90 bg-white/95 p-3.5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#A96B54]/50 hover:shadow-md"
+                  >
+                    <Link
+                      href={`/studio?slug=${encodeURIComponent(item.slug)}`}
+                      className="block min-w-0"
+                    >
+                      <div className="mb-1.5 flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                          Đã xuất bản
+                        </span>
+                        <span className="text-[10px] text-stone-400">{item.templateId}</span>
+                      </div>
+                      <MarqueeDraftTitle text={displayName} />
+                      <p className="mt-1 truncate font-mono text-[11px] text-stone-500">
+                        /{item.slug}
+                      </p>
+                    </Link>
+                    <div className="mt-2.5 flex items-center justify-between border-t border-stone-100 pt-2 text-xs">
+                      <Link
+                        href={`/studio?slug=${encodeURIComponent(item.slug)}`}
+                        className="inline-flex items-center gap-1.5 font-semibold text-[#735340] transition hover:text-[#A96B54]"
+                      >
+                        <span>Mở chỉnh sửa</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                      <Link
+                        href={`/${item.slug}`}
+                        target="_blank"
+                        className="inline-flex items-center gap-1 text-[11px] text-stone-400 transition hover:text-stone-700"
+                      >
+                        <span>Xem trang</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </Link>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })()}
       {pendingDraft && (
         <DraftDeleteConfirmation
           draftName={pendingDraft.name}

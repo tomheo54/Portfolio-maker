@@ -176,6 +176,20 @@ Giai đoạn 8–11 đã tích hợp và kiểm tra cục bộ & triển khai Gi
 
 ## Giai đoạn 14 — Redesign toàn diện 11 portfolio templates (handover 06/12/2026)
 
+### Lượt hoàn tất: FolioFlow reference-led redesign (06/12/2026)
+
+- Đã tái cấu trúc `src/templates/archetypes/FolioFlowTemplate.tsx` theo art direction của `refs/ref-01/`: stage hero cobalt, typography serif lớn, lưới 12.5vw, surface cream xen kẽ, chapter counter, TOC, ticker, project spread và closing CTA.
+- Giữ toàn bộ hợp đồng hiện có: `PortfolioDocument`, `ArchetypeTemplateProps`, callbacks hình ảnh/Studio, section IDs, URL sanitization, modal `AssignmentDetailModal`, `BackgroundIllustrationLayer`, `DecorationLayer`, `VisualEffectsLayer`, `AvatarFrame` và `MediaFrame`.
+- Thêm primitive motion dùng Motion provider hiện có tại `src/components/motion/PortfolioMotionPrimitives.tsx`: reveal/stagger/stagger-item, easing `[0.22,1,0.36,1]`, `whileInView` once/amount 0.2 và reduced-motion immediate.
+- Hero desktop đặt stage tối thiểu 1172px và h1 216px. `FolioFlowScrollStage.tsx` hoàn thiện sân khấu ghim `#tun`: sáu thẻ 3D 704×350px chỉ còn nội dung chữ, không thumbnail/CTA/modal; counter tới `06 / 06`, pha process chuyển sang cream/cobalt; mobile dùng bố cục tĩnh không sticky.
+- Các spread `#project-01`…`#project-06` giữ ảnh 4:3 ở 660×495px desktop, `MediaFrame` và nút mở modal chi tiết; `#contact` hoàn tất phần reflection, CTA và footer. Header giữ nav FolioFlow với nhãn gọn, bố cục trái/tên — giữa/link — phải/điều khiển; ẩn TOC nổi chung để tránh nav trùng ở Studio preview/public page, drawer mục lục vẫn hoạt động.
+- Sửa hydration mismatch do CSS nằm trong text child của `<style>` bằng `style jsx global`; thêm hồi quy đảm bảo public FolioFlow hydrate không có text mismatch.
+- Tài liệu kế hoạch: `docs/superpowers/plans/2026-12-06-folioflow-ref-01-redesign.md`.
+- Kết quả kiểm chứng cuối: `npx.cmd playwright test tests/v1-template-design.spec.ts tests/motion-experience.spec.ts tests/public-portfolio-mobile-overflow.spec.ts` **15/15 pass**; `npx.cmd tsc --noEmit` exit 0; `git diff --check` exit 0 (chỉ cảnh báo line ending LF/CRLF có sẵn).
+- Runtime preview: desktop 1440×900 xác nhận stage sticky ở `top: 0`, counter `06 / 06`, process palette cream/cobalt, media spread 660×495px, header nav còn hiện và được tách khỏi brand/control, TOC chung bị ẩn; archive không có ảnh/nút chi tiết, action vẫn có ở spread. Mobile 390×844 dùng fallback tĩnh, không có tràn ngang. Font Cormorant Garamond và Plus Jakarta Sans đã được xác nhận trong `src/app/layout.tsx`.
+- Chưa chạy production build theo ranh giới không ghi `.next` đang dùng; chưa commit/push/merge/deploy.
+- Bước tiếp theo: nâng Contour Telemetry, ưu tiên sửa potential 18px heading/media overlap đã ghi trong baseline trước khi tiếp tục hai template reference còn lại.
+
 ### Phạm vi và phê duyệt
 
 - Người dùng yêu cầu làm lại toàn diện template vì kết quả trước vẫn trông generic và chưa đủ hiệu ứng/bố cục.

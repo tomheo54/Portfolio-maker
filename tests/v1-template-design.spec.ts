@@ -135,6 +135,165 @@ test('V1 motion reveals content and honors reduced motion without moving focus',
   expect(reducedMotionState.activeAnimations).toBe(0);
 });
 
+test('FolioFlow public rendering hydrates its inline styles without text mismatches', async ({
+  page,
+}) => {
+  const hydrationErrors: string[] = [];
+  const isHydrationError = (message: string) =>
+    /hydration|text content did not match|does not match server-rendered html/i.test(
+      message,
+    );
+
+  page.on('console', (message) => {
+    if (isHydrationError(message.text())) hydrationErrors.push(message.text());
+  });
+  page.on('pageerror', (error) => {
+    if (isHydrationError(error.message)) hydrationErrors.push(error.message);
+  });
+
+  await page.goto('/portfolio-mau-hoan-chinh');
+  await expect(page.locator('.theme-folio-flow')).toBeVisible();
+  await page.waitForTimeout(500);
+
+  expect(hydrationErrors).toEqual([]);
+});
+
+test('FolioFlow keeps media and detail actions in project spreads, not the archive', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/portfolio-mau-hoan-chinh');
+
+  const archive = page.locator('#tun');
+  await expect(archive.locator('[data-project-card]')).toHaveCount(6);
+  await expect(archive.locator('[data-project-card] img')).toHaveCount(0);
+  await expect(archive.getByText('MỞ CHI TIẾT')).toHaveCount(0);
+  await expect(archive.locator('[data-project-card][role="button"]')).toHaveCount(0);
+  await expect(page.locator('#project-01 .ff-project-media')).toBeVisible();
+  await expect(page.locator('#project-01 .ff-project-open')).toBeVisible();
+});
+
+test('FolioFlow hides the generic public section navigation', async ({ page }) => {
+  await page.goto('/portfolio-mau-hoan-chinh');
+  await expect(page.locator('.theme-folio-flow')).toBeVisible();
+  await expect(
+    page.getByTestId('public-portfolio-section-navigation'),
+  ).toBeHidden();
+});
+
+test('FolioFlow uses independent fixed-corner chrome with section links only in the drawer', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/studio?new=1');
+  await page.getByRole('button', { name: 'Xem toàn cảnh Portfolio' }).click();
+  await page
+    .getByRole('combobox', { name: 'Chọn bộ Template' })
+    .selectOption('folio-flow');
+  await page
+    .getByRole('button', { name: 'Quay lại xem trước theo thiết bị' })
+    .click();
+
+  const preview = page.frameLocator('iframe').first();
+  await expect(preview.locator('.theme-folio-flow')).toBeAttached();
+  const header = preview.locator('.theme-folio-flow header');
+  const topRightControls = header.getByTestId('ff-top-right-controls');
+  await expect(header.getByRole('navigation')).toHaveCount(0);
+  await expect(topRightControls.locator(':scope > button')).toHaveCount(3);
+  await expect(
+    topRightControls.getByRole('button', { name: 'Tắt nhịp điệu' }),
+  ).toBeVisible();
+  await expect(topRightControls.getByRole('button', { name: 'Lời nhắn' })).toBeVisible();
+  await expect(topRightControls.getByRole('button', { name: 'Mục lục' })).toBeVisible();
+  await expect(
+    preview.getByTestId('public-portfolio-section-navigation'),
+  ).toBeHidden();
+  await expect(header.getByTestId('ff-persistent-project-counter')).toHaveText(
+    '01 / 06',
+  );
+  await expect(header.getByTestId('ff-bpm-bars').locator('.ff-beat')).toHaveCount(4);
+  await expect(header.getByTestId('ff-bottom-ticker')).toBeVisible();
+
+  const chrome = await header.evaluate((element) => {
+    const read = (selector: string) => {
+      const target = element.querySelector(selector);
+      if (!target) return null;
+      const bounds = target.getBoundingClientRect();
+      const style = getComputedStyle(target);
+      return {
+        position: style.position,
+        pointerEvents: style.pointerEvents,
+        x: bounds.x,
+        y: bounds.y,
+        width: bounds.width,
+        height: bounds.height,
+      };
+    };
+    const headerStyle = getComputedStyle(element);
+    const ticker = element.querySelector('[data-testid="ff-bottom-ticker"]');
+    return {
+      background: headerStyle.backgroundColor,
+      borderWidth: headerStyle.borderWidth,
+      monogram: read('[data-testid="ff-monogram"]'),
+      controls: read('[data-testid="ff-top-right-controls"]'),
+      counter: read('[data-testid="ff-persistent-project-counter"]'),
+      bpm: read('[data-testid="ff-bpm-bars"]'),
+      ticker: read('[data-testid="ff-bottom-ticker"]'),
+      pills: Array.from(
+        element.querySelectorAll<HTMLElement>('[data-testid="ff-top-right-controls"] > button'),
+      ).map((button) => {
+        const style = getComputedStyle(button);
+        return {
+          height: style.height,
+          borderWidth: style.borderWidth,
+          borderStyle: style.borderStyle,
+          borderRadius: style.borderTopLeftRadius,
+          backgroundColor: style.backgroundColor,
+          fontSize: style.fontSize,
+          fontWeight: style.fontWeight,
+          letterSpacing: style.letterSpacing,
+          paddingLeft: style.paddingLeft,
+        };
+      }),
+      tickerDuration: ticker
+        ? getComputedStyle(ticker.querySelector('.ff-marquee')!).animationDuration
+        : null,
+    };
+  });
+  expect(chrome.background).toBe('rgba(0, 0, 0, 0)');
+  expect(chrome.borderWidth).toBe('0px');
+  expect(chrome.monogram?.position).toBe('fixed');
+  expect(chrome.monogram?.pointerEvents).toBe('auto');
+  await expect(header.getByTestId('ff-monogram')).toHaveText(/^[A-ZÀ-Ỹ]{2,3}$/i);
+  expect(chrome.controls?.position).toBe('fixed');
+  expect(chrome.controls?.pointerEvents).toBe('none');
+  expect(chrome.controls?.width).toBe(392);
+  expect(chrome.controls?.height).toBe(34);
+  expect(await topRightControls.getByTestId('ff-rhythm-toggle').evaluate((button) => getComputedStyle(button).pointerEvents)).toBe('auto');
+  expect(chrome.pills).toHaveLength(3);
+  for (const pill of chrome.pills) {
+    expect(pill.height).toBe('34px');
+    expect(pill.borderWidth).toBe('1px');
+    expect(pill.borderStyle).toBe('solid');
+    expect(pill.borderRadius).toBe('9999px');
+    expect(pill.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+    expect(Number.parseFloat(pill.fontSize)).toBeCloseTo(11.2, 1);
+    expect(pill.fontWeight).toBe('600');
+    expect(Number.parseFloat(pill.letterSpacing)).toBeCloseTo(2.016, 2);
+    expect(Number.parseFloat(pill.paddingLeft)).toBeCloseTo(17.6, 1);
+  }
+  expect(chrome.counter?.position).toBe('fixed');
+  expect(chrome.bpm?.position).toBe('fixed');
+  expect(chrome.ticker?.position).toBe('fixed');
+  expect(chrome.tickerDuration).toBe('32s');
+  await expect(header.getByRole('progressbar')).toHaveCount(0);
+
+  await topRightControls.getByRole('button', { name: 'Mục lục' }).click();
+  const drawer = header.getByRole('dialog', { name: 'Mục lục Portfolio' });
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByRole('link', { name: /Mở đầu/i })).toBeVisible();
+});
+
 test('Folio Flow applies Studio hero layouts and opens project details by keyboard', async ({
   page,
 }) => {
@@ -214,9 +373,7 @@ test('Folio Flow applies Studio hero layouts and opens project details by keyboa
       return position && position.imageCenter < position.headingCenter;
     })
     .toBe(true);
-  await expect(
-    root.getByRole('progressbar', { name: 'Tiến độ chương mục' }),
-  ).toBeVisible();
+  await expect(root.getByTestId('ff-persistent-project-counter')).toBeVisible();
 
   const longRole = hero.getByText(
     'Nhà thiết kế trải nghiệm người dùng và chiến lược gia sản phẩm số',
@@ -227,19 +384,23 @@ test('Folio Flow applies Studio hero layouts and opens project details by keyboa
     const [layout, heroBounds, roleBounds, heroGeometry] = await Promise.all([
       root.evaluate((element) => {
       const header = element.querySelector('header');
-      const brand = header?.querySelector('.ff-serif');
-      const counter = header?.querySelector('[aria-label="Vị trí chương hiện tại"]');
-      const rhythm = header?.querySelector('button[aria-label*="nhịp điệu"]');
+      const brand = header?.querySelector('[data-testid="ff-monogram"]');
+      const controls = header?.querySelector('[data-testid="ff-top-right-controls"]');
+      const rhythm = header?.querySelector('[data-testid="ff-rhythm-toggle"]');
       const menu = header?.querySelector(
-        'button[aria-label="Mở mục lục Portfolio"]',
+        '[data-testid="ff-toc-toggle"]',
       );
-      if (!brand || !counter || !rhythm || !menu) return null;
+      if (!brand || !controls || !rhythm || !menu) return null;
       const right = (target: Element) => target.getBoundingClientRect().right;
       const left = (target: Element) => target.getBoundingClientRect().left;
+      const controlsBounds = controls.getBoundingClientRect();
       return {
         brandWidth: brand.getBoundingClientRect().width,
-        brandBeforeCounter: right(brand) <= left(counter) + 1,
-        counterBeforeControls: right(counter) <= left(rhythm) + 1,
+        brandInsideViewport:
+          brand.getBoundingClientRect().left >= 0 &&
+          right(brand) <= window.innerWidth,
+        controlsInsideViewport:
+          controlsBounds.left >= 0 && controlsBounds.right <= window.innerWidth,
         rhythmBeforeMenu: right(rhythm) <= left(menu) + 1,
       };
       }),
@@ -265,9 +426,9 @@ test('Folio Flow applies Studio hero layouts and opens project details by keyboa
       }),
     ]);
     expect(layout, `header elements should fit at ${width}px`).not.toBeNull();
-    expect(layout!.brandWidth, `brand visibility at ${width}px`).toBeGreaterThanOrEqual(48);
-    expect(layout!.brandBeforeCounter, `brand at ${width}px`).toBe(true);
-    expect(layout!.counterBeforeControls, `counter at ${width}px`).toBe(true);
+    expect(layout!.brandWidth, `brand visibility at ${width}px`).toBeGreaterThanOrEqual(20);
+    expect(layout!.brandInsideViewport, `brand at ${width}px`).toBe(true);
+    expect(layout!.controlsInsideViewport, `controls at ${width}px`).toBe(true);
     expect(layout!.rhythmBeforeMenu, `controls at ${width}px`).toBe(true);
     expect(heroBounds).not.toBeNull();
     expect(roleBounds).not.toBeNull();
@@ -300,22 +461,277 @@ test('Folio Flow applies Studio hero layouts and opens project details by keyboa
   );
 
   const menuButton = page.getByRole('button', {
-    name: 'Mở mục lục Portfolio',
+    name: 'Mục lục',
   });
   const menuBounds = await menuButton.boundingBox();
-  expect(menuBounds?.height).toBeGreaterThanOrEqual(44);
-  await menuButton.click();
+  expect(menuBounds?.height).toBe(34);
+  await page.getByRole('button', { name: 'Mục lục' }).click();
   await expect(
     page.getByRole('dialog', { name: 'Mục lục Portfolio' }),
   ).toBeVisible();
   await menuButton.click();
 
-  const project = root.locator('[data-project-card]').first();
-  await expect(project).toBeVisible();
-  const projectTitle = await project.locator('h3').innerText();
-  await expect(project).toHaveAccessibleName(`Mở chi tiết dự án: ${projectTitle}`);
-  await expect(project).toHaveAttribute('aria-haspopup', 'dialog');
-  await project.focus();
+  const projectTitle = await root.locator('#project-01 h2').innerText();
+  const projectDetailButton = root.locator('#project-01 .ff-project-open');
+  await expect(projectDetailButton).toBeVisible();
+  await projectDetailButton.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('dialog', { name: projectTitle })).toBeVisible();
+});
+
+test('Folio Flow fullscreen project detail uses a balanced editorial split', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/portfolio-mau-hoan-chinh');
+
+  const projectDetailButton = page.locator('#project-01 .ff-project-open');
+  await expect(projectDetailButton).toBeVisible();
+  await projectDetailButton.click();
+
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await dialog
+    .getByRole('button', { name: 'Mở rộng toàn màn hình' })
+    .click();
+
+  const split = await dialog.evaluate((element) => {
+    const content = element.querySelector<HTMLElement>('[data-detail-layout]');
+    const visual = content?.firstElementChild as HTMLElement | null;
+    const summary = content?.lastElementChild as HTMLElement | null;
+    if (!visual || !summary) return null;
+
+    const visualBounds = visual.getBoundingClientRect();
+    const summaryBounds = summary.getBoundingClientRect();
+    return {
+      visualWidth: visualBounds.width,
+      summaryWidth: summaryBounds.width,
+      visualHeight: visualBounds.height,
+      dialogWidth: element.getBoundingClientRect().width,
+    };
+  });
+
+  expect(split).not.toBeNull();
+  expect(split!.dialogWidth).toBe(1440);
+  expect(split!.visualWidth).toBeLessThan(split!.summaryWidth * 0.82);
+  expect(split!.visualWidth).toBeGreaterThan(split!.dialogWidth * 0.32);
+});
+
+test('Folio Flow keeps its reference-scale editorial composition with the sample portfolio', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/studio?new=1');
+  await page.getByRole('button', { name: 'Xem toàn cảnh Portfolio' }).click();
+  await page
+    .getByRole('combobox', { name: 'Chọn bộ Template' })
+    .selectOption('folio-flow');
+
+  const root = page
+    .getByTestId('studio-editable-canvas')
+    .locator('.theme-folio-flow')
+    .first();
+  await expect(root).toBeVisible();
+  await expect(root.getByRole('heading', { name: 'Digital Portfolio' })).toBeVisible();
+  await expect(root).toContainText('01. Thao tác cơ bản với tệp tin và thư mục');
+  await expect(root).toContainText('06. Sử dụng AI có trách nhiệm trong học tập & nghiên cứu');
+  await expect(root).toContainText('nguyenvana@example.com');
+
+  const desktopSignature = await root.evaluate((element) => {
+    const hero = element.querySelector<HTMLElement>('#hero');
+    const about = element.querySelector<HTMLElement>('#about');
+    const heading = hero?.querySelector('h1');
+    const firstProject = element.querySelector<HTMLElement>('[data-project-card]');
+    if (!hero || !about || !heading || !firstProject) return null;
+
+    return {
+      heroHeight: hero.getBoundingClientRect().height,
+      headingFontSize: Number.parseFloat(getComputedStyle(heading).fontSize),
+      headingFontFamily: getComputedStyle(heading).fontFamily,
+      cobalt: getComputedStyle(element).backgroundColor,
+      cream: getComputedStyle(about).backgroundColor,
+      projectHeight: firstProject.offsetHeight,
+      projectRadius: Number.parseFloat(getComputedStyle(firstProject).borderTopLeftRadius),
+    };
+  });
+
+  expect(desktopSignature).not.toBeNull();
+  expect(desktopSignature!.heroHeight).toBeGreaterThanOrEqual(1000);
+  expect(desktopSignature!.headingFontSize).toBeGreaterThanOrEqual(180);
+  expect(desktopSignature!.headingFontFamily).toContain('Cormorant Garamond');
+  expect(desktopSignature!.cobalt).toBe('rgb(0, 66, 175)');
+  expect(desktopSignature!.cream).toBe('rgb(254, 241, 208)');
+  expect(desktopSignature!.projectHeight).toBeGreaterThanOrEqual(300);
+  expect(desktopSignature!.projectRadius).toBeGreaterThanOrEqual(24);
+
+  const archive = root.locator('#tun');
+  await expect(archive).toHaveAttribute('data-mode', 'scroll');
+  await expect(archive.locator('[data-project-card]')).toHaveCount(6);
+  for (let projectIndex = 1; projectIndex <= 6; projectIndex += 1) {
+    await expect(root.locator(`#project-${String(projectIndex).padStart(2, '0')}`)).toBeAttached();
+  }
+  await expect(root.locator('#contact .ff-contact-cta')).toBeVisible();
+  await expect(root.locator('#contact footer')).toContainText('nguyenvana@example.com');
+
+  const stageGeometry = await archive.evaluate((element) => {
+    const sticky = element.querySelector<HTMLElement>('.ff-tun-sticky');
+    const firstCard = element.querySelector<HTMLElement>('[data-project-card]');
+    if (!sticky || !firstCard) return null;
+    return {
+      trackHeight: element.getBoundingClientRect().height,
+      stickyPosition: getComputedStyle(sticky).position,
+      stickyHeight: sticky.getBoundingClientRect().height,
+      cardWidth: firstCard.offsetWidth,
+      cardHeight: firstCard.offsetHeight,
+    };
+  });
+  expect(stageGeometry).not.toBeNull();
+  expect(stageGeometry!.trackHeight).toBeGreaterThanOrEqual(7200);
+  expect(stageGeometry!.stickyPosition).toBe('sticky');
+  expect(stageGeometry!.stickyHeight).toBe(900);
+  expect(stageGeometry!.cardWidth).toBeCloseTo(704, 0);
+  expect(stageGeometry!.cardHeight).toBeCloseTo(350, 0);
+
+  const trackTop = await archive.evaluate((element) => {
+    const scrollContainer = element.closest('main.overflow-y-auto');
+    if (!scrollContainer) return 0;
+    return (
+      element.getBoundingClientRect().top -
+      scrollContainer.getBoundingClientRect().top +
+      scrollContainer.scrollTop
+    );
+  });
+  const trackHeight = stageGeometry!.trackHeight;
+  const scrollContainer = page.locator('main.overflow-y-auto');
+  await scrollContainer.evaluate(
+    (element, { top, height, progress }) =>
+      element.scrollTo({
+        top: top + (height - element.clientHeight) * progress,
+      }),
+    { top: trackTop, height: trackHeight, progress: 0.4 },
+  );
+  await expect(archive).toHaveAttribute('data-active-project', '03');
+  await expect(root.getByTestId('ff-persistent-project-counter')).toHaveText(
+    '03 / 06',
+  );
+
+  await scrollContainer.evaluate(
+    (element, { top, height, progress }) =>
+      element.scrollTo({
+        top: top + (height - element.clientHeight) * progress,
+      }),
+    { top: trackTop, height: trackHeight, progress: 0.98 },
+  );
+  await expect(archive.locator('.ff-tun-process')).toHaveAttribute(
+    'data-process-step',
+    'Scale',
+  );
+  await expect(root.getByTestId('ff-persistent-project-counter')).toHaveText(
+    '06 / 06',
+  );
+  const processPalette = await archive.locator('.ff-tun-sticky').evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { background: style.backgroundColor, color: style.color };
+  });
+  expect(processPalette).toEqual({
+    background: 'rgb(254, 241, 208)',
+    color: 'rgb(0, 66, 175)',
+  });
+  await page
+    .getByRole('button', { name: 'Tắt nhịp điệu' })
+    .click();
+  await expect(archive).toHaveAttribute('data-mode', 'static');
+});
+
+test('FolioFlow scroll stage falls back to a compact non-sticky mobile layout', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/studio?new=1');
+  await page.getByRole('button', { name: 'Xem toàn cảnh Portfolio' }).click();
+  await page
+    .getByRole('combobox', { name: 'Chọn bộ Template' })
+    .selectOption('folio-flow');
+
+  const root = page
+    .getByTestId('studio-editable-canvas')
+    .locator('.theme-folio-flow')
+    .first();
+  const archive = root.locator('#tun');
+
+  await expect(root.locator('#project-01')).toBeAttached();
+  await expect(archive).toHaveAttribute('data-mode', 'static');
+  await expect(archive.locator('[data-project-card]')).toHaveCount(6);
+  const dimensions = await root.evaluate((element) => ({
+    width: element.clientWidth,
+    scrollWidth: element.scrollWidth,
+    trackHeight: element.querySelector('#tun')?.getBoundingClientRect().height ?? 0,
+  }));
+  expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.width);
+  expect(dimensions.trackHeight).toBeLessThan(6000);
+});
+
+test('FolioFlow public preview keeps the archive stage pinned while scrolling', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/studio?new=1');
+  await page.getByRole('button', { name: 'Xem toàn cảnh Portfolio' }).click();
+  await page
+    .getByRole('combobox', { name: 'Chọn bộ Template' })
+    .selectOption('folio-flow');
+  await page
+    .getByRole('button', { name: 'Quay lại xem trước theo thiết bị' })
+    .click();
+
+  const preview = page.frameLocator('iframe').first();
+  const template = preview.locator('.theme-folio-flow');
+  await expect(template).toBeAttached();
+
+  const archive = preview.locator('#tun');
+  const trackTop = await archive.evaluate(
+    (element) => element.getBoundingClientRect().top + window.scrollY,
+  );
+  await archive.evaluate((element, top) => {
+    window.scrollTo(0, top + 400);
+  }, trackTop);
+
+  await expect
+    .poll(() =>
+      preview
+        .locator('.ff-tun-sticky')
+        .evaluate((element) => Math.round(element.getBoundingClientRect().top)),
+    )
+    .toBe(0);
+
+  const firstProject = preview.locator('#project-01');
+  const projectTop = await firstProject.evaluate(
+    (element) => element.getBoundingClientRect().top + window.scrollY,
+  );
+  await firstProject.evaluate((element, top) => window.scrollTo(0, top), projectTop);
+  const projectMedia = await firstProject.locator('.ff-project-media').evaluate((element) => {
+    const bounds = element.getBoundingClientRect();
+    return { width: bounds.width, height: bounds.height };
+  });
+  expect(projectMedia.width).toBeCloseTo(660, 0);
+  expect(projectMedia.height).toBeCloseTo(495, 0);
+
+  await page.getByRole('button', { name: 'Xem kích thước Mobile' }).click();
+  const mobilePreview = page.frameLocator('iframe').first();
+  const mobileTemplate = mobilePreview.locator('.theme-folio-flow');
+  await expect(mobileTemplate).toBeAttached();
+  await expect(mobilePreview.locator('#tun')).toHaveAttribute('data-mode', 'static');
+  const mobileDimensions = await mobileTemplate.evaluate((element) => ({
+    width: element.clientWidth,
+    scrollWidth: element.scrollWidth,
+    viewportWidth: window.innerWidth,
+    viewportHeight: window.innerHeight,
+  }));
+  expect(mobileDimensions).toEqual({
+    width: 390,
+    scrollWidth: 390,
+    viewportWidth: 390,
+    viewportHeight: 844,
+  });
 });

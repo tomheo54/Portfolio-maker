@@ -25,6 +25,7 @@ import {
   ExternalLink,
   Compass,
   FileCheck,
+  Image as ImageIcon,
 } from "lucide-react";
 import type { ProjectItem, ThemeConfig } from "@/schema/portfolio.schema";
 import { getThemeTokens } from "@/templates/archetypes/archetypeStyles";
@@ -731,7 +732,9 @@ export function AssignmentDetailModal({
     >
         {/* Top Header Bar */}
         <div
-          className="flex flex-wrap items-center justify-between gap-3 border-b px-6 py-4"
+          className={`flex flex-wrap items-center justify-between gap-3 border-b ${
+            isFullscreen ? "px-8 py-5" : "px-6 py-4"
+          }`}
           style={{
             backgroundColor: theme.backgroundColor,
             borderColor: tokens.borderSubtle,
@@ -852,7 +855,9 @@ export function AssignmentDetailModal({
             </div>
 
             <h3
-              className="mt-1.5 font-editorial text-xl font-bold leading-snug sm:text-2xl"
+              className={`mt-1.5 font-editorial font-bold leading-snug ${
+                isFullscreen ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl"
+              }`}
               style={{ fontFamily: theme.headingFont }}
             >
               <InlineEditableText
@@ -953,16 +958,22 @@ export function AssignmentDetailModal({
                 ? "gap-3 p-4 sm:p-5 lg:p-6"
                 : "gap-6 p-4 sm:p-6 lg:p-8"
               : `flex-1 overflow-y-auto ${
-                  compactLayout ? "gap-3 p-3 sm:p-4" : "gap-6 p-6"
+                  isFullscreen
+                    ? "items-start gap-8 p-8 xl:p-10"
+                    : compactLayout
+                      ? "gap-3 p-3 sm:p-4"
+                      : "gap-6 p-6"
                 }`
           } lg:grid-cols-12`}
         >
           {/* If visual media exists, render Left column: Lightbox Media Gallery or Video Embed */}
           {hasVisualMedia && (
             <div className={`${
-              compactLayout
-                ? "space-y-3 lg:col-span-6"
-                : detailLayout === "two-column"
+              isFullscreen
+                  ? "space-y-4 lg:sticky lg:top-0 lg:self-start lg:col-span-5"
+                : compactLayout
+                  ? "space-y-3 lg:col-span-6"
+                  : detailLayout === "two-column"
                   ? "space-y-4 lg:col-span-5"
                   : "space-y-4 lg:col-span-6"
             } order-2 lg:order-1`}>
@@ -1025,7 +1036,9 @@ export function AssignmentDetailModal({
               ) : activeMedia ? (
                 <div className="space-y-3">
                   <div
-                    className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl border"
+                    className={`relative flex items-center justify-center overflow-hidden rounded-2xl border ${
+                      isFullscreen ? "aspect-[16/10]" : "aspect-[4/3]"
+                    }`}
                     style={{
                       borderColor: tokens.borderSubtle,
                       backgroundColor: tokens.isDarkSurface
@@ -1040,12 +1053,14 @@ export function AssignmentDetailModal({
                       className="h-full w-full cursor-zoom-in object-contain p-1.5"
                     />
 
-                    <div className="absolute left-3 top-3 rounded-full bg-black/75 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-sm">
-                      {activeMedia.sourceType === "docx-extracted"
-                        ? "📄 Ảnh trích xuất DOCX"
-                        : activeMedia.sourceType === "ai-generated"
-                          ? "✨ Ảnh minh họa AI"
-                          : "🖼️ Ảnh tải lên"}
+                    <div className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/75 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-sm">
+                      {activeMedia.sourceType === "docx-extracted" ? (
+                        <><FileText className="h-3 w-3" /><span>Ảnh trích xuất DOCX</span></>
+                      ) : activeMedia.sourceType === "ai-generated" ? (
+                        <><Sparkles className="h-3 w-3" /><span>Ảnh minh họa AI</span></>
+                      ) : (
+                        <><ImageIcon className="h-3 w-3" /><span>Ảnh tải lên</span></>
+                      )}
                     </div>
 
                     <button
@@ -1160,11 +1175,13 @@ export function AssignmentDetailModal({
           <div className={`${
             !hasVisualMedia
               ? "space-y-4 lg:col-span-12 w-full"
-              : compactLayout
-                ? "space-y-3 lg:col-span-6"
-                : detailLayout === "two-column"
-                  ? "space-y-4 lg:col-span-7"
-                  : "space-y-4 lg:col-span-6"
+              : isFullscreen
+                  ? "space-y-5 lg:col-span-7"
+                : compactLayout
+                  ? "space-y-3 lg:col-span-6"
+                  : detailLayout === "two-column"
+                    ? "space-y-4 lg:col-span-7"
+                    : "space-y-4 lg:col-span-6"
           } order-1 lg:order-2`}>
             {!hasVisualMedia ? (
               /* Balanced full-width layout without image */
