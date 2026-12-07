@@ -135,12 +135,12 @@
       },
       "educationSchool": "ĐH Luật - ĐHQGHN",
       "educationDegree": "Ngành Luật kinh doanh",
-      "educationPeriod": "",
+      "educationPeriod": "Mã SV:25063092",
       "learningGoals": "Vận dụng thành thạo AI tạo sinh và thiết kế số vào thực tiễn."
     },
     {
       "type": "skills",
-      "variant": "icon-badges",
+      "variant": "category-cards",
       "title": "Tools & Kỹ Năng Nổi Bật",
       "categories": [
         {

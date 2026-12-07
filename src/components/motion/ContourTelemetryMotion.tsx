@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useReducedMotion } from 'motion/react';
 import * as m from 'motion/react-m';
 
-const revealEase = [0.16, 1, 0.3, 1] as const;
+export const CONTOUR_EASE = [0.16, 1, 0.3, 1] as const;
 
 export function useNearestScrollContainer(
   targetRef: React.RefObject<HTMLElement | null>,
@@ -15,7 +15,8 @@ export function useNearestScrollContainer(
     let parent = targetRef.current?.parentElement ?? null;
     while (parent) {
       const { overflowY } = window.getComputedStyle(parent);
-      if (/(auto|scroll|overlay)/.test(overflowY)) {
+      const isScrollableStyle = /(auto|scroll|overlay)/.test(overflowY);
+      if (isScrollableStyle && parent.scrollHeight > parent.clientHeight + 2) {
         setScrollContainer(parent);
         return;
       }
@@ -36,6 +37,7 @@ export function ContourReveal({
   amount = 0.12,
   effect = 'reveal',
   once = true,
+  immediate = false,
 }: {
   children: ReactNode;
   root: Element | null;
@@ -43,14 +45,19 @@ export function ContourReveal({
   delay?: number;
   direction?: 'up' | 'left' | 'right';
   amount?: number;
-  effect?: 'reveal' | 'coverflow';
+  effect?: 'reveal' | 'pop' | 'fade' | 'coverflow';
   once?: boolean;
+  immediate?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(immediate);
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
+    if (immediate) {
+      setVisible(true);
+      return;
+    }
     const node = ref.current;
     if (!node || reduceMotion || typeof IntersectionObserver === 'undefined') {
       setVisible(true);
@@ -66,23 +73,36 @@ export function ContourReveal({
           setVisible(false);
         }
       },
-      { root, threshold: amount, rootMargin: '0px 0px -5% 0px' },
+      { root, threshold: amount, rootMargin: '0px 0px -4% 0px' },
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [amount, once, reduceMotion, root]);
+  }, [amount, immediate, once, reduceMotion, root]);
 
   const offset =
     direction === 'left' ? { x: 24 } : direction === 'right' ? { x: -24 } : { y: 28 };
   const coverflowOffset = direction === 'left' ? 38 : -38;
+
   const hiddenState =
     effect === 'coverflow'
       ? { opacity: 0.6, scale: 0.88, rotateY: coverflowOffset }
-      : { opacity: 0, ...offset };
+      : effect === 'pop'
+        ? { opacity: 0, scale: 0.94 }
+        : effect === 'fade'
+          ? { opacity: 0 }
+          : { opacity: 0, ...offset };
+
   const visibleState =
     effect === 'coverflow'
       ? { opacity: 1, scale: 1, rotateY: 0 }
-      : { opacity: 1, x: 0, y: 0 };
+      : effect === 'pop'
+        ? { opacity: 1, scale: 1 }
+        : effect === 'fade'
+          ? { opacity: 1 }
+          : { opacity: 1, x: 0, y: 0 };
+
+  const duration =
+    reduceMotion ? 0 : effect === 'fade' ? 0.95 : effect === 'pop' ? 0.72 : 0.88;
 
   return (
     <m.div
@@ -92,9 +112,9 @@ export function ContourReveal({
       initial={reduceMotion ? false : hiddenState}
       animate={reduceMotion || visible ? visibleState : hiddenState}
       transition={{
-        duration: reduceMotion ? 0 : 0.82,
+        duration,
         delay: reduceMotion ? 0 : delay,
-        ease: revealEase,
+        ease: CONTOUR_EASE,
       }}
     >
       {children}

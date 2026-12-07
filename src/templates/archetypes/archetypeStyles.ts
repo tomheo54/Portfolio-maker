@@ -423,6 +423,8 @@ export function getFontStack(fontName?: string): string {
       return 'var(--font-cormorant), "Cormorant Garamond", Georgia, serif';
     case 'Bricolage Grotesque':
       return 'var(--font-bricolage), "Bricolage Grotesque", sans-serif';
+    case 'Onest':
+      return 'var(--font-onest), "Onest", var(--font-body), "Be Vietnam Pro", system-ui, sans-serif';
     default:
       return 'var(--font-body), "Be Vietnam Pro", system-ui, sans-serif';
   }
