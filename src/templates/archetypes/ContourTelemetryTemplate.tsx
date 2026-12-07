@@ -34,7 +34,6 @@ import type {
 } from '@/schema/portfolio.schema';
 import { AvatarFrame } from '@/components/visual-primitives/AvatarFrame';
 import { BackgroundIllustrationLayer } from '@/components/visual-primitives/BackgroundIllustrationLayer';
-import { DecorationLayer } from '@/components/visual-primitives/DecorationLayer';
 import { MediaFrame } from '@/components/visual-primitives/MediaFrame';
 import { VisualEffectsLayer } from '@/components/visual-primitives/VisualEffectsLayer';
 import { MotionPreferenceProvider } from '@/components/motion/MotionPreferenceProvider';
@@ -249,7 +248,6 @@ function ContourTelemetryContent({
   const [activeSectionId, setActiveSectionId] = useState('hero');
   const [menuOpen, setMenuOpen] = useState(false);
   const [auraEnabled, setAuraEnabled] = useState(true);
-  const [selectedCategory, setSelectedCategory] = useState<string>('Tất cả');
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
 
   const { theme, sections, profileOwner } = doc;
@@ -268,25 +266,6 @@ function ContourTelemetryContent({
     hero?.layoutInverted === true || hero?.mediaPosition === 'left';
 
   const projectItems = projects?.projects ?? [];
-  const projectCategories = useMemo(() => {
-    const unique = Array.from(
-      new Set(
-        projectItems
-          .map((item) => item.category?.trim())
-          .filter((cat): cat is string => Boolean(cat)),
-      ),
-    );
-    return unique.length > 1 ? ['Tất cả', ...unique] : [];
-  }, [projectItems]);
-
-  const filteredProjects = useMemo(() => {
-    if (selectedCategory === 'Tất cả' || !projectCategories.includes(selectedCategory)) {
-      return projectItems;
-    }
-    return projectItems.filter(
-      (item) => item.category?.trim() === selectedCategory,
-    );
-  }, [projectCategories, projectItems, selectedCategory]);
 
   const visibleSkillCategories = useMemo(() => {
     const categories = skills ? getVisibleSkillCategories(skills) : [];
@@ -420,19 +399,7 @@ function ContourTelemetryContent({
     ).matches
       ? 'auto'
       : 'smooth';
-    if (scrollContainer) {
-      const top =
-        scrollContainer.scrollTop +
-        target.getBoundingClientRect().top -
-        scrollContainer.getBoundingClientRect().top -
-        76;
-      scrollContainer.scrollTo({ top: Math.max(0, top), behavior });
-    } else {
-      window.scrollTo({
-        top: Math.max(0, window.scrollY + target.getBoundingClientRect().top - 76),
-        behavior,
-      });
-    }
+    target.scrollIntoView({ behavior, block: 'start' });
   };
 
   const openProject = (project: ProjectItem) => setSelectedProject(project);
@@ -640,6 +607,10 @@ function ContourTelemetryContent({
         }
 
         /* Hero Section (Spec §3, §5, §6 + view_00.png) */
+        .ct-hero,
+        .ct-section {
+          scroll-margin-top: 84px;
+        }
         .ct-hero {
           position: relative;
           display: grid;
@@ -685,15 +656,15 @@ function ContourTelemetryContent({
         .ct-hero-name {
           margin: 0;
           color: var(--ct-ink);
-          font-size: clamp(3.3rem, 8.4vw, 7.56rem);
-          line-height: 0.84;
-          letter-spacing: -0.01em;
+          font-size: clamp(3.3rem, 8.2vw, 7.56rem);
+          line-height: 1.02;
+          letter-spacing: -0.015em;
           overflow-wrap: break-word;
           word-break: break-word;
         }
         .ct-hero-name[data-long-name='true'] {
           font-size: clamp(2.65rem, 5.2vw, 5.25rem);
-          line-height: 0.9;
+          line-height: 1.05;
         }
         .ct-hero-meta {
           display: grid;
@@ -1097,10 +1068,10 @@ function ContourTelemetryContent({
           max-width: 14ch;
           margin: 0.55rem 0 0;
           font-family: var(--ct-heading-font);
-          font-size: clamp(2.9rem, 7.8vw, 7.2rem);
+          font-size: clamp(2.9rem, 7.2vw, 6.8rem);
           font-weight: 800;
           letter-spacing: -0.015em;
-          line-height: 0.86;
+          line-height: 1.04;
           text-transform: uppercase;
           overflow-wrap: break-word;
         }
@@ -1671,7 +1642,7 @@ function ContourTelemetryContent({
           font-size: clamp(2.1rem, 4.4vw, 4rem);
           font-weight: 800;
           letter-spacing: -0.015em;
-          line-height: 0.92;
+          line-height: 1.04;
           text-transform: uppercase;
           overflow-wrap: anywhere;
         }
@@ -1803,7 +1774,7 @@ function ContourTelemetryContent({
           font-size: clamp(3.5rem, 9.2vw, 7.6rem) !important;
           font-weight: 800;
           letter-spacing: -0.015em;
-          line-height: 0.85;
+          line-height: 1.02;
           text-transform: uppercase;
           overflow-wrap: break-word;
         }
@@ -2053,11 +2024,6 @@ function ContourTelemetryContent({
       <BackgroundIllustrationLayer
         config={theme.backgroundIllustration}
         primaryColor={REF03_PALETTE.teal}
-      />
-      <DecorationLayer
-        decorations={hero?.decorations ?? []}
-        primaryColor={REF03_PALETTE.teal}
-        secondaryColor={REF03_PALETTE.yellow}
       />
       <VisualEffectsLayer
         effects={theme.effects}
@@ -2921,8 +2887,8 @@ function ContourTelemetryContent({
           }
 
           if (section.type === 'projects') {
-            const leadProjects = filteredProjects.slice(0, 2);
-            const galleryProjects = filteredProjects.slice(2);
+            const leadProjects = projectItems.slice(0, 2);
+            const galleryProjects = projectItems.slice(2);
 
             return (
               <section {...commonProps}>
@@ -2939,49 +2905,6 @@ function ContourTelemetryContent({
                       }
                     />
                   </ContourReveal>
-
-                  {projectCategories.length > 0 ? (
-                    <div
-                      className="ct-project-filter-bar"
-                      role="tablist"
-                      aria-label="Lọc bài tập theo danh mục"
-                    >
-                      {projectCategories.map((category) => {
-                        const isActive = selectedCategory === category;
-                        return (
-                          <button
-                            key={category}
-                            type="button"
-                            role="tab"
-                            aria-selected={isActive}
-                            data-active={isActive}
-                            className="ct-project-filter-btn"
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              setSelectedCategory(category);
-                            }}
-                          >
-                            {isActive ? (
-                              <m.span
-                                layoutId="ct-proj-filter-pill"
-                                className="ct-project-filter-pill"
-                                transition={
-                                  reduceMotion
-                                    ? { duration: 0 }
-                                    : {
-                                        type: 'spring',
-                                        stiffness: 320,
-                                        damping: 28,
-                                      }
-                                }
-                              />
-                            ) : null}
-                            <span>{category}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ) : null}
 
                   {/* Lead Alternating Feature Spreads (view_08.png) */}
                   <div className="ct-project-stack">
