@@ -8,6 +8,7 @@ interface PreviewState {
   document: PortfolioDocument;
   activeSectionIndex: number | null;
   fullPage: boolean;
+  scrollToProjectId: string | null;
 }
 
 export default function StudioPreviewPage() {
@@ -28,6 +29,19 @@ export default function StudioPreviewPage() {
       if (!parsedDocument.success) return;
 
       const activeSectionIndex = event.data.activeSectionIndex;
+      const requestedProjectId =
+        typeof event.data.scrollToProjectId === 'string'
+          ? event.data.scrollToProjectId
+          : null;
+      const scrollToProjectId =
+        requestedProjectId &&
+        parsedDocument.data.sections.some(
+          (section) =>
+            section.type === 'projects' &&
+            section.projects.some((project) => project.id === requestedProjectId),
+        )
+          ? requestedProjectId
+          : null;
       setPreviewState({
         document: parsedDocument.data,
         activeSectionIndex:
@@ -37,6 +51,7 @@ export default function StudioPreviewPage() {
             ? activeSectionIndex
             : null,
         fullPage: event.data.fullPage === true,
+        scrollToProjectId,
       });
     };
 
@@ -80,11 +95,16 @@ export default function StudioPreviewPage() {
       const sectionElement = event.target.closest('[data-section-type]');
       if (!sectionElement) return;
 
-      const sectionElements = Array.from(
-        event.currentTarget.querySelectorAll('[data-section-type]'),
-      );
-      const index = sectionElements.indexOf(sectionElement);
-      if (index < 0 || index >= previewState.document.sections.length) return;
+      const sectionIndex = sectionElement.getAttribute('data-section-index');
+      if (sectionIndex === null) return;
+      const index = Number(sectionIndex);
+      if (
+        !Number.isInteger(index) ||
+        index < 0 ||
+        index >= previewState.document.sections.length
+      ) {
+        return;
+      }
 
       window.parent.postMessage(
         { type: 'portfolio-studio-preview:select-section', index },
@@ -112,6 +132,26 @@ export default function StudioPreviewPage() {
       });
     }
   }, [activeSectionType, isEmbedded]);
+
+  useEffect(() => {
+    const projectId = previewState?.scrollToProjectId;
+    if (!isEmbedded || !projectId) return;
+
+    const frame = window.requestAnimationFrame(() => {
+      const target = Array.from(
+        window.document.querySelectorAll<HTMLElement>('[data-project-id]'),
+      ).find((element) => element.dataset.projectId === projectId);
+
+      target?.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          ? 'auto'
+          : 'smooth',
+        block: 'center',
+      });
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [isEmbedded, previewState?.document, previewState?.scrollToProjectId]);
 
   if (!previewState) {
     return (

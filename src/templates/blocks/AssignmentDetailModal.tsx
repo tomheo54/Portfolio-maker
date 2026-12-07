@@ -796,18 +796,6 @@ export function AssignmentDetailModal({
                   {String(totalProjects).padStart(2, "0")}
                 </span>
               )}
-              {project.sourceDocxFileName && (
-                <span
-                  className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 opacity-80"
-                  style={{
-                    borderColor: tokens.borderSubtle,
-                    backgroundColor: theme.surfaceColor,
-                  }}
-                >
-                  <FileText className="h-3 w-3" />
-                  {project.sourceDocxFileName}
-                </span>
-              )}
               {project.docxUrl &&
                 (/^https?:\/\//i.test(project.docxUrl) ||
                   project.docxUrl.startsWith("/")) && (

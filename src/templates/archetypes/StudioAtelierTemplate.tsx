@@ -2,50 +2,80 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowDown,
   ArrowUpRight,
-  BookOpen,
-  Compass,
   ExternalLink,
   FileText,
-  GraduationCap,
   Mail,
   MapPin,
-  Menu,
-  Phone,
-  PlayCircle,
-  Sparkles,
-  Target,
-  X,
 } from 'lucide-react';
+import * as m from 'motion/react-m';
+import { useReducedMotion } from 'motion/react';
 import type {
   AboutSection,
+  ContactSection,
+  EducationSection,
   HeroSection,
   PortfolioSection,
   ProjectItem,
+  SkillsSection,
 } from '@/schema/portfolio.schema';
-import { isDarkColor } from '@/components/visual-primitives';
 import {
-  BackgroundIllustrationLayer,
-  SectionMotif,
-} from '@/components/visual-primitives/BackgroundIllustrationLayer';
+  AvatarFrame,
+  DecorationLayer,
+  MediaFrame,
+} from '@/components/visual-primitives';
+import { BackgroundIllustrationLayer } from '@/components/visual-primitives/BackgroundIllustrationLayer';
 import { VisualEffectsLayer } from '@/components/visual-primitives/VisualEffectsLayer';
+import { MotionPreferenceProvider } from '@/components/motion/MotionPreferenceProvider';
+import {
+  AtelierReveal,
+  AtelierStagger,
+  AtelierStaggerItem,
+  findNearestScrollContainer,
+} from '@/components/motion/AtelierMotionPrimitives';
 import { AssignmentDetailModal } from '@/templates/blocks/AssignmentDetailModal';
 import { getVisibleSkillCategories } from '@/templates/blocks/skills-visibility';
-import { DEFAULT_CONCLUSION_CONFIG } from '@/templates/blocks/conclusion-defaults';
-import { getFontStack, getThemeTokens } from './archetypeStyles';
 import type { ArchetypeTemplateProps } from './TemplateShell';
 
-const BILINGUAL_NAV_META: Record<
-  PortfolioSection['type'],
-  { kanji: string; label: string; eyebrow: string }
-> = {
-  hero: { kanji: '序', label: 'Intro', eyebrow: '00 / 序 • MỞ ĐẦU' },
-  about: { kanji: '私', label: 'About', eyebrow: '01 / 私 • GIỚI THIỆU' },
-  experience: { kanji: '略歴', label: 'Bio', eyebrow: '02 / 略歴 • KINH NGHIỆM' },
-  education: { kanji: '学', label: 'Study', eyebrow: '03 / 学 • HỌC VẤN' },
-  projects: { kanji: '案件', label: 'Projects', eyebrow: '04 / 案件 • DỰ ÁN TIÊU BIỂU' },
-  skills: { kanji: '技能', label: 'Skills', eyebrow: '05 / 技能 • KỸ NĂNG' },
-  contact: { kanji: '連絡', label: 'Contact', eyebrow: '06 / 連絡 • LIÊN HỆ' },
+const palette = {
+  ink: '#0B0908',
+  ember: '#1D120D',
+  washi: '#E8DFCC',
+  ash: '#B9AD98',
+  vermilion: '#C2311F',
+  lacquer: '#6E140E',
+  gold: '#C9A456',
+  goldLight: '#ECD49A',
+};
+
+const daiji = ['壱', '弐', '参', '肆', '伍', '陸', '漆', '捌', '玖', '拾'];
+const ease = [0.22, 1, 0.36, 1] as const;
+
+const navItems = [
+  { id: 'about', kanji: '私', label: 'Giới thiệu', type: 'about' },
+  { id: 'skills', kanji: '道具', label: 'Kỹ năng', type: 'skills' },
+  { id: 'education', kanji: '旅路', label: 'Học vấn', type: 'education' },
+  { id: 'projects', kanji: '目次', label: 'Bài tập', type: 'projects' },
+] as const;
+
+type AtelierNavId = (typeof navItems)[number]['id'] | 'contact';
+
+type ProjectEntry = {
+  project: ProjectItem;
+  sectionIndex: number;
+  projectIndex: number;
+};
+
+type TimelineEntry = {
+  kind: 'education' | 'experience';
+  period?: string;
+  title: string;
+  subtitle: string;
+  description?: string;
+  detail?: string;
+  sourceIndex: number;
+  itemIndex: number;
 };
 
 function sanitizeHref(raw?: string): string | undefined {
@@ -53,1410 +83,1237 @@ function sanitizeHref(raw?: string): string | undefined {
   if (!value) return undefined;
   if (value.startsWith('#')) return value;
   if (value.startsWith('/') && !value.startsWith('//')) return value;
+
   try {
     const parsed = new URL(value);
-    if (['http:', 'https:', 'mailto:', 'tel:'].includes(parsed.protocol)) {
-      return value;
-    }
+    return ['http:', 'https:', 'mailto:', 'tel:'].includes(parsed.protocol)
+      ? value
+      : undefined;
   } catch {
     return undefined;
   }
-  return undefined;
 }
 
 function sanitizeImageUrl(raw?: string): string | undefined {
   const value = raw?.trim();
   if (!value) return undefined;
   if (value.startsWith('/') && !value.startsWith('//')) return value;
-  if (/^data:image\/[a-z0-9.+-]+(?:;|,)/i.test(value)) {
-    return value;
-  }
+  if (/^data:image\/[a-z0-9.+-]+(?:;|,)/i.test(value)) return value;
+
   try {
     const parsed = new URL(value);
-    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-      return value;
-    }
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:'
+      ? value
+      : undefined;
   } catch {
     return undefined;
   }
-  return undefined;
 }
 
-function mixAlpha(color: string, percent: number, fallback = '#F5EFE6'): string {
-  const safe = color?.trim() || fallback;
-  return `color-mix(in srgb, ${safe} ${percent}%, transparent)`;
+function getDaiji(index: number): string {
+  if (index < daiji.length) return daiji[index];
+  return `拾${daiji[(index - daiji.length) % daiji.length]}`;
 }
 
-export function StudioAtelierTemplate({
+function unique(values: string[]): string[] {
+  return Array.from(new Set(values.map((value) => value.trim()).filter(Boolean)));
+}
+
+export function StudioAtelierTemplate(props: ArchetypeTemplateProps) {
+  return (
+    <MotionPreferenceProvider>
+      <StudioAtelierCanvas {...props} />
+    </MotionPreferenceProvider>
+  );
+}
+
+function StudioAtelierCanvas({
   document: doc,
   editable = false,
   activeSectionIndex = null,
   onSelectSection,
+  onRegenerateProjectImage,
+  onSwitchProjectImageSource,
+  generatingProjectId,
 }: ArchetypeTemplateProps) {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [modalProjects, setModalProjects] = useState<ProjectItem[]>([]);
-  const [selectedProjectIndex, setSelectedProjectIndex] = useState<number>(0);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeCategory, setActiveCategory] = useState<string>('Tất cả');
-  const [visibleSectionIdx, setVisibleSectionIdx] = useState(0);
+  const [selectedProjectIndex, setSelectedProjectIndex] = useState(0);
+  const [activeNavId, setActiveNavId] = useState<AtelierNavId>('about');
+  const [scrollRoot, setScrollRoot] = useState<HTMLElement | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
-
+  const reducedMotion = useReducedMotion();
   const { theme, sections, profileOwner } = doc;
-  const tokens = getThemeTokens(theme);
 
-  const ink = theme.backgroundColor || '#0B0908';
-  const surface = theme.surfaceColor || '#161210';
-  const shu = theme.primaryColor || '#C2311F';
-  const gold = theme.secondaryColor || '#C9A456';
-  const bone = theme.textColor || '#F5EFE6';
-  const lineLight = mixAlpha(bone, 14);
-
-  const heroSec = sections.find((s): s is HeroSection => s.type === 'hero');
-  const aboutSec = sections.find((s): s is AboutSection => s.type === 'about');
-
-  const email = aboutSec?.contactInfo?.email?.trim();
-  const safeEmailHref = email ? sanitizeHref(`mailto:${email}`) : undefined;
-  const socials = aboutSec?.contactInfo?.socials ?? [];
+  const heroSections = sections.filter(
+    (section): section is HeroSection => section.type === 'hero',
+  );
+  const aboutSections = sections.filter(
+    (section): section is AboutSection => section.type === 'about',
+  );
+  const skillsSections = sections.filter(
+    (section): section is SkillsSection => section.type === 'skills',
+  );
+  const educationSections = sections.filter(
+    (section): section is EducationSection => section.type === 'education',
+  );
+  const contactSection = sections.find(
+    (section): section is ContactSection => section.type === 'contact',
+  );
+  const heroSection = heroSections[0];
+  const aboutSection = aboutSections[0];
 
   const displayName =
-    heroSec?.fullName || profileOwner?.fullName || doc.seo?.title || 'Studio Atelier';
-  const dynamicRole =
-    heroSec?.roleTitle || profileOwner?.roleTitle || 'Creative Atelier';
+    heroSection?.fullName ||
+    profileOwner?.fullName ||
+    doc.seo?.title ||
+    'Portfolio học tập';
+  const monogram =
+    displayName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((name) => Array.from(name)[0])
+      .join('')
+      .toUpperCase() || 'P';
+  const courseLabel =
+    heroSection?.roleTitle || profileOwner?.roleTitle || 'Hồ sơ học tập & sản phẩm số';
+  const avatarUrl = sanitizeImageUrl(
+    heroSection?.avatar?.url || profileOwner?.avatarUrl,
+  );
+  const avatar = {
+    ...heroSection?.avatar,
+    url: avatarUrl,
+    frameStyle: heroSection?.avatar?.frameStyle || 'arch-window',
+    aspectRatio: heroSection?.avatar?.aspectRatio || '3/4',
+  };
+  const biography =
+    aboutSection?.biography?.trim() || heroSection?.shortBio?.trim() || '';
+  const highlights = aboutSections.flatMap((section) => section.highlights ?? []);
+  const highlightValue = (pattern: RegExp) =>
+    highlights.find((item) => pattern.test(item.label))?.value?.trim();
 
-  const headingFontStack = getFontStack(theme.headingFont || 'Playfair Display');
-  const bodyFontStack = getFontStack(theme.bodyFont || 'Plus Jakarta Sans');
-  const topTocActive = !editable && theme.tableOfContents?.placement === 'top';
+  const skillRows = useMemo(
+    () =>
+      skillsSections.flatMap((section, sectionIndex) =>
+        getVisibleSkillCategories(section).flatMap(({ category, index }) =>
+          category.skills.map((skill) => ({
+            name: skill.name,
+            level: skill.level,
+            category: category.name,
+            key: `${sectionIndex}-${index}-${skill.name}`,
+          })),
+        ),
+      ),
+    [skillsSections],
+  );
 
-  // Track visible section for active vermilion masthead bar
+  const projectEntries = useMemo(
+    () =>
+      sections.flatMap((section, sectionIndex) =>
+        section.type === 'projects'
+          ? section.projects.map((project, projectIndex) => ({
+              project,
+              sectionIndex,
+              projectIndex,
+            }))
+          : [],
+      ),
+    [sections],
+  );
+  const allProjects = useMemo(
+    () => projectEntries.map((entry) => entry.project),
+    [projectEntries],
+  );
+
+  const timeline = useMemo<TimelineEntry[]>(
+    () =>
+      sections.flatMap<TimelineEntry>((section, sourceIndex): TimelineEntry[] => {
+        if (section.type === 'education') {
+          return section.items.map((item, itemIndex) => ({
+            kind: 'education' as const,
+            period: item.period,
+            title: item.degree,
+            subtitle: item.school,
+            description: item.details,
+            detail: item.gpaOrHonors,
+            sourceIndex,
+            itemIndex,
+          }));
+        }
+        if (section.type === 'experience') {
+          return section.items.map((item, itemIndex) => ({
+            kind: 'experience' as const,
+            period: item.period,
+            title: item.role,
+            subtitle: item.organization,
+            description: item.description,
+            detail: item.achievements?.join(' · '),
+            sourceIndex,
+            itemIndex,
+          }));
+        }
+        return [];
+      }),
+    [sections],
+  );
+
+  const learningGoals = unique([
+    ...highlights
+      .filter((item) => /định hướng|mục tiêu|học tập/i.test(item.label))
+      .map((item) => item.value),
+    biography,
+    heroSection?.shortBio ?? '',
+  ]);
+  const studyInformation = [
+    {
+      label: 'Trường',
+      value:
+        educationSections[0]?.items[0]?.school ||
+        highlightValue(/trường|đại học/i),
+    },
+    {
+      label: 'Ngành',
+      value:
+        highlightValue(/chuyên ngành|ngành học/i) ||
+        educationSections[0]?.items[0]?.degree,
+    },
+    {
+      label: 'Lớp / Khóa',
+      value:
+        highlightValue(/lớp|khóa|niên khóa/i) ||
+        educationSections[0]?.items[0]?.period,
+    },
+    {
+      label: 'Định hướng',
+      value: highlightValue(/định hướng|mục tiêu/i),
+    },
+  ].filter((item): item is { label: string; value: string } => Boolean(item.value));
+  const profileObjectives = [
+    { label: 'Mục tiêu học tập', value: profileOwner?.learningGoals?.trim() },
+    { label: 'Mục tiêu portfolio', value: profileOwner?.portfolioObjective?.trim() },
+  ].filter(
+    (item): item is { label: string; value: string } => Boolean(item.value),
+  );
+
   useEffect(() => {
-    const root = rootRef.current;
-    if (!root || typeof IntersectionObserver === 'undefined') return;
-    const els = Array.from(
-      root.querySelectorAll<HTMLElement>('[data-sa-section-idx]')
-    );
-    if (els.length === 0) return;
+    setScrollRoot(findNearestScrollContainer(rootRef.current));
+  }, []);
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const targets = [
+      ...navItems.map((item) => document.getElementById(item.id)),
+      document.getElementById('contact'),
+    ]
+      .filter((element): element is HTMLElement => Boolean(element));
+    if (!targets.length) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const raw = entry.target.getAttribute('data-sa-section-idx');
-            const parsed = raw ? Number.parseInt(raw, 10) : NaN;
-            if (!Number.isNaN(parsed)) {
-              setVisibleSectionIdx(parsed);
-            }
-          }
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((left, right) => right.intersectionRatio - left.intersectionRatio)[0];
+        const id = visible?.target.id;
+        if (navItems.some((item) => item.id === id) || id === 'contact') {
+          setActiveNavId(id as AtelierNavId);
         }
       },
-      { threshold: 0.28 }
+      {
+        root: scrollRoot,
+        rootMargin: '-15% 0px -55% 0px',
+        threshold: [0.1, 0.25, 0.5, 0.75],
+      },
     );
 
-    els.forEach((el) => observer.observe(el));
+    targets.forEach((element) => observer.observe(element));
     return () => observer.disconnect();
-  }, [sections.length]);
+  }, [scrollRoot, sections.length]);
 
-  useEffect(() => {
-    if (!mobileMenuOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMobileMenuOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [mobileMenuOpen]);
+  const sectionIndexFor = (type: PortfolioSection['type']) =>
+    sections.findIndex((section) => section.type === type);
 
-  const navItems = useMemo(() => {
-    const seen = new Set<PortfolioSection['type']>();
-    const items: Array<{
-      idx: number;
-      type: PortfolioSection['type'];
-      anchorId: string;
-      kanji: string;
-      label: string;
-    }> = [];
-    sections.forEach((sec, idx) => {
-      if (seen.has(sec.type)) return;
-      seen.add(sec.type);
-      const meta = BILINGUAL_NAV_META[sec.type];
-      items.push({
-        idx,
-        type: sec.type,
-        anchorId: sec.type,
-        kanji: meta.kanji,
-        label: meta.label,
+  const jumpToSection = (id: string, type: PortfolioSection['type']) => {
+    const target = document.getElementById(id);
+    if (!target) return;
+
+    const index = sectionIndexFor(type);
+    if (editable && index >= 0) onSelectSection?.(index);
+    setActiveNavId(id as AtelierNavId);
+
+    const behavior: ScrollBehavior = reducedMotion ? 'auto' : 'smooth';
+    const container = scrollRoot ?? findNearestScrollContainer(rootRef.current);
+    if (container) {
+      const targetRect = target.getBoundingClientRect();
+      const containerRect = container.getBoundingClientRect();
+      container.scrollTo({
+        top: container.scrollTop + targetRect.top - containerRect.top - 92,
+        behavior,
       });
-    });
-    return items;
-  }, [sections]);
-
-  const currentNavIdx =
-    editable && typeof activeSectionIndex === 'number' && activeSectionIndex >= 0
-      ? activeSectionIndex
-      : visibleSectionIdx;
-
-  const jumpToSection = (anchorId: string, idx: number) => {
-    setMobileMenuOpen(false);
-    if (editable && onSelectSection) {
-      onSelectSection(idx);
+      return;
     }
-    const el = window.document.getElementById(anchorId);
-    if (el) {
-      const rect = el.getBoundingClientRect();
-      const targetY = window.scrollY + rect.top - (topTocActive ? 88 : 76);
-      window.scrollTo({
-        top: Math.max(0, targetY),
-        behavior: 'smooth',
-      });
-    }
+
+    target.scrollIntoView({ behavior, block: 'start' });
   };
 
-  const openProjectModal = (projects: ProjectItem[], proj: ProjectItem) => {
-    const idx = projects.findIndex((p) => p.id === proj.id);
-    setModalProjects(projects);
-    setSelectedProjectIndex(idx >= 0 ? idx : 0);
-    setSelectedProject(proj);
+  const openProject = (index: number) => {
+    const project = allProjects[index];
+    if (!project) return;
+    setModalProjects(allProjects);
+    setSelectedProjectIndex(index);
+    setSelectedProject(project);
   };
 
-  const seenSectionTypes = new Set<PortfolioSection['type']>();
+  const selectEditableSection = (index: number) => {
+    if (editable && index >= 0) onSelectSection?.(index);
+  };
 
-  const rootClasses = [
-    'theme-studio-atelier relative min-h-screen w-full overflow-x-clip antialiased',
-    !editable ? 'pb-20 lg:pb-24' : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
+  const renderSectionHeading = (
+    number: string,
+    kanji: string,
+    title: string,
+    eyebrow: string,
+  ) => (
+    <AtelierReveal className="at-section-heading mx-auto mb-9 w-full max-w-[1280px] px-6 sm:mb-12 md:px-12">
+      <div className="flex items-end gap-4 border-b border-[#C9A456]/35 pb-5 sm:gap-6">
+        <span className="at-kanji shrink-0 text-3xl text-[#C9A456] sm:text-4xl">
+          {kanji}
+        </span>
+        <div className="min-w-0">
+          <p className="at-meta text-[#C9A456]">{eyebrow}</p>
+          <h2 className="at-heading mt-2 break-words text-3xl text-[#E8DFCC] sm:text-4xl">
+            {number} / {title}
+          </h2>
+        </div>
+        <span aria-hidden="true" className="ml-auto pb-1 text-xs text-[#C9A456]">
+          ◆
+        </span>
+      </div>
+    </AtelierReveal>
+  );
+
+  const renderEditableSection = (
+    section: PortfolioSection,
+    index: number,
+    children: React.ReactNode,
+    keySuffix = '',
+  ) => (
+    <div
+      key={`${section.type}-${index}${keySuffix ? `-${keySuffix}` : ''}`}
+      data-section-type={section.type}
+      data-section-index={index}
+      onClick={() => selectEditableSection(index)}
+      className={editable ? 'cursor-pointer' : undefined}
+    >
+      {children}
+    </div>
+  );
+
+  const educationSection =
+    timeline.length > 0 ? (
+      <section
+        id="education"
+        data-section-type="education"
+        data-section-index={sectionIndexFor('education')}
+        className="at-section relative border-t border-[#E8DFCC]/[0.12] py-24 md:py-32"
+      >
+        {renderSectionHeading('参', '旅路', 'Học vấn & Trải nghiệm', '03 / Hành trình')}
+        <AtelierStagger className="mx-auto w-full max-w-[1280px] px-6 md:px-12">
+          <div className="border-l border-[#C9A456]/35">
+            {timeline.map((item, index) => {
+              const sourceSection = sections[item.sourceIndex];
+              return sourceSection
+                ? renderEditableSection(
+                    sourceSection,
+                    item.sourceIndex,
+                    <AtelierStaggerItem
+                      key={`${item.kind}-${item.sourceIndex}-${item.itemIndex}`}
+                      className="relative grid min-w-0 gap-3 border-b border-[#E8DFCC]/12 py-5 pl-6 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-8 sm:py-7 sm:pl-9"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="absolute -left-[5px] top-7 h-2.5 w-2.5 rounded-full bg-[#C2311F] ring-4 ring-[#0B0908]"
+                      />
+                      <div>
+                        <span className="at-kanji text-xl text-[#C9A456]">
+                          {getDaiji(index)}
+                        </span>
+                        {item.period && (
+                          <p className="at-meta mt-1 text-[#B9AD98]">{item.period}</p>
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="at-meta text-[#C9A456]">
+                          {item.kind === 'education' ? 'HỌC VẤN' : 'TRẢI NGHIỆM'}
+                        </p>
+                        <h3 className="at-heading mt-1 break-words text-2xl text-[#E8DFCC] sm:text-3xl">
+                          {item.title}
+                        </h3>
+                        <p className="at-body mt-1 break-words text-base text-[#B9AD98]">
+                          {item.subtitle}
+                        </p>
+                        {item.description && (
+                          <p className="at-body mt-3 max-w-3xl whitespace-pre-line text-sm leading-relaxed text-[#B9AD98] sm:text-base">
+                            {item.description}
+                          </p>
+                        )}
+                        {item.detail && (
+                          <p className="at-meta mt-3 break-words text-[#C9A456]">
+                            {item.detail}
+                          </p>
+                        )}
+                      </div>
+                    </AtelierStaggerItem>,
+                    String(item.itemIndex),
+                  )
+                : null;
+            })}
+          </div>
+        </AtelierStagger>
+      </section>
+    ) : null;
 
   return (
     <div
       ref={rootRef}
+      className="theme-studio-atelier relative isolate min-h-screen w-full overflow-x-clip bg-[#0B0908] text-[#E8DFCC]"
       data-effect-tilt={theme.effects?.enableTilt ? 'enabled' : 'disabled'}
       data-effect-glow={theme.effects?.enableGlow ? 'enabled' : 'disabled'}
       data-effect-parallax={theme.effects?.enableParallax ? 'enabled' : 'disabled'}
       data-effect-float={theme.effects?.enableFloat ? 'enabled' : 'disabled'}
       data-effect-sparkles={theme.effects?.enableSparkles ? 'enabled' : 'disabled'}
-      className={rootClasses}
       style={{
-        backgroundColor: ink,
-        color: bone,
-        fontFamily: bodyFontStack,
-        ['--font-heading' as string]: headingFontStack,
-        ...tokens.cssVariables,
+        fontFamily: 'var(--font-eb-garamond), Georgia, serif',
+        ['--at-ink' as string]: palette.ink,
+        ['--at-ember' as string]: palette.ember,
+        ['--at-washi' as string]: palette.washi,
+        ['--at-ash' as string]: palette.ash,
+        ['--at-vermilion' as string]: palette.vermilion,
+        ['--at-lacquer' as string]: palette.lacquer,
+        ['--at-gold' as string]: palette.gold,
       }}
     >
-      <style>{`
-        @keyframes saTwinkle {
-          0%, 100% { opacity: 1; transform: scale(1); }
-          50% { opacity: 0.55; transform: scale(0.92); }
+      <style jsx global>{`
+        body:has(.theme-studio-atelier) [data-testid="public-portfolio-section-navigation"],
+        body:has(.theme-studio-atelier) [data-testid="portfolio-section-navigation"] {
+          display: none !important;
         }
-        .sa-twinkle { animation: saTwinkle 4.2s ease-in-out infinite; }
+        .theme-studio-atelier {
+          background-image:
+            radial-gradient(ellipse at 74% 8%, rgba(201, 164, 86, 0.1), transparent 34rem),
+            radial-gradient(ellipse at 10% 42%, rgba(194, 49, 31, 0.07), transparent 38rem);
+        }
+        .theme-studio-atelier .at-heading {
+          font-family: var(--font-cormorant), var(--font-eb-garamond), Georgia, serif;
+          font-weight: 400;
+          letter-spacing: -0.035em;
+          line-height: 1.05;
+        }
+        .theme-studio-atelier .at-display {
+          font-family: var(--font-cinzel), var(--font-eb-garamond), Georgia, serif;
+          font-weight: 700;
+          letter-spacing: 0.035em;
+          line-height: 0.95;
+        }
+        .theme-studio-atelier .at-body {
+          font-family: var(--font-eb-garamond), var(--font-body), Georgia, serif;
+        }
+        .theme-studio-atelier .at-kanji {
+          font-family: var(--font-shippori-mincho), "Yu Mincho", "Hiragino Mincho ProN", "MS Mincho", "Noto Serif CJK JP", serif;
+          font-weight: 500;
+        }
+        .theme-studio-atelier .at-meta {
+          font-family: var(--font-eb-garamond), var(--font-body), Georgia, serif;
+          font-size: 0.72rem;
+          font-weight: 500;
+          letter-spacing: 0.12em;
+          line-height: 1.5;
+          text-transform: uppercase;
+        }
+        .theme-studio-atelier .at-grain {
+          background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.5'/%3E%3C/svg%3E");
+          background-size: 180px 180px;
+        }
+        .theme-studio-atelier .at-topography {
+          background-image:
+            repeating-radial-gradient(ellipse at 18% 110%, transparent 0 42px, rgba(201,164,86,.12) 43px 44px, transparent 45px 74px),
+            linear-gradient(135deg, transparent 48%, rgba(201,164,86,.04) 48.2%, transparent 48.6%);
+        }
+        .theme-studio-atelier .at-nav-link,
+        .theme-studio-atelier .at-action {
+          transition:
+            color 240ms cubic-bezier(.22,1,.36,1),
+            border-color 240ms cubic-bezier(.22,1,.36,1),
+            background-color 240ms cubic-bezier(.22,1,.36,1);
+        }
+        .theme-studio-atelier .at-nav-link:focus-visible,
+        .theme-studio-atelier .at-action:focus-visible {
+          outline: 2px solid ${palette.gold};
+          outline-offset: 3px;
+        }
+        .theme-studio-atelier .at-section {
+          scroll-margin-top: 7rem;
+        }
+        .theme-studio-atelier .at-project-thumbnail {
+          transition:
+            border-color 280ms cubic-bezier(.22,1,.36,1),
+            transform 380ms cubic-bezier(.22,1,.36,1);
+        }
+        .theme-studio-atelier .at-project-row:hover .at-project-thumbnail,
+        .theme-studio-atelier .at-project-row:focus-within .at-project-thumbnail {
+          transform: translate3d(0, -2px, 0);
+          border-color: ${palette.gold};
+        }
+        @media (max-width: 767px) {
+          .theme-studio-atelier .at-section {
+            scroll-margin-top: 6rem;
+          }
+        }
         @media (prefers-reduced-motion: reduce) {
-          .sa-twinkle { animation: none !important; }
+          .theme-studio-atelier .at-nav-link,
+          .theme-studio-atelier .at-action,
+          .theme-studio-atelier .at-project-thumbnail {
+            transition-duration: 0.01ms;
+          }
         }
       `}</style>
 
-      {/* Contained Background & Visual Effects Layers (never fixed inset-0) */}
       <BackgroundIllustrationLayer
         config={theme.backgroundIllustration}
-        primaryColor={gold}
+        primaryColor={palette.gold}
       />
+      {heroSection?.decorations?.length ? (
+        <DecorationLayer
+          decorations={heroSection.decorations}
+          primaryColor={palette.vermilion}
+          secondaryColor={palette.gold}
+        />
+      ) : null}
       <VisualEffectsLayer
         effects={theme.effects}
-        primaryColor={shu}
-        secondaryColor={gold}
+        primaryColor={palette.vermilion}
+        secondaryColor={palette.gold}
       />
 
-      {/* Contained Film Grain Overlay */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 opacity-[0.09]"
-        style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1.4 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`,
-          backgroundSize: '180px 180px',
-        }}
+        className="at-grain pointer-events-none absolute inset-0 z-10 opacity-[0.055]"
       />
-
-      {/* Contained Radial Vignette */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10"
-        style={{
-          background:
-            'radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0,0,0,0.52) 100%)',
-        }}
+        className="at-topography pointer-events-none absolute inset-x-0 top-0 z-0 h-[78rem] opacity-70"
       />
-
-      {/* Bilingual Stacked Kanji + Label Masthead */}
-      <header
-        className={`${
-          topTocActive ? 'relative lg:pt-14' : 'sticky top-0'
-        } z-30 border-b backdrop-blur-md`}
-        style={{
-          backgroundColor: `color-mix(in srgb, ${ink} 88%, transparent)`,
-          borderColor: lineLight,
-        }}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute right-4 top-[18rem] z-0 hidden select-none text-[0.62rem] tracking-[0.25em] text-[#E8DFCC]/[0.06] [writing-mode:vertical-rl] xl:block"
       >
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
-          <div className="flex min-w-0 items-center gap-3">
-            <span
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold text-[#F5EFE6] shadow-lg"
-              style={{
-                background: `radial-gradient(circle at 40% 35%, ${shu}, #8E1F13)`,
-                boxShadow: `0 0 0 1px ${mixAlpha(gold, 55)}, 0 0 24px ${mixAlpha(shu, 45)}`,
-              }}
-            >
-              集
-            </span>
-            <div className="min-w-0">
-              <p
-                className="truncate text-sm font-bold tracking-wide sm:text-base"
-                style={{ fontFamily: headingFontStack }}
-              >
-                {displayName}
-              </p>
-              <p
-                className="truncate text-[10px] font-semibold uppercase tracking-[0.22em]"
-                style={{ color: gold }}
-              >
-                {dynamicRole}
-              </p>
-            </div>
-          </div>
+        学びをかたちに
+      </div>
 
-          {/* Desktop Bilingual Stacked Nav */}
-          <nav
-            aria-label="Điều hướng Studio Atelier"
-            className="hidden items-center gap-6 sm:flex"
-          >
-            {navItems
-              .filter((item) => item.type !== 'hero')
-              .map((item) => {
-                const isActive = currentNavIdx === item.idx;
-                return (
-                  <a
-                    key={`sa-nav-${item.type}`}
-                    href={`#${item.anchorId}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      jumpToSection(item.anchorId, item.idx);
-                    }}
-                    aria-current={isActive ? 'location' : undefined}
-                    className="group relative flex cursor-pointer flex-col items-center pb-1.5 text-center transition-opacity hover:opacity-100"
-                    style={{ opacity: isActive ? 1 : 0.72 }}
-                  >
-                    <span
-                      className="text-[10px] font-bold leading-none tracking-widest"
-                      style={{ color: isActive ? shu : gold }}
-                    >
-                      {item.kanji}
-                    </span>
-                    <span className="mt-1 text-[11px] font-semibold tracking-wider">
-                      {item.label}
-                    </span>
-                    {isActive && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute inset-x-0 bottom-0 h-[2px] rounded-full"
-                        style={{ backgroundColor: shu }}
-                      />
-                    )}
-                  </a>
-                );
-              })}
-          </nav>
-
-          {/* < sm Mobile Menu Button */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((v) => !v)}
-            aria-expanded={mobileMenuOpen}
-            aria-label={mobileMenuOpen ? 'Đóng menu điều hướng' : 'Mở menu điều hướng'}
-            className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl border sm:hidden"
-            style={{
-              borderColor: mixAlpha(gold, 40),
-              backgroundColor: surface,
-              color: bone,
+      <header className="fixed inset-x-0 top-0 z-[60] h-16 border-b border-[#E8DFCC]/10 bg-[#0B0908]/85 backdrop-blur-md">
+        <nav
+          aria-label="Điều hướng portfolio"
+          data-testid="studio-atelier-navigation"
+          className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-2 px-4 md:px-12"
+        >
+          <a
+            href="#hero"
+            onClick={(event) => {
+              event.preventDefault();
+              jumpToSection('hero', 'hero');
             }}
+            aria-label={`${displayName} — về đầu trang`}
+            className="at-action inline-flex min-w-0 shrink-0 items-center gap-2 text-[#E8DFCC]"
           >
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-        </div>
+            <span className="at-display inline-flex h-8 w-8 items-center justify-center border border-[#C9A456]/55 text-xs text-[#C9A456]">
+              {monogram}
+            </span>
+            <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C2311F]" />
+            <span className="hidden max-w-40 truncate text-xs sm:inline">{displayName}</span>
+          </a>
 
-        {/* Mobile Drawer (< sm) */}
-        {mobileMenuOpen && (
-          <div
-            className="border-t px-4 py-3 sm:hidden"
-            style={{ backgroundColor: surface, borderColor: lineLight }}
-          >
-            <div className="grid grid-cols-2 gap-2">
-              {navItems.map((item) => {
-                const isActive = currentNavIdx === item.idx;
-                return (
-                  <a
-                    key={`sa-mnav-${item.type}`}
-                    href={`#${item.anchorId}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      jumpToSection(item.anchorId, item.idx);
-                    }}
-                    className="flex min-h-[44px] items-center justify-between rounded-xl border px-3.5 py-2 text-xs font-semibold"
-                    style={{
-                      borderColor: isActive ? shu : lineLight,
-                      backgroundColor: isActive ? mixAlpha(shu, 18) : 'transparent',
-                    }}
-                  >
-                    <span>
-                      <span className="mr-1.5 font-bold" style={{ color: gold }}>
-                        {item.kanji}
-                      </span>
-                      {item.label}
-                    </span>
-                    <ArrowUpRight className="h-3.5 w-3.5 opacity-70" />
-                  </a>
-                );
-              })}
-            </div>
+          <div className="flex min-w-0 items-center gap-1 sm:gap-2 md:gap-4">
+            <div className="flex min-w-0 items-center gap-0.5 sm:gap-2 md:gap-4">
+            {navItems.map((item) => {
+              const active = activeNavId === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    jumpToSection(item.id, item.type);
+                  }}
+                  aria-current={active ? 'location' : undefined}
+                  className={`at-nav-link relative flex min-h-10 min-w-0 items-center justify-center border-b border-transparent px-1 text-center sm:px-2 md:px-3 ${
+                    active ? 'text-[#ECD49A]' : 'text-[#B9AD98] hover:text-[#E8DFCC]'
+                  }`}
+                >
+                  <span className="truncate text-[9px] uppercase tracking-[0.04em] sm:text-[10px] sm:tracking-[0.1em]">
+                    {item.label}
+                  </span>
+                  {active && (
+                    <m.span
+                      layoutId="atelier-active-nav-indicator"
+                      aria-hidden="true"
+                      className="absolute inset-x-1 bottom-0 h-px bg-[#C2311F]"
+                      transition={
+                        reducedMotion
+                          ? { duration: 0 }
+                          : { type: 'spring', stiffness: 260, damping: 24 }
+                      }
+                    />
+                  )}
+                </a>
+              );
+            })}
           </div>
-        )}
+          <a
+            href="#contact"
+            onClick={(event) => {
+              event.preventDefault();
+              jumpToSection('contact', 'contact');
+            }}
+            aria-current={activeNavId === 'contact' ? 'location' : undefined}
+            className={`at-action inline-flex min-h-9 shrink-0 items-center justify-center rounded-full border px-2.5 text-[9px] sm:px-3 sm:text-[10px] ${
+              activeNavId === 'contact'
+                ? 'border-[#C2311F] text-[#ECD49A]'
+                : 'border-[#C9A456]/65 text-[#ECD49A] hover:bg-[#C9A456]/10'
+            }`}
+          >
+            Liên hệ
+          </a>
+          </div>
+        </nav>
       </header>
 
-      {/* Dynamic User-Ordered Sections */}
-      <main className="relative z-20 mx-auto max-w-6xl px-4 sm:px-6">
-        {sections.map((section, idx) => {
-          const isFirstOfType = !seenSectionTypes.has(section.type);
-          seenSectionTypes.add(section.type);
+      <main className="relative z-20 pt-16">
+        <section
+          id="hero"
+          data-section-type="hero"
+          data-section-index={sectionIndexFor('hero')}
+          className="at-section relative flex min-h-[88vh] flex-col justify-between overflow-hidden border-t border-[#E8DFCC]/[0.12] py-24 md:py-32"
+          onClick={() => selectEditableSection(sectionIndexFor('hero'))}
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute right-0 top-[42%] hidden select-none opacity-[0.06] xl:block"
+          >
+            <svg viewBox="0 0 240 240" className="h-48 w-48 text-[#C9A456]">
+              <circle cx="120" cy="120" r="95" fill="none" stroke="currentColor" />
+              <circle cx="120" cy="120" r="76" fill="none" stroke="currentColor" />
+              <path
+                d="M120 43c23 18 32 41 0 72-32-31-23-54 0-72Zm77 77c-18 23-41 32-72 0 31-32 54-23 72 0Zm-77 77c-23-18-32-41 0-72 32 31 23 54 0 72Zm-77-77c18-23 41-32 72 0-31 32-54 23-72 0Z"
+                fill="none"
+                stroke="currentColor"
+              />
+              <circle cx="120" cy="120" r="18" fill="none" stroke="currentColor" />
+            </svg>
+          </div>
+          <div className="mx-auto flex w-full max-w-[1280px] flex-1 items-center px-6 md:px-12">
+            {heroSection &&
+              renderEditableSection(
+                heroSection,
+                sectionIndexFor('hero'),
+                <div className="max-w-4xl">
+                  <AtelierReveal>
+                    <p className="at-meta mb-6 inline-flex flex-wrap items-center gap-3 text-[#C9A456]">
+                      <span className="h-px w-8 bg-[#C9A456]" />
+                      {courseLabel}
+                    </p>
+                  </AtelierReveal>
+                  <div className="overflow-hidden py-1">
+                    <AtelierReveal>
+                      <h1 className="at-display break-words text-[clamp(3rem,10vw,8.5rem)] text-[#E8DFCC]">
+                        PORTFOLIO <span className="text-[#C9A456]">◆</span>
+                      </h1>
+                    </AtelierReveal>
+                  </div>
+                  <AtelierReveal delay={0.08}>
+                    <p className="at-heading mt-5 break-words text-2xl text-[#E8DFCC] sm:mt-7 sm:text-4xl">
+                      {displayName}
+                    </p>
+                    {heroSection.shortBio && (
+                      <p className="at-body mt-5 max-w-2xl whitespace-pre-line text-base leading-relaxed text-[#B9AD98] sm:text-lg">
+                        {heroSection.shortBio}
+                      </p>
+                    )}
+                  </AtelierReveal>
+                  <div className="mt-10 flex items-center gap-4 text-[10px] uppercase tracking-[0.2em] text-[#C9A456]">
+                    <span
+                      aria-hidden="true"
+                      className="at-kanji inline-flex h-10 w-10 rotate-6 items-center justify-center rounded-full border border-[#C2311F] text-base text-[#C2311F]"
+                    >
+                      学
+                    </span>
+                    <span>{String(projectEntries.length).padStart(2, '0')} bài tập thực hành</span>
+                  </div>
+                </div>,
+              )}
+          </div>
 
-          const meta = BILINGUAL_NAV_META[section.type];
-          const customBg = section.backgroundColor;
-          const resolvedText =
-            section.textColor ||
-            (customBg ? (isDarkColor(customBg) ? '#F5EFE6' : '#18181B') : bone);
-          const resolvedSurface = section.surfaceColor || surface;
-          const resolvedLine = mixAlpha(resolvedText, 16);
-
-          const secBodyFont = getFontStack(
-            section.bodyFont ?? theme.bodyFont ?? 'Plus Jakarta Sans'
-          );
-          const secHeadingFont = getFontStack(
-            section.headingFont ?? theme.headingFont ?? 'Playfair Display'
-          );
-
-          const isSelected = editable && activeSectionIndex === idx;
-
-          const sectionStyle: React.CSSProperties = {
-            backgroundColor: customBg || undefined,
-            color: resolvedText,
-            borderColor: resolvedLine,
-            fontFamily: secBodyFont,
-            ['--font-heading' as string]: secHeadingFont,
-            ['--primary' as string]: section.accentColor ?? shu,
-            ['--section-heading-color' as string]: section.headingColor,
-            ['--section-text-color' as string]: section.textColor,
-            ['--section-surface-color' as string]: section.surfaceColor,
-          };
-
-          const wrapperClass = [
-            'relative overflow-hidden border-b py-14 sm:py-20 transition-all duration-200',
-            editable
-              ? 'cursor-pointer hover:ring-2 hover:ring-inset hover:ring-[#C9A456]/45'
-              : '',
-            isSelected ? 'ring-2 ring-inset ring-[#C9A456]' : '',
-          ]
-            .filter(Boolean)
-            .join(' ');
-
-          const renderSectionTags = () =>
-            section.tags && section.tags.length > 0 ? (
-              <div className="relative z-10 mt-8 flex flex-wrap gap-2">
-                {section.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-full border px-3 py-1 text-[11px] font-semibold"
-                    style={{
-                      borderColor: mixAlpha(gold, 40),
-                      color: gold,
-                      backgroundColor: mixAlpha(gold, 10),
-                    }}
+          <div className="relative z-10 mx-auto mt-12 w-full max-w-[1280px] space-y-3 overflow-hidden border-y border-[#E8DFCC]/10 px-6 py-4 md:mt-16 md:px-12">
+            {[skillRows.map((skill) => skill.name), learningGoals].map(
+              (items, tickerIndex) => {
+                const tickerItems = items.length
+                  ? [...items, ...items]
+                  : ['Học tập', 'Thực hành', 'Sáng tạo', 'Ứng dụng'];
+                return (
+                  <div
+                    key={`ticker-${tickerIndex}`}
+                    className="overflow-hidden"
+                    aria-label={tickerIndex === 0 ? 'Kỹ năng' : 'Mục tiêu học tập'}
                   >
-                    #{tag.replace(/^#+/, '')}
-                  </span>
+                    <m.div
+                      className="flex w-max items-center gap-6 whitespace-nowrap sm:gap-10"
+                      animate={
+                        reducedMotion
+                          ? undefined
+                          : {
+                              x:
+                                tickerIndex === 0
+                                  ? ['0%', '-50%']
+                                  : ['-50%', '0%'],
+                            }
+                      }
+                      transition={
+                        reducedMotion
+                          ? undefined
+                          : {
+                              duration: tickerIndex === 0 ? 64 : 76,
+                              repeat: Infinity,
+                              ease,
+                            }
+                      }
+                    >
+                      {tickerItems.map((item, itemIndex) => (
+                        <React.Fragment key={`${tickerIndex}-${itemIndex}`}>
+                          <span className="at-meta text-[#B9AD98]">{item}</span>
+                          <span aria-hidden="true" className="text-[9px] text-[#C2311F]">
+                            ◆
+                          </span>
+                        </React.Fragment>
+                      ))}
+                    </m.div>
+                  </div>
+                );
+              },
+            )}
+          </div>
+          <div
+            aria-hidden="true"
+            className="at-kanji pointer-events-none absolute right-4 top-[38%] hidden select-none text-5xl text-[#E8DFCC]/[0.06] [writing-mode:vertical-rl] xl:block"
+          >
+            序章
+          </div>
+        </section>
+
+        <section
+          id="about"
+          data-section-type="about"
+          data-section-index={sectionIndexFor('about')}
+          className="at-section relative border-t border-[#E8DFCC]/[0.12] py-24 md:py-32"
+          onClick={() => selectEditableSection(sectionIndexFor('about'))}
+        >
+          {renderSectionHeading('壱', '私', 'Giới thiệu', '01 / Hồ sơ sinh viên')}
+          <div className="mx-auto grid w-full max-w-[1280px] grid-cols-1 gap-10 px-6 md:px-12 lg:grid-cols-12 lg:gap-14">
+            <div className="min-w-0 lg:col-span-5">
+              <AtelierReveal>
+                <div className="mx-auto w-full max-w-md">
+                  <p className="at-meta mb-3 flex items-center gap-3 text-[#C9A456]">
+                    <span className="h-px w-6 bg-[#C2311F]" />
+                    STUDENT / 01
+                  </p>
+                  <AvatarFrame
+                    avatar={avatar}
+                    alt={displayName}
+                    fullName={displayName}
+                    primaryColor={palette.lacquer}
+                    secondaryColor={palette.ember}
+                    surfaceColor={palette.ember}
+                    enableTilt={Boolean(theme.effects?.enableTilt)}
+                    enableGlow={Boolean(theme.effects?.enableGlow)}
+                    className="w-full"
+                  />
+                </div>
+              </AtelierReveal>
+
+              {studyInformation.length > 0 && (
+                <AtelierStagger className="mt-8 border-t border-[#E8DFCC]/15">
+                  {studyInformation.map((item, index) => (
+                    <AtelierStaggerItem
+                      key={item.label}
+                      className="grid min-w-0 grid-cols-[6.5rem_minmax(0,1fr)] gap-3 border-b border-[#E8DFCC]/15 py-3.5 sm:gap-5"
+                    >
+                      <p className="at-meta text-[#C9A456]">
+                        {getDaiji(index)} / {item.label}
+                      </p>
+                      <p className="at-body break-words text-base text-[#E8DFCC] sm:text-lg">
+                        {item.value}
+                      </p>
+                    </AtelierStaggerItem>
+                  ))}
+                </AtelierStagger>
+              )}
+            </div>
+
+            <div className="min-w-0 lg:col-span-7">
+              {sections
+                .map((section, index) =>
+                  section.type === 'about'
+                    ? renderEditableSection(
+                        section,
+                        index,
+                        <AtelierReveal delay={0.05}>
+                          <p className="at-body whitespace-pre-line text-lg leading-relaxed text-[#E8DFCC] sm:text-xl">
+                            {section.biography || biography}
+                          </p>
+                        </AtelierReveal>,
+                      )
+                    : null,
+                )
+                .filter(Boolean)}
+              <AtelierStagger className="mt-10 grid grid-cols-1 divide-y divide-[#C9A456]/25 border-y border-[#C9A456]/25 md:grid-cols-3 md:divide-x md:divide-y-0">
+                {[
+                  { title: 'Tư duy', detail: 'Quan sát và đặt câu hỏi' },
+                  { title: 'Thực hành', detail: 'Học qua từng sản phẩm' },
+                  { title: 'Sáng tạo', detail: 'Ứng dụng điều đã học' },
+                ].map((value, index) => (
+                  <AtelierStaggerItem
+                    key={value.title}
+                    className="min-w-0 px-4 py-5 sm:px-5 md:px-4 lg:px-5"
+                  >
+                    <span className="at-meta text-[#C9A456]">
+                      {getDaiji(index)} / VALUES
+                    </span>
+                    <h3 className="at-heading mt-3 break-words text-2xl text-[#E8DFCC] sm:text-3xl">
+                      {value.title}
+                    </h3>
+                    <p className="at-body mt-2 text-sm text-[#B9AD98]">{value.detail}</p>
+                  </AtelierStaggerItem>
+                ))}
+              </AtelierStagger>
+              {profileObjectives.length > 0 && (
+                <div className="mt-7 grid gap-5 border-t border-[#E8DFCC]/15 pt-5 sm:grid-cols-2">
+                  {profileObjectives.map((objective) => (
+                    <div key={objective.label} className="min-w-0">
+                      <p className="at-meta text-[#C9A456]">{objective.label}</p>
+                      <p className="at-body mt-2 break-words text-base leading-relaxed text-[#B9AD98]">
+                        {objective.value}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div className="mt-7 grid grid-cols-3 divide-x divide-[#E8DFCC]/15 border-y border-[#E8DFCC]/15 py-4">
+                {[
+                  { label: 'Bài tập', value: projectEntries.length },
+                  { label: 'Kỹ năng', value: skillRows.length },
+                  { label: 'Mốc', value: timeline.length },
+                ].map((stat) => (
+                  <div key={stat.label} className="min-w-0 px-3 first:pl-0 last:pr-0">
+                    <p className="at-heading text-xl text-[#E8DFCC] sm:text-2xl">
+                      {String(stat.value).padStart(2, '0')}
+                    </p>
+                    <p className="at-meta mt-1 text-[0.62rem] text-[#B9AD98]">
+                      {stat.label}
+                    </p>
+                  </div>
                 ))}
               </div>
-            ) : null;
+              <m.div
+                aria-hidden="true"
+                className="relative mt-8 hidden min-h-44 items-center justify-between gap-5 overflow-hidden border-y border-[#C9A456]/20 px-5 lg:flex"
+                initial={reducedMotion ? false : { opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                viewport={{ once: true, amount: 0.35 }}
+                transition={{
+                  duration: reducedMotion ? 0 : 0.45,
+                  ease,
+                }}
+              >
+                <div className="h-px min-w-4 flex-1 bg-[#C9A456]/25" />
+                <m.svg
+                  data-testid="atelier-kamon-mark"
+                  viewBox="0 0 220 160"
+                  className="relative h-36 w-48 shrink-0 text-[#C9A456]"
+                  initial={reducedMotion ? false : { opacity: 0, rotate: -8, scale: 0.94 }}
+                  whileInView={{
+                    opacity: 0.82,
+                    rotate: reducedMotion ? 0 : [0, 3, -3, 0],
+                    scale: reducedMotion ? 1 : [1, 1.02, 1],
+                  }}
+                  viewport={{ once: false, amount: 0.35 }}
+                  transition={{
+                    opacity: {
+                      duration: reducedMotion ? 0 : 0.72,
+                      ease,
+                    },
+                    rotate: reducedMotion
+                      ? { duration: 0 }
+                      : { duration: 8, repeat: Infinity, ease: 'easeInOut' },
+                    scale: reducedMotion
+                      ? { duration: 0 }
+                      : { duration: 8, repeat: Infinity, ease: 'easeInOut' },
+                  }}
+                >
+                  <m.circle
+                    cx="110"
+                    cy="80"
+                    r="58"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeOpacity="0.28"
+                    strokeWidth="0.8"
+                    initial={reducedMotion ? false : { pathLength: 0 }}
+                    whileInView={{ pathLength: 1 }}
+                    viewport={{ once: true, amount: 0.35 }}
+                    transition={{
+                      duration: reducedMotion ? 0 : 0.9,
+                      ease,
+                    }}
+                  />
+                  <m.path
+                    d="M110 33c18 15 21 31 0 47-21-16-18-32 0-47Zm47 47c-15 18-31 21-47 0 16-21 32-18 47 0Zm-47 47c-18-15-21-31 0-47 21 16 18 32 0 47ZM63 80c15-18 31-21 47 0-16 21-32 18-47 0Z"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.15"
+                    initial={reducedMotion ? false : { pathLength: 0 }}
+                    whileInView={{ pathLength: 1 }}
+                    viewport={{ once: true, amount: 0.35 }}
+                    transition={{
+                      duration: reducedMotion ? 0 : 0.9,
+                      delay: reducedMotion ? 0 : 0.12,
+                      ease,
+                    }}
+                  />
+                  <m.circle
+                    cx="110"
+                    cy="80"
+                    r="5"
+                    fill={palette.vermilion}
+                    initial={reducedMotion ? false : { opacity: 0 }}
+                    whileInView={{ opacity: 1 }}
+                    viewport={{ once: true, amount: 0.35 }}
+                    transition={{
+                      duration: reducedMotion ? 0 : 0.22,
+                      delay: reducedMotion ? 0 : 0.62,
+                      ease,
+                    }}
+                  />
+                  <m.rect
+                    x="155"
+                    y="105"
+                    width="22"
+                    height="22"
+                    fill={palette.ink}
+                    stroke={palette.vermilion}
+                    strokeWidth="1"
+                    initial={reducedMotion ? false : { opacity: 0 }}
+                    whileInView={{ opacity: 0.9 }}
+                    viewport={{ once: true, amount: 0.35 }}
+                    transition={{
+                      duration: reducedMotion ? 0 : 0.22,
+                      delay: reducedMotion ? 0 : 0.68,
+                      ease,
+                    }}
+                  />
+                </m.svg>
+                <div className="h-px min-w-4 flex-1 bg-[#C9A456]/25" />
+              </m.div>
+            </div>
+          </div>
+        </section>
 
-          const renderInner = () => {
-            switch (section.type) {
-              case 'hero': {
-                const heroAvatar = sanitizeImageUrl(
-                  section.avatar?.url || profileOwner?.avatarUrl
-                );
-                return (
-                  <div className="relative">
-                    {/* Inline SVG Full Moon Glow + Lacquer Torii Portal Backdrop */}
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
-                    >
-                      <svg
-                        viewBox="0 0 1200 720"
-                        preserveAspectRatio="xMidYMid slice"
-                        className="h-full w-full"
-                      >
-                        <defs>
-                          <radialGradient id={`saFullMoonGlow-${idx}`} cx="68%" cy="42%" r="36%">
-                            <stop offset="0%" stopColor={bone} stopOpacity="0.22" />
-                            <stop offset="38%" stopColor={gold} stopOpacity="0.12" />
-                            <stop offset="100%" stopColor={ink} stopOpacity="0" />
-                          </radialGradient>
-                        </defs>
-                        {/* Full Moon Halo & Disc */}
-                        <rect width="1200" height="720" fill={`url(#saFullMoonGlow-${idx})`} />
-                        <circle
-                          cx="820"
-                          cy="300"
-                          r="165"
-                          fill="none"
-                          stroke={gold}
-                          strokeOpacity="0.18"
-                          strokeWidth="1.2"
-                        />
-                        <circle
-                          cx="820"
-                          cy="300"
-                          r="138"
-                          fill={bone}
-                          fillOpacity="0.04"
-                        />
-                        {/* Lacquer Torii Architectural Portal Silhouette */}
-                        <g opacity="0.22" stroke={shu} strokeWidth="3" fill="none">
-                          {/* Kasagi (top curved lintel) */}
-                          <path d="M 520 140 Q 820 170 1120 140" strokeWidth="7" strokeLinecap="round" />
-                          {/* Shim木 / Nuki (secondary tie beam) */}
-                          <line x1="575" y1="210" x2="1065" y2="210" strokeWidth="4" />
-                          {/* Hashira (left & right pillars) */}
-                          <line x1="650" y1="158" x2="640" y2="660" strokeWidth="5" />
-                          <line x1="990" y1="158" x2="1000" y2="660" strokeWidth="5" />
-                          {/* Gakuzuka (central tablet strut) */}
-                          <rect x="804" y="158" width="32" height="52" stroke={gold} strokeWidth="2" />
-                        </g>
-                      </svg>
-                    </div>
-
-                    {/* Corner Atelier Ribbons (Desktop) */}
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none relative z-10 mb-8 hidden items-center justify-between border-y py-2 font-mono text-[10px] uppercase tracking-[0.26em] md:flex"
-                      style={{ borderColor: resolvedLine, color: gold }}
-                    >
-                      <span>ATELIER · {section.roleTitle || dynamicRole}</span>
-                      <span>EDITION · ARCHIVE</span>
-                    </div>
-
-                    <div className="relative z-10 grid items-center gap-10 lg:grid-cols-12">
-                      <div className="space-y-6 lg:col-span-8">
-                        <div className="flex items-center gap-2.5">
-                          <Sparkles className="sa-twinkle h-4 w-4 shrink-0" style={{ color: gold }} />
-                          <p
-                            className="text-xs font-semibold uppercase tracking-[0.24em]"
-                            style={{ color: gold }}
-                          >
-                            {section.roleTitle || dynamicRole}
-                          </p>
-                        </div>
-
-                        <h1
-                          className="text-4xl font-bold leading-[1.08] tracking-tight sm:text-6xl lg:text-7xl"
-                          style={{ fontFamily: secHeadingFont }}
-                        >
-                          {section.headline}
-                        </h1>
-
-                        {section.shortBio && (
-                          <p className="max-w-xl font-serif text-base italic leading-relaxed opacity-90 sm:text-lg">
-                            {section.shortBio}
-                          </p>
-                        )}
-
-                        {section.quickTags && section.quickTags.length > 0 && (
-                          <div className="flex flex-wrap gap-2">
-                            {section.quickTags.map((tag, tIdx) => (
-                              <span
-                                key={tIdx}
-                                className="rounded-full border px-3 py-1 text-[11px] font-medium"
-                                style={{
-                                  borderColor: mixAlpha(gold, 38),
-                                  backgroundColor: mixAlpha(surface, 75),
-                                }}
-                              >
-                                {tag}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-
-                        <div className="flex flex-wrap items-center gap-3 pt-2">
-                          <a
-                            href="#projects"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              const pIdx = sections.findIndex((s) => s.type === 'projects');
-                              jumpToSection('projects', pIdx >= 0 ? pIdx : 0);
-                            }}
-                            className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full px-6 py-3 text-xs font-bold uppercase tracking-[0.18em] text-[#F5EFE6] transition-transform hover:-translate-y-0.5"
-                            style={{
-                              background: `radial-gradient(circle at 40% 35%, ${shu}, #8E1F13)`,
-                              boxShadow: `0 0 0 1px ${mixAlpha(gold, 45)}, 0 12px 30px ${mixAlpha(shu, 35)}`,
-                            }}
-                          >
-                            {section.ctaButtons?.[0]?.label || 'Xem tác phẩm'}
-                            <ArrowUpRight className="h-4 w-4" />
-                          </a>
-                          {safeEmailHref && (
-                            <a
-                              href={safeEmailHref}
-                              className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border px-5 py-3 text-xs font-semibold uppercase tracking-[0.18em] transition-colors hover:bg-white/5"
-                              style={{ borderColor: mixAlpha(gold, 45), color: gold }}
-                            >
-                              <Mail className="h-3.5 w-3.5" />
-                              Liên hệ
-                            </a>
-                          )}
-                        </div>
-                      </div>
-
-                      {heroAvatar && (
-                        <div className="flex justify-center lg:col-span-4 lg:justify-end">
-                          <div
-                            className="relative overflow-hidden rounded-full border p-2"
-                            style={{
-                              borderColor: mixAlpha(gold, 55),
-                              boxShadow: `0 0 60px -10px ${mixAlpha(gold, 25)}`,
-                              backgroundColor: mixAlpha(ink, 60),
-                            }}
-                          >
-                            <img
-                              src={heroAvatar}
-                              alt={section.fullName || displayName}
-                              className="h-56 w-56 rounded-full object-cover sm:h-72 sm:w-72"
-                            />
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              }
-
-              case 'about': {
-                const learningGoals =
-                  section.learningGoals || profileOwner?.learningGoals;
-                const portfolioObjective =
-                  section.portfolioObjective || profileOwner?.portfolioObjective;
-
-                return (
-                  <div className="grid gap-10 lg:grid-cols-12">
-                    <div className="lg:col-span-4">
-                      <p
-                        className="text-sm font-semibold tracking-[0.2em]"
-                        style={{ color: shu }}
-                      >
-                        {meta.eyebrow}
-                      </p>
-                      <h2
-                        className="mt-2 text-3xl font-bold sm:text-4xl"
-                        style={{ fontFamily: secHeadingFont }}
-                      >
-                        {section.title}
-                      </h2>
-                      {(section.contactInfo?.location ||
-                        section.contactInfo?.phone ||
-                        section.educationSchool) && (
-                        <div className="mt-5 space-y-2 text-xs opacity-80">
-                          {section.educationSchool && (
-                            <p className="flex items-center gap-2">
-                              <GraduationCap className="h-3.5 w-3.5 shrink-0" style={{ color: gold }} />
-                              <span>
-                                {section.educationSchool}
-                                {section.educationDegree ? ` · ${section.educationDegree}` : ''}
-                              </span>
-                            </p>
-                          )}
-                          {section.contactInfo?.location && (
-                            <p className="flex items-center gap-2">
-                              <MapPin className="h-3.5 w-3.5 shrink-0" style={{ color: gold }} />
-                              <span>{section.contactInfo.location}</span>
-                            </p>
-                          )}
-                          {section.contactInfo?.phone && (
-                            <p className="flex items-center gap-2">
-                              <Phone className="h-3.5 w-3.5 shrink-0" style={{ color: gold }} />
-                              <span>{section.contactInfo.phone}</span>
-                            </p>
-                          )}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="space-y-6 lg:col-span-8">
-                      <p className="whitespace-pre-line text-base leading-relaxed opacity-90">
-                        {section.biography}
-                      </p>
-
-                      {(section.highlights || []).length > 0 && (
-                        <div className="grid gap-3 sm:grid-cols-2">
-                          {section.highlights.map((hl, hIdx) => (
+        <section
+          id="skills"
+          data-section-type="skills"
+          data-section-index={sectionIndexFor('skills')}
+          className="at-section relative border-t border-[#E8DFCC]/[0.12] py-24 md:py-32"
+          onClick={() => selectEditableSection(sectionIndexFor('skills'))}
+        >
+          {renderSectionHeading('弐', '道具', 'Kỹ năng & Công cụ', '02 / Năng lực')}
+          <div className="mx-auto w-full max-w-[1280px] px-6 md:px-12">
+            {skillsSections.length ? (
+              <AtelierStagger className="grid auto-rows-fr grid-cols-1 gap-x-8 md:grid-cols-2 xl:grid-cols-3">
+                {sections.flatMap((section, sectionIndex) =>
+                  section.type === 'skills'
+                    ? getVisibleSkillCategories(section).flatMap(
+                        ({ category, index: categoryIndex }) =>
+                          category.skills.map((skill, skillIndex) => (
                             <div
-                              key={hIdx}
-                              data-about-frame="true"
-                              className="rounded-xl border p-4 text-sm"
-                              style={{
-                                backgroundColor: resolvedSurface,
-                                borderColor: resolvedLine,
-                              }}
+                              key={`${sectionIndex}-${categoryIndex}-${skillIndex}`}
+                              data-section-type="skills"
+                              data-section-index={sectionIndex}
+                              onClick={() => selectEditableSection(sectionIndex)}
                             >
-                              <span
-                                className="mr-2 font-mono text-xs tabular-nums"
-                                style={{ color: gold }}
-                              >
-                                {String(hIdx + 1).padStart(2, '0')}
-                              </span>
-                              <span className="font-semibold">{hl.value}</span>
-                              {hl.label && (
-                                <span className="ml-1 opacity-75">• {hl.label}</span>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      )}
-
-                      {(learningGoals || portfolioObjective) && (
-                        <div className="grid gap-4 sm:grid-cols-2">
-                          {learningGoals && (
-                            <div
-                              data-about-frame="true"
-                              className="rounded-xl border p-5"
-                              style={{
-                                backgroundColor: resolvedSurface,
-                                borderColor: resolvedLine,
-                              }}
-                            >
-                              <div
-                                className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wider"
-                                style={{ color: gold }}
-                              >
-                                <Target className="h-3.5 w-3.5" />
-                                <span>
-                                  {section.cardTitles?.learningGoals || 'Mục tiêu học tập'}
-                                </span>
-                              </div>
-                              <p className="text-sm leading-relaxed opacity-85">
-                                {learningGoals}
-                              </p>
-                            </div>
-                          )}
-                          {portfolioObjective && (
-                            <div
-                              data-about-frame="true"
-                              className="rounded-xl border p-5"
-                              style={{
-                                backgroundColor: resolvedSurface,
-                                borderColor: resolvedLine,
-                              }}
-                            >
-                              <div
-                                className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wider"
-                                style={{ color: gold }}
-                              >
-                                <Compass className="h-3.5 w-3.5" />
-                                <span>
-                                  {section.cardTitles?.portfolioObjective ||
-                                    'Mục tiêu Portfolio'}
-                                </span>
-                              </div>
-                              <p className="text-sm leading-relaxed opacity-85">
-                                {portfolioObjective}
-                              </p>
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              }
-
-              case 'projects': {
-                const uniqueCategories = Array.from(
-                  new Set(
-                    section.projects
-                      .map((p) => p.category?.trim())
-                      .filter((c): c is string => Boolean(c))
-                  )
-                );
-                const hasFilter = uniqueCategories.length > 1;
-                const filteredProjects =
-                  !hasFilter || activeCategory === 'Tất cả'
-                    ? section.projects
-                    : section.projects.filter(
-                        (p) => p.category?.trim() === activeCategory
-                      );
-
-                const featuredProject = filteredProjects[0] ?? null;
-                const otherProjects = filteredProjects.slice(1);
-
-                const renderProjectBadges = (proj: ProjectItem) => (
-                  <div className="mt-4 flex flex-wrap items-center gap-2">
-                    {proj.docxUrl && (
-                      <span
-                        className="inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-medium"
-                        style={{ borderColor: mixAlpha(gold, 40), color: gold }}
-                      >
-                        <FileText className="h-3 w-3" />
-                        DOCX
-                      </span>
-                    )}
-                    {proj.videoUrl && (
-                      <span
-                        className="inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-medium"
-                        style={{ borderColor: mixAlpha(shu, 55), color: resolvedText }}
-                      >
-                        <PlayCircle className="h-3 w-3" />
-                        Video
-                      </span>
-                    )}
-                    {proj.tags.slice(0, 3).map((tag, tIdx) => (
-                      <span
-                        key={tIdx}
-                        className="rounded-md border px-2.5 py-1 text-[11px] opacity-80"
-                        style={{ borderColor: resolvedLine }}
-                      >
-                        #{tag}
-                      </span>
-                    ))}
-                  </div>
-                );
-
-                const renderProjectMetrics = (proj: ProjectItem) =>
-                  proj.metrics && proj.metrics.length > 0 ? (
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {proj.metrics.slice(0, 2).map((m, mIdx) => (
-                        <span
-                          key={mIdx}
-                          className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs"
-                          style={{
-                            borderColor: mixAlpha(gold, 28),
-                            backgroundColor: mixAlpha(gold, 8),
-                          }}
-                        >
-                          <strong style={{ color: gold }}>{m.value}</strong>
-                          <span className="opacity-75">{m.label}</span>
-                        </span>
-                      ))}
-                    </div>
-                  ) : null;
-
-                return (
-                  <div>
-                    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-                      <div>
-                        <p
-                          className="text-sm font-semibold tracking-[0.2em]"
-                          style={{ color: shu }}
-                        >
-                          {meta.eyebrow}
-                        </p>
-                        <h2
-                          className="mt-2 text-3xl font-bold sm:text-4xl"
-                          style={{ fontFamily: secHeadingFont }}
-                        >
-                          {section.title}
-                        </h2>
-                      </div>
-                      <span className="font-mono text-xs tabular-nums" style={{ color: gold }}>
-                        [{filteredProjects.length} WORKS]
-                      </span>
-                    </div>
-
-                    {/* Interactive Category Filter Pills */}
-                    {hasFilter && (
-                      <div
-                        role="tablist"
-                        aria-label="Lọc dự án theo danh mục"
-                        className="mb-8 flex flex-wrap gap-2"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        {['Tất cả', ...uniqueCategories].map((cat) => {
-                          const isCatActive = activeCategory === cat;
-                          return (
-                            <button
-                              key={cat}
-                              type="button"
-                              role="tab"
-                              aria-selected={isCatActive}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setActiveCategory(cat);
-                              }}
-                              className="min-h-[38px] cursor-pointer rounded-full border px-4 py-1.5 text-xs font-semibold tracking-wider transition-colors"
-                              style={
-                                isCatActive
-                                  ? {
-                                      backgroundColor: shu,
-                                      borderColor: gold,
-                                      color: '#F5EFE6',
-                                    }
-                                  : {
-                                      backgroundColor: resolvedSurface,
-                                      borderColor: resolvedLine,
-                                      color: resolvedText,
-                                    }
-                              }
-                            >
-                              {cat}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-
-                    <div className="space-y-8">
-                      {featuredProject && (() => {
-                        const featuredCoverUrl = sanitizeImageUrl(featuredProject.media?.[0]?.url);
-                        return (
-                        <article
-                          data-project-card="true"
-                          data-project-id={featuredProject.id}
-                          role="button"
-                          tabIndex={0}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            openProjectModal(section.projects, featuredProject);
-                          }}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              openProjectModal(section.projects, featuredProject);
-                            }
-                          }}
-                          className="group grid cursor-pointer overflow-hidden rounded-2xl border transition-all duration-300 hover:-translate-y-1 lg:grid-cols-12"
-                          style={{
-                            backgroundColor: resolvedSurface,
-                            borderColor: mixAlpha(gold, 34),
-                            boxShadow: `0 20px 50px -25px ${mixAlpha(shu, 35)}`,
-                          }}
-                        >
-                          {featuredCoverUrl && (
-                            <div className="aspect-[16/10] overflow-hidden bg-black lg:col-span-7 lg:aspect-auto lg:min-h-[340px]">
-                              <img
-                                src={featuredCoverUrl}
-                                alt={featuredProject.title}
-                                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                              />
-                            </div>
-                          )}
-                          <div
-                            className={`flex flex-col justify-between p-6 sm:p-8 ${
-                              featuredCoverUrl
-                                ? 'lg:col-span-5'
-                                : 'lg:col-span-12'
-                            }`}
-                          >
-                            <div className="space-y-3">
-                              <div
-                                className="flex items-center justify-between gap-2 font-mono text-xs"
-                                style={{ color: gold }}
-                              >
-                                <span className="truncate">
-                                  案件 01 • {featuredProject.category || 'FEATURED'}
-                                </span>
-                                <ArrowUpRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                              </div>
-                              <h3
-                                className="text-2xl font-bold"
-                                style={{ fontFamily: secHeadingFont }}
-                              >
-                                {featuredProject.title}
-                              </h3>
-                              <p className="text-sm leading-relaxed opacity-80">
-                                {featuredProject.summary}
-                              </p>
-                              {renderProjectMetrics(featuredProject)}
-                            </div>
-                            {renderProjectBadges(featuredProject)}
-                          </div>
-                        </article>
-                        );
-                      })()}
-
-                      {otherProjects.length > 0 && (
-                        <div className="grid gap-7 md:grid-cols-2">
-                          {otherProjects.map((proj, pIdx) => {
-                            const coverUrl = sanitizeImageUrl(proj.media?.[0]?.url);
-                            return (
-                              <article
-                                key={proj.id}
-                                data-project-card="true"
-                                data-project-id={proj.id}
-                                role="button"
-                                tabIndex={0}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  openProjectModal(section.projects, proj);
-                                }}
-                                onKeyDown={(e) => {
-                                  if (e.key === 'Enter' || e.key === ' ') {
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                    openProjectModal(section.projects, proj);
-                                  }
-                                }}
-                                className="group flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border transition-all duration-300 hover:-translate-y-1"
-                                style={{
-                                  backgroundColor: resolvedSurface,
-                                  borderColor: resolvedLine,
-                                }}
-                              >
-                                <div>
-                                  {coverUrl && (
+                              <AtelierStaggerItem className="group flex h-full min-w-0 flex-col justify-between border-t border-[#E8DFCC]/15 py-5 transition-colors duration-300 hover:border-[#C9A456]/55 sm:py-6">
+                                <div className="flex min-w-0 items-start justify-between gap-3">
+                                  <span className="at-meta text-[#C9A456]">
+                                    {category.name}
+                                  </span>
+                                  <span aria-hidden="true" className="text-[9px] text-[#C2311F]">
+                                    ◆
+                                  </span>
+                                </div>
+                                <h3 className="at-body mt-3 break-words text-base leading-snug text-[#E8DFCC] sm:text-lg">
+                                  {skill.name}
+                                </h3>
+                                {typeof skill.level === 'number' && (
+                                  <div
+                                    className="mt-4 h-px w-full bg-[#E8DFCC]/10"
+                                    aria-label={`Mức độ ${skill.level}%`}
+                                  >
                                     <div
-                                      className="aspect-[16/10] w-full overflow-hidden border-b bg-black"
-                                      style={{ borderColor: resolvedLine }}
-                                    >
-                                      <img
-                                        src={coverUrl}
-                                        alt={proj.title}
-                                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                      />
-                                    </div>
-                                  )}
-                                  <div className="space-y-3 p-6">
-                                    <div
-                                      className="flex items-center justify-between gap-2 font-mono text-xs"
-                                      style={{ color: gold }}
-                                    >
-                                      <span className="truncate">
-                                        案件 {String(pIdx + 2).padStart(2, '0')}
-                                        {proj.category ? ` • ${proj.category}` : ''}
-                                      </span>
-                                      <ArrowUpRight className="h-4 w-4 shrink-0" />
-                                    </div>
-                                    <h3
-                                      className="text-xl font-bold"
-                                      style={{ fontFamily: secHeadingFont }}
-                                    >
-                                      {proj.title}
-                                    </h3>
-                                    <p className="line-clamp-2 text-sm opacity-80">
-                                      {proj.summary}
-                                    </p>
-                                    {renderProjectMetrics(proj)}
+                                      className="h-px bg-[#C9A456]"
+                                      style={{ width: `${Math.min(100, Math.max(0, skill.level))}%` }}
+                                    />
                                   </div>
-                                </div>
-                                <div className="px-6 pb-6">
-                                  {renderProjectBadges(proj)}
-                                </div>
-                              </article>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              }
-
-              case 'skills': {
-                const visibleCategories = getVisibleSkillCategories(section);
-                return (
-                  <div className="space-y-8">
-                    <div>
-                      <p
-                        className="text-sm font-semibold tracking-[0.2em]"
-                        style={{ color: shu }}
-                      >
-                        {meta.eyebrow}
-                      </p>
-                      <h2
-                        className="mt-2 text-3xl font-bold sm:text-4xl"
-                        style={{ fontFamily: secHeadingFont }}
-                      >
-                        {section.title}
-                      </h2>
-                    </div>
-
-                    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                      {visibleCategories.map(({ category: cat, index: cIdx }) => (
-                        <div
-                          key={cIdx}
-                          className="surface-block rounded-2xl border p-6"
-                          style={{
-                            backgroundColor: resolvedSurface,
-                            borderColor: resolvedLine,
-                          }}
-                        >
-                          <h3
-                            className="mb-4 text-xs font-bold uppercase tracking-wider"
-                            style={{ color: gold }}
-                          >
-                            {cat.name}
-                          </h3>
-                          <div className="flex flex-wrap gap-2">
-                            {cat.skills.map((item, iIdx) => (
-                              <span
-                                key={iIdx}
-                                className="rounded-full border px-3 py-1 text-xs font-medium"
-                                style={{
-                                  borderColor: resolvedLine,
-                                  backgroundColor: mixAlpha(ink, 45),
-                                }}
-                              >
-                                {item.name}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                );
-              }
-
-              case 'experience': {
-                return (
-                  <div className="space-y-6">
-                    <div>
-                      <p
-                        className="text-sm font-semibold tracking-[0.2em]"
-                        style={{ color: shu }}
-                      >
-                        {meta.eyebrow}
-                      </p>
-                      <h2
-                        className="mt-2 text-3xl font-bold sm:text-4xl"
-                        style={{ fontFamily: secHeadingFont }}
-                      >
-                        {section.title}
-                      </h2>
-                    </div>
-
-                    <div className="grid gap-4 md:grid-cols-2">
-                      {section.items.map((item, eIdx) => (
-                        <div
-                          key={item.id || eIdx}
-                          className="surface-block rounded-2xl border p-5"
-                          style={{
-                            backgroundColor: resolvedSurface,
-                            borderColor: resolvedLine,
-                          }}
-                        >
-                          <div className="flex flex-wrap items-baseline justify-between gap-2">
-                            <h3 className="text-base font-bold">{item.role}</h3>
-                            <span className="font-mono text-xs" style={{ color: gold }}>
-                              {item.period}
-                            </span>
-                          </div>
-                          <p className="mt-1 text-xs font-medium opacity-75">
-                            {item.organization}
-                          </p>
-                          {item.description && (
-                            <p className="mt-3 text-sm leading-relaxed opacity-85">
-                              {item.description}
-                            </p>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                );
-              }
-
-              case 'education': {
-                return (
-                  <div className="space-y-6">
-                    <div>
-                      <p
-                        className="text-sm font-semibold tracking-[0.2em]"
-                        style={{ color: shu }}
-                      >
-                        {meta.eyebrow}
-                      </p>
-                      <h2
-                        className="mt-2 text-3xl font-bold sm:text-4xl"
-                        style={{ fontFamily: secHeadingFont }}
-                      >
-                        {section.title}
-                      </h2>
-                    </div>
-
-                    <div className="grid gap-4 md:grid-cols-2">
-                      {section.items.map((item, edIdx) => (
-                        <div
-                          key={edIdx}
-                          className="surface-block rounded-2xl border p-5"
-                          style={{
-                            backgroundColor: resolvedSurface,
-                            borderColor: resolvedLine,
-                          }}
-                        >
-                          <div className="flex flex-wrap items-baseline justify-between gap-2">
-                            <h3 className="text-base font-bold">{item.degree}</h3>
-                            <span className="font-mono text-xs" style={{ color: gold }}>
-                              {item.period}
-                            </span>
-                          </div>
-                          <p className="mt-1 text-xs font-medium opacity-75">
-                            {item.school}
-                            {item.gpaOrHonors ? ` · ${item.gpaOrHonors}` : ''}
-                          </p>
-                          {item.details && (
-                            <p className="mt-3 text-sm leading-relaxed opacity-85">
-                              {item.details}
-                            </p>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                );
-              }
-
-              case 'contact': {
-                const conclusion = section.conclusion;
-                const conclusionConfig = conclusion ?? DEFAULT_CONCLUSION_CONFIG;
-                const showConclusion = Boolean(conclusion);
-                const reflection = section.personalReflection;
-                const courseInfo = section.courseInfo;
-
-                return (
-                  <div className="space-y-10">
-                    {showConclusion && (
-                      <div
-                        id={isFirstOfType ? 'conclusion' : undefined}
-                        className="rounded-2xl border p-6 sm:p-8"
-                        style={{
-                          backgroundColor: resolvedSurface,
-                          borderColor: mixAlpha(gold, 30),
-                        }}
-                      >
-                        <div className="mb-6 flex items-end justify-between gap-4">
-                          <div>
-                            <p
-                              className="text-xs font-bold uppercase tracking-[0.2em]"
-                              style={{ color: gold }}
-                            >
-                              {conclusionConfig.eyebrow}
-                            </p>
-                            <h3
-                              className="mt-2 text-2xl font-bold sm:text-3xl"
-                              style={{ fontFamily: secHeadingFont }}
-                            >
-                              {conclusionConfig.title}
-                            </h3>
-                          </div>
-                          <BookOpen className="h-5 w-5 shrink-0" style={{ color: gold }} />
-                        </div>
-
-                        {conclusionConfig.cards.length > 0 && (
-                          <div className="grid gap-4 md:grid-cols-3">
-                            {conclusionConfig.cards.map((card) => (
-                              <div
-                                key={card.id}
-                                className="rounded-xl border p-4"
-                                style={{ borderColor: resolvedLine }}
-                              >
-                                <span className="font-mono text-xs" style={{ color: gold }}>
-                                  {card.number}
-                                </span>
-                                <h4 className="mt-1 text-sm font-bold">{card.title}</h4>
-                                {card.body && (
-                                  <p className="mt-2 text-xs leading-relaxed opacity-85">
-                                    {card.body}
-                                  </p>
                                 )}
-                                {card.bullets.length > 0 && (
-                                  <ul className="mt-2 space-y-1 text-xs opacity-85">
-                                    {card.bullets.map((b, bIdx) => (
-                                      <li key={bIdx}>• {b}</li>
-                                    ))}
-                                  </ul>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        )}
+                              </AtelierStaggerItem>
+                            </div>
+                          )),
+                      )
+                    : [],
+                )}
+              </AtelierStagger>
+            ) : (
+              <p role="status" className="at-body border-y border-[#E8DFCC]/15 py-8 text-[#B9AD98]">
+                Chưa có kỹ năng được thêm vào hồ sơ.
+              </p>
+            )}
+          </div>
+        </section>
 
-                        {conclusionConfig.closingNote && (
-                          <p
-                            className="mt-5 border-t pt-4 text-xs opacity-80"
-                            style={{ borderColor: resolvedLine }}
-                          >
-                            {conclusionConfig.closingNote}
-                          </p>
-                        )}
-                      </div>
-                    )}
+        {educationSection}
 
-                    <div
-                      id={!showConclusion && isFirstOfType ? 'conclusion' : undefined}
-                      className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center"
-                    >
-                      <div className="space-y-2">
-                        <p
-                          className="text-sm font-semibold tracking-[0.2em]"
-                          style={{ color: shu }}
-                        >
-                          {meta.eyebrow}
+        <section
+          id="projects"
+          data-section-type="projects"
+          data-section-index={sectionIndexFor('projects')}
+          className="at-section relative border-t border-[#E8DFCC]/[0.12] py-24 md:py-32"
+        >
+          {renderSectionHeading(
+            '肆',
+            '目次',
+            'Bài tập thực hành',
+            `04 / Mục lục · ${projectEntries.length} bài`,
+          )}
+          {sections
+            .map((section, index) =>
+              section.type === 'projects'
+                ? renderEditableSection(
+                    section,
+                    index,
+                    section.subtitle ? (
+                      <AtelierReveal className="mx-auto mb-8 w-full max-w-[1280px] px-6 md:px-12">
+                        <p className="at-body max-w-3xl text-base leading-relaxed text-[#B9AD98] sm:text-lg">
+                          {section.subtitle}
                         </p>
-                        <h2
-                          className="text-2xl font-bold sm:text-3xl"
-                          style={{ fontFamily: secHeadingFont }}
-                        >
-                          {section.title || 'Liên hệ hợp tác'}
-                        </h2>
-                        {section.subtitle && (
-                          <p className="max-w-lg text-sm opacity-80">{section.subtitle}</p>
-                        )}
+                      </AtelierReveal>
+                    ) : null,
+                  )
+                : null,
+            )
+            .filter(Boolean)}
+
+          <div className="mx-auto w-full max-w-[1280px] px-6 md:px-12">
+            <AtelierStagger className="border-t border-[#C9A456]/40">
+              {projectEntries.map((entry, index) => {
+                const { project } = entry;
+                const media = project.media?.[0];
+                const imageUrl = sanitizeImageUrl(media?.url);
+                return (
+                  <AtelierStaggerItem
+                    key={`${entry.sectionIndex}-${project.id}`}
+                    className="at-project-row group relative border-b border-[#E8DFCC]/15"
+                  >
+                    <article
+                      data-project-card="true"
+                      data-project-id={project.id}
+                      data-section-type="projects"
+                      data-section-index={entry.sectionIndex}
+                      onClick={() => selectEditableSection(entry.sectionIndex)}
+                      className="grid min-w-0 grid-cols-[2.4rem_minmax(0,1fr)] items-center gap-3 py-5 sm:grid-cols-[3.5rem_minmax(0,1fr)_6rem] sm:gap-5 sm:py-7 lg:grid-cols-[4.5rem_minmax(0,1fr)_9rem] lg:gap-7"
+                    >
+                      <div className="at-kanji self-start pt-1 text-xl text-[#C9A456] sm:text-2xl">
+                        {getDaiji(index)}
                       </div>
 
-                      <div className="flex flex-wrap gap-3">
-                        {safeEmailHref && email && (
-                          <a
-                            href={safeEmailHref}
-                            className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#F5EFE6]"
-                            style={{
-                              background: `radial-gradient(circle at 40% 35%, ${shu}, #8E1F13)`,
-                            }}
-                          >
-                            <Mail className="h-3.5 w-3.5" />
-                            {email}
-                          </a>
-                        )}
-                        {socials.map((link, sIdx) => {
-                          const href = sanitizeHref(link.url);
-                          if (!href) return null;
-                          return (
-                            <a
-                              key={sIdx}
-                              href={href}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2.5 text-xs font-semibold transition-colors hover:bg-white/5"
-                              style={{ borderColor: mixAlpha(gold, 45), color: gold }}
-                            >
-                              {link.platform}
-                              <ExternalLink className="h-3.5 w-3.5" />
-                            </a>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    {reflection &&
-                      (reflection.experienceAndFeeling ||
-                        reflection.knowledgeAndSkills ||
-                        reflection.keyTakeawaysAndChallenges) && (
-                        <div className="grid gap-4 sm:grid-cols-3">
-                          {reflection.experienceAndFeeling && (
-                            <div
-                              className="rounded-xl border p-4 text-xs leading-relaxed"
-                              style={{ backgroundColor: resolvedSurface, borderColor: resolvedLine }}
-                            >
-                              <p className="mb-1 font-bold uppercase tracking-wider" style={{ color: gold }}>
-                                Trải nghiệm
-                              </p>
-                              <p className="opacity-85">{reflection.experienceAndFeeling}</p>
-                            </div>
-                          )}
-                          {reflection.knowledgeAndSkills && (
-                            <div
-                              className="rounded-xl border p-4 text-xs leading-relaxed"
-                              style={{ backgroundColor: resolvedSurface, borderColor: resolvedLine }}
-                            >
-                              <p className="mb-1 font-bold uppercase tracking-wider" style={{ color: gold }}>
-                                Kiến thức &amp; Kỹ năng
-                              </p>
-                              <p className="opacity-85">{reflection.knowledgeAndSkills}</p>
-                            </div>
-                          )}
-                          {reflection.keyTakeawaysAndChallenges && (
-                            <div
-                              className="rounded-xl border p-4 text-xs leading-relaxed"
-                              style={{ backgroundColor: resolvedSurface, borderColor: resolvedLine }}
-                            >
-                              <p className="mb-1 font-bold uppercase tracking-wider" style={{ color: gold }}>
-                                Tâm đắc &amp; Thách thức
-                              </p>
-                              <p className="opacity-85">
-                                {reflection.keyTakeawaysAndChallenges}
-                              </p>
-                            </div>
-                          )}
-                        </div>
-                      )}
-
-                    {courseInfo && (
-                      <div
-                        className="flex flex-wrap items-center justify-between gap-2 border-t pt-5 text-xs opacity-75"
-                        style={{ borderColor: resolvedLine }}
+                      <button
+                        type="button"
+                        onClick={() => openProject(index)}
+                        aria-label={`Mở chi tiết bài tập ${project.title}`}
+                        className="at-action min-w-0 text-left"
                       >
-                        <span className="font-semibold" style={{ color: gold }}>
-                          {courseInfo.studentName || displayName}
+                        <span className="at-meta flex flex-wrap items-center gap-x-3 gap-y-1 text-[#C9A456]">
+                          <span>CHAPTER / {String(index + 1).padStart(2, '0')}</span>
+                          {project.category && (
+                            <span className="text-[#B9AD98]">{project.category}</span>
+                          )}
                         </span>
-                        <span>
-                          {[courseInfo.courseCode, courseInfo.courseName, courseInfo.institution]
-                            .filter(Boolean)
-                            .join(' · ')}
+                        <span className="at-heading mt-2 block break-words text-xl text-[#E8DFCC] group-hover:text-[#ECD49A] sm:text-2xl lg:text-3xl">
+                          {project.title}
                         </span>
-                      </div>
-                    )}
-                  </div>
-                );
-              }
-            }
-          };
+                        {project.chapterTitle && (
+                          <span className="at-meta mt-2 block break-words text-[#B9AD98]">
+                            {project.chapterTitle}
+                            {project.exerciseNumber ? ` / ${project.exerciseNumber}` : ''}
+                          </span>
+                        )}
+                        {(project.summary || project.assignmentBrief) && (
+                          <span className="at-body mt-2 line-clamp-2 block max-w-3xl break-words text-sm leading-relaxed text-[#B9AD98] sm:mt-3 sm:text-base">
+                            {project.summary || project.assignmentBrief}
+                          </span>
+                        )}
+                        <span className="at-meta mt-3 inline-flex items-center gap-2 text-[#C9A456]">
+                          Xem bài tập <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={1.5} />
+                        </span>
+                      </button>
 
-          return (
-            <section
-              key={`${section.type}-${idx}`}
-              id={isFirstOfType ? section.type : `sa-sec-${idx}`}
-              data-sa-section-idx={idx}
-              data-section-type={section.type}
-              data-section-motif={section.motif ?? 'none'}
-              data-section-custom-background={section.backgroundColor ? 'true' : 'false'}
-              data-section-custom-surface={section.surfaceColor ? 'true' : 'false'}
-              data-section-custom-heading-color={section.headingColor ? 'true' : 'false'}
-              data-section-custom-text-color={section.textColor ? 'true' : 'false'}
-              style={sectionStyle}
-              onClick={(e) => {
-                if (editable && onSelectSection) {
-                  e.stopPropagation();
-                  onSelectSection(idx);
-                }
-              }}
-              className={wrapperClass}
-            >
-              {section.motif && section.motif !== 'none' && (
-                <SectionMotif
-                  presetId={section.motif}
-                  primaryColor={section.accentColor ?? gold}
-                  opacity={0.18}
-                  className="absolute inset-0"
-                />
-              )}
-              <div className="relative z-10">{renderInner()}</div>
-              {renderSectionTags()}
-            </section>
-          );
-        })}
+                      <div className="at-project-thumbnail relative z-10 hidden w-full min-w-0 border border-[#C9A456]/25 bg-[#1D120D] p-1 sm:block sm:p-1.5">
+                        {media && imageUrl ? (
+                          <MediaFrame
+                            media={{ ...media, url: imageUrl }}
+                            variant="rounded-card"
+                            aspectClass="aspect-[4/3] w-full"
+                            radiusClass="rounded-none"
+                            primaryColor={palette.vermilion}
+                            secondaryColor={palette.gold}
+                            surfaceColor={palette.ember}
+                            editable={editable}
+                            isGenerating={generatingProjectId === project.id}
+                            compactBadge
+                            className="border-0 shadow-none"
+                            onRegenerateAiImage={
+                              onRegenerateProjectImage
+                                ? () => onRegenerateProjectImage(project.id)
+                                : undefined
+                            }
+                            onSwitchToDocx={
+                              onSwitchProjectImageSource
+                                ? () => onSwitchProjectImageSource(project.id, 'docx')
+                                : undefined
+                            }
+                          />
+                        ) : (
+                          <div className="flex aspect-[4/3] w-full items-center justify-center text-[#C9A456]">
+                            <FileText aria-hidden="true" className="h-5 w-5" strokeWidth={1.5} />
+                          </div>
+                        )}
+                      </div>
+                    </article>
+                  </AtelierStaggerItem>
+                );
+              })}
+            </AtelierStagger>
+            {projectEntries.length === 0 && (
+              <p role="status" className="at-body border-b border-[#E8DFCC]/15 py-8 text-[#B9AD98]">
+                Chưa có bài tập thực hành trong hồ sơ này.
+              </p>
+            )}
+          </div>
+        </section>
+
+        <section
+          id="contact"
+          data-section-type="contact"
+          data-section-index={sectionIndexFor('contact')}
+          onClick={() => selectEditableSection(sectionIndexFor('contact'))}
+          className="at-section mx-auto mt-16 w-full max-w-[1280px] border-t border-[#E8DFCC]/[0.12] px-6 py-24 md:mt-20 md:px-12 md:py-32"
+        >
+            <div className="grid gap-8 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+              <div>
+                <p className="at-meta text-[#C9A456]">縁 / Kết nối</p>
+                <h2 className="at-heading mt-3 break-words text-4xl text-[#E8DFCC] sm:text-6xl">
+                  Cảm ơn bạn đã ghé thăm.
+                </h2>
+                {contactSection?.subtitle && (
+                  <p className="at-body mt-4 max-w-2xl text-base leading-relaxed text-[#B9AD98] sm:text-lg">
+                    {contactSection.subtitle}
+                  </p>
+                )}
+              </div>
+              <div className="flex flex-col items-start gap-3 sm:items-end">
+                {aboutSection?.contactInfo?.email && (
+                  <a
+                    href={sanitizeHref(`mailto:${aboutSection.contactInfo.email}`)}
+                    className="at-action inline-flex min-h-11 max-w-full items-center gap-2 border-b border-[#C9A456]/55 pb-2 text-sm text-[#ECD49A] hover:text-[#E8DFCC]"
+                  >
+                    <Mail aria-hidden="true" className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+                    <span className="break-all">{aboutSection.contactInfo.email}</span>
+                  </a>
+                )}
+                {aboutSection?.contactInfo?.location && (
+                  <span className="at-body inline-flex items-center gap-2 text-sm text-[#B9AD98]">
+                    <MapPin aria-hidden="true" className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+                    {aboutSection.contactInfo.location}
+                  </span>
+                )}
+                {aboutSection?.contactInfo?.website &&
+                  sanitizeHref(aboutSection.contactInfo.website) && (
+                    <a
+                      href={sanitizeHref(aboutSection.contactInfo.website)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="at-action inline-flex min-h-11 items-center gap-2 text-sm text-[#B9AD98] hover:text-[#E8DFCC]"
+                    >
+                      <ExternalLink aria-hidden="true" className="h-4 w-4" strokeWidth={1.5} />
+                      Liên kết cá nhân
+                    </a>
+                  )}
+              </div>
+            </div>
+
+            {aboutSection?.contactInfo?.socials?.length ? (
+              <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 border-t border-[#E8DFCC]/10 pt-5">
+                {aboutSection.contactInfo.socials.map((social, index) => {
+                  const href = sanitizeHref(social.url);
+                  if (!href) return null;
+                  return (
+                    <a
+                      key={`${social.platform}-${index}`}
+                      href={href}
+                      target={href.startsWith('http') ? '_blank' : undefined}
+                      rel={href.startsWith('http') ? 'noreferrer' : undefined}
+                      className="at-action inline-flex min-h-10 items-center gap-2 text-xs text-[#B9AD98] hover:text-[#ECD49A]"
+                    >
+                      {social.platform}
+                      <ArrowUpRight aria-hidden="true" className="h-3 w-3" strokeWidth={1.5} />
+                    </a>
+                  );
+                })}
+              </div>
+            ) : null}
+        </section>
       </main>
+
+      <footer className="relative z-20 border-t border-[#E8DFCC]/10 px-6 py-6 md:px-12">
+        <div className="mx-auto flex w-full max-w-[1280px] flex-wrap items-center justify-between gap-4">
+          <p className="at-meta text-[#B9AD98]">
+            {displayName} <span className="px-2 text-[#C2311F]">◆</span> PORTFOLIO / 学習記録
+          </p>
+          <a
+            href="#hero"
+            onClick={(event) => {
+              event.preventDefault();
+              jumpToSection('hero', 'hero');
+            }}
+            className="at-action inline-flex min-h-10 items-center gap-2 text-xs text-[#C9A456] hover:text-[#E8DFCC]"
+          >
+            Về đầu trang <ArrowDown aria-hidden="true" className="h-3.5 w-3.5 rotate-180" strokeWidth={1.5} />
+          </a>
+        </div>
+      </footer>
 
       {selectedProject && (
         <AssignmentDetailModal
           project={selectedProject}
           allProjects={modalProjects}
           currentIndex={selectedProjectIndex}
-          onNavigateProject={(nextProj, nextIdx) => {
-            setSelectedProject(nextProj);
-            setSelectedProjectIndex(nextIdx);
+          onNavigateProject={(project, index) => {
+            setSelectedProject(project);
+            setSelectedProjectIndex(index);
           }}
           theme={theme}
           onClose={() => setSelectedProject(null)}

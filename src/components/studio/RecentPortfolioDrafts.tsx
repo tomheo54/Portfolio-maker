@@ -132,6 +132,7 @@ export function RecentPortfolioDrafts() {
   const [showAllSaved, setShowAllSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pendingDraft, setPendingDraft] = useState<PortfolioDraftRecord | null>(null);
+  const [pendingSavedPortfolio, setPendingSavedPortfolio] = useState<PortfolioDocument | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [editingDraftId, setEditingDraftId] = useState<string | null>(null);
@@ -273,6 +274,44 @@ export function RecentPortfolioDrafts() {
       setPendingDraft(null);
     } catch (deleteError) {
       setError(deleteError instanceof Error ? deleteError.message : 'Không xóa được bản nháp.');
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const removeSavedPortfolio = async () => {
+    if (!pendingSavedPortfolio) return;
+    const portfolio = pendingSavedPortfolio;
+    setDeleting(true);
+    try {
+      const response = await fetch(
+        `/api/portfolios?slug=${encodeURIComponent(portfolio.slug)}`,
+        { method: 'DELETE' },
+      );
+      if (!response.ok) {
+        const payload = await response.json().catch(() => null);
+        throw new Error(payload?.error || 'Không xóa được portfolio trên server.');
+      }
+
+      const matchingDrafts = drafts.filter(
+        (draft) => draft.id === portfolio.slug || draft.document.slug === portfolio.slug,
+      );
+      await Promise.all(matchingDrafts.map((draft) => deletePortfolioDraft(draft.id)));
+
+      setSavedPortfolios((current) =>
+        current.filter((item) => item.slug !== portfolio.slug),
+      );
+      setDrafts((current) =>
+        current.filter(
+          (draft) => draft.id !== portfolio.slug && draft.document.slug !== portfolio.slug,
+        ),
+      );
+      setError(null);
+      setPendingSavedPortfolio(null);
+      setFeedbackMessage(`Đã xóa "${portfolio.profileOwner?.fullName || portfolio.seo?.title || portfolio.slug}" khỏi server và máy này.`);
+      setTimeout(() => setFeedbackMessage(null), 4000);
+    } catch (deleteError) {
+      setError(deleteError instanceof Error ? deleteError.message : 'Không xóa được portfolio.');
     } finally {
       setDeleting(false);
     }
@@ -612,14 +651,25 @@ export function RecentPortfolioDrafts() {
                         <span>Mở chỉnh sửa</span>
                         <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
-                      <Link
-                        href={`/${item.slug}`}
-                        target="_blank"
-                        className="inline-flex items-center gap-1 text-[11px] text-stone-400 transition hover:text-stone-700"
-                      >
-                        <span>Xem trang</span>
-                        <ExternalLink className="h-3 w-3" />
-                      </Link>
+                      <div className="flex items-center gap-2">
+                        <Link
+                          href={`/${item.slug}`}
+                          target="_blank"
+                          className="inline-flex items-center gap-1 text-[11px] text-stone-400 transition hover:text-stone-700"
+                        >
+                          <span>Xem trang</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => setPendingSavedPortfolio(item)}
+                          className="rounded-lg p-1.5 text-stone-400 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
+                          title="Xóa khỏi server và máy này"
+                          aria-label={`Xóa portfolio ${displayName} khỏi server và máy này`}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     </div>
                   </article>
                 );
@@ -634,6 +684,17 @@ export function RecentPortfolioDrafts() {
           busy={deleting}
           onCancel={() => setPendingDraft(null)}
           onConfirm={() => void removeDraft()}
+        />
+      )}
+      {pendingSavedPortfolio && (
+        <DraftDeleteConfirmation
+          draftName={pendingSavedPortfolio.profileOwner?.fullName || pendingSavedPortfolio.seo?.title || pendingSavedPortfolio.slug}
+          title="Xóa portfolio đã xuất bản?"
+          description={`Portfolio “${pendingSavedPortfolio.profileOwner?.fullName || pendingSavedPortfolio.seo?.title || pendingSavedPortfolio.slug}” sẽ bị xóa khỏi server và khỏi máy này, bao gồm bản nháp trùng slug nếu có. Không thể hoàn tác.`}
+          confirmLabel="Xóa vĩnh viễn"
+          busy={deleting}
+          onCancel={() => setPendingSavedPortfolio(null)}
+          onConfirm={() => void removeSavedPortfolio()}
         />
       )}
     </section>

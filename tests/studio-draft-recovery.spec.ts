@@ -43,7 +43,7 @@ test("saved projects stay unique, can be renamed, and use an in-app deletion con
   await page.goto("/", { waitUntil: "networkidle" });
   const draftCard = page.locator("article").filter({ has: page.getByRole("button", { name: /^Xóa bản nháp / }) }).first();
   await expect(draftCard).toBeVisible();
-  const draftHref = await draftCard.getByRole("link").getAttribute("href");
+  const draftHref = await draftCard.locator('a[title^="Mở Studio"]').getAttribute("href");
   if (!draftHref) throw new Error("Saved draft card is missing its Studio link.");
   await expect(page.locator("article").filter({ has: page.locator(`a[href="${draftHref}"]`) })).toHaveCount(1);
 
@@ -52,7 +52,7 @@ test("saved projects stay unique, can be renamed, and use an in-app deletion con
   await page.getByRole("textbox", { name: "Tên dự án" }).fill("Portfolio thử nghiệm");
   await page.getByRole("button", { name: "Lưu tên dự án" }).click();
   await expect(draftCard).toContainText("Portfolio thử nghiệm");
-  await expect(draftCard).toContainText("Nháp");
+  await expect(draftCard).toContainText("Bản nháp");
 
   await page.getByRole("link", { name: /Portfolio thử nghiệm/ }).click();
   await expect(page.getByRole("combobox", { name: "Chọn bộ Template" })).toBeVisible();

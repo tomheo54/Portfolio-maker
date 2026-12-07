@@ -15,11 +15,14 @@ export function DecorationLayer({
   primaryColor = '#A96B54',
   secondaryColor = '#304254',
 }: DecorationLayerProps) {
-  if (!decorations || decorations.length === 0) return null;
+  const visibleDecorations = (decorations ?? []).filter(
+    (dec) => !(dec.label ?? '').toLowerCase().includes('sư phạm âm nhạc'),
+  );
+  if (visibleDecorations.length === 0) return null;
 
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-      {decorations.map((dec) => {
+      {visibleDecorations.map((dec) => {
         const style: React.CSSProperties = {
           top: dec.position.top,
           left: dec.position.left,

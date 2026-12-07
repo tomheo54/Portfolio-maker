@@ -19,11 +19,13 @@ const TMP_PORTFOLIOS_DIR = path.join(os.tmpdir(), 'portfolios');
 
 // In-memory cache for serverless runtime (survives requests within the instance)
 const memoryPortfolios = new Map<string, PortfolioDocument>();
+const deletedPortfolioSlugs = new Set<string>();
 
 export function savePortfolioDocument(doc: PortfolioDocument): PortfolioDocument {
   const parsed = PortfolioDocumentSchema.parse(doc);
   const safeSlug = sanitizeSlug(parsed.slug);
   const finalDoc: PortfolioDocument = { ...parsed, slug: safeSlug };
+  deletedPortfolioSlugs.delete(safeSlug);
 
   // 1. Luôn lưu vào in-memory map
   memoryPortfolios.set(safeSlug, finalDoc);
@@ -55,6 +57,7 @@ export function savePortfolioDocument(doc: PortfolioDocument): PortfolioDocument
 
 export function getPortfolioBySlug(slug: string): PortfolioDocument | null {
   const safeSlug = sanitizeSlug(slug);
+  if (deletedPortfolioSlugs.has(safeSlug)) return null;
 
   // 1. Kiểm tra memory cache trước
   if (memoryPortfolios.has(safeSlug)) {
@@ -102,10 +105,10 @@ export function getPortfolioBySlug(slug: string): PortfolioDocument | null {
 export function listSavedPortfolios(): PortfolioDocument[] {
   const map = new Map<string, PortfolioDocument>();
   const sample = PortfolioDocumentSchema.parse(completedPortfolioSample);
-  map.set(sample.slug, sample);
+  if (!deletedPortfolioSlugs.has(sample.slug)) map.set(sample.slug, sample);
 
   for (const presetDoc of ALL_CANVA_CREATIVE_DOCUMENTS) {
-    if (!map.has(presetDoc.slug)) {
+    if (!deletedPortfolioSlugs.has(presetDoc.slug) && !map.has(presetDoc.slug)) {
       map.set(presetDoc.slug, presetDoc);
     }
   }
@@ -118,7 +121,7 @@ export function listSavedPortfolios(): PortfolioDocument[] {
           fs.readFileSync(path.join(PORTFOLIOS_DATA_DIR, file), 'utf-8')
         );
         const doc = PortfolioDocumentSchema.parse(raw);
-        map.set(doc.slug, doc);
+        if (!deletedPortfolioSlugs.has(doc.slug)) map.set(doc.slug, doc);
       } catch {
         // Ignore malformed files
       }
@@ -127,8 +130,36 @@ export function listSavedPortfolios(): PortfolioDocument[] {
 
   // Bổ sung các portfolio từ memory
   memoryPortfolios.forEach((doc, s) => {
-    map.set(s, doc);
+    if (!deletedPortfolioSlugs.has(s)) map.set(s, doc);
   });
 
   return Array.from(map.values());
+}
+
+export function deletePortfolioDocument(slug: string): boolean {
+  const safeSlug = sanitizeSlug(slug);
+  memoryPortfolios.delete(safeSlug);
+  deletedPortfolioSlugs.add(safeSlug);
+
+  let deleted = false;
+  const filePath = path.join(PORTFOLIOS_DATA_DIR, `${safeSlug}.json`);
+  if (fs.existsSync(filePath)) {
+    fs.unlinkSync(filePath);
+    deleted = true;
+  }
+
+  const tmpPath = path.join(TMP_PORTFOLIOS_DIR, `${safeSlug}.json`);
+  if (fs.existsSync(tmpPath)) {
+    fs.unlinkSync(tmpPath);
+    deleted = true;
+  }
+
+  return deleted || getBuiltInPortfolioSlugs().has(safeSlug);
+}
+
+function getBuiltInPortfolioSlugs(): Set<string> {
+  const slugs = new Set<string>();
+  slugs.add(PortfolioDocumentSchema.parse(completedPortfolioSample).slug);
+  for (const presetDoc of ALL_CANVA_CREATIVE_DOCUMENTS) slugs.add(presetDoc.slug);
+  return slugs;
 }

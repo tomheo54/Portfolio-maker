@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { PortfolioDocument } from '@/schema/portfolio.schema';
-import type { ViewportMode } from '@/store/usePortfolioStore';
+import { usePortfolioStore, type ViewportMode } from '@/store/usePortfolioStore';
 
 const PREVIEW_VIEWPORTS: Record<
   ViewportMode,
@@ -30,9 +30,12 @@ export function StudioPortfolioPreview({
 }: StudioPortfolioPreviewProps) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
-  const latestStateRef = useRef({ document, activeSectionIndex });
+  const selectedProjectId = usePortfolioStore((state) => state.selectedProjectId);
+  const pendingScrollProjectIdRef = useRef<string | null>(null);
+  const previousSelectedProjectIdRef = useRef(selectedProjectId);
   const [hostWidth, setHostWidth] = useState(0);
   const [fullPage, setFullPage] = useState(false);
+  const latestStateRef = useRef({ document, activeSectionIndex, fullPage });
   const viewport = fullPage
     ? PREVIEW_VIEWPORTS.desktop
     : PREVIEW_VIEWPORTS[viewportMode];
@@ -40,13 +43,21 @@ export function StudioPortfolioPreview({
   const scaledWidth = viewport.width * scale;
   const scaledHeight = viewport.height * scale;
 
-  latestStateRef.current = { document, activeSectionIndex };
+  latestStateRef.current = { document, activeSectionIndex, fullPage };
 
   const sendPreviewState = useCallback(() => {
-    frameRef.current?.contentWindow?.postMessage(
-      { type: 'portfolio-studio-preview:update', ...latestStateRef.current },
+    const previewWindow = frameRef.current?.contentWindow;
+    if (!previewWindow) return;
+
+    previewWindow.postMessage(
+      {
+        type: 'portfolio-studio-preview:update',
+        ...latestStateRef.current,
+        scrollToProjectId: pendingScrollProjectIdRef.current,
+      },
       window.location.origin,
     );
+    pendingScrollProjectIdRef.current = null;
   }, []);
 
   useEffect(() => {
@@ -93,8 +104,39 @@ export function StudioPortfolioPreview({
   }, [onSelectSection, sendPreviewState]);
 
   useEffect(() => {
+    const previousSelectedProjectId = previousSelectedProjectIdRef.current;
+    const selectionChanged =
+      previousSelectedProjectId !== selectedProjectId && Boolean(selectedProjectId);
+    const selectedProjectExists = document.sections.some(
+      (section) =>
+        section.type === 'projects' &&
+        section.projects.some((project) => project.id === selectedProjectId),
+    );
+
+    if (selectionChanged && selectedProjectExists) {
+      if (fullPage) {
+        window.requestAnimationFrame(() => {
+          const canvas = hostRef.current?.querySelector(
+            '[data-testid="studio-editable-canvas"]',
+          );
+          const target = Array.from(
+            canvas?.querySelectorAll<HTMLElement>('[data-project-id]') ?? [],
+          ).find((element) => element.dataset.projectId === selectedProjectId);
+          target?.scrollIntoView({
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+              ? 'auto'
+              : 'smooth',
+            block: 'center',
+          });
+        });
+      } else {
+        pendingScrollProjectIdRef.current = selectedProjectId;
+      }
+    }
+
+    previousSelectedProjectIdRef.current = selectedProjectId;
     sendPreviewState();
-  }, [document, activeSectionIndex, fullPage, sendPreviewState]);
+  }, [document, activeSectionIndex, fullPage, selectedProjectId, sendPreviewState]);
 
   return (
     <div ref={hostRef} className="min-w-0 w-full">

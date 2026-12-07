@@ -1,0 +1,8 @@
+Tiếp tục hoàn thiện LƯỢT 2/2 cho `src/templates/archetypes/ContourTelemetryTemplate.tsx` dựa trên `refs/ref-03/spec.md` và chỉ xem thêm ảnh: view_05.png, view_08.png, view_10.png (trong `refs/ref-03/`).
+
+### NHIỆM VỤ LƯỢT 2/2 — PROJECTS + EDUCATION + CONTACT + MOTION POLISH:
+1. **Section Bài tập / Dự án (Projects):** Dựng đúng kiểu hiển thị của web mẫu (bảng mục lục, sân khấu sticky, hoặc gallery xen kẽ theo Mục 5 & 6 của `spec.md`), dùng `MediaFrame`, có bộ lọc mượt bằng `motion/react` (`layoutId`) nếu phù hợp, dựng đúng hiệu ứng hover ở Mục 7, click mở `AssignmentDetailModal`.
+2. **Section Học vấn / Kinh nghiệm (Education):** Tự động ẩn sạch nếu dữ liệu trống.
+3. **Section Liên hệ & Footer (Contact):** Bám sát bố cục cuối trang trong `view_10.png`, bỏ mọi nút đặt lịch thương mại.
+4. **Rà soát Scroll & Mobile 390px:** Đảm bảo `useScroll` / `IntersectionObserver` chạy mượt cả trong `/studio/preview` (`overflow-y-auto`) lẫn trang public, không tràn ngang ở `390x844`, và tôn trọng `MotionPreferenceProvider`.
+5. **Kiểm tra gọn nhẹ:** Chạy `npm run typecheck` và cập nhật bảng trạng thái ngắn gọn (ghi đè, dưới 40 dòng) vào `Rule/08_b_n_giao_c_ng_vi_c_cho_ai_handover.md`. Không chạy chụp ảnh Playwright.

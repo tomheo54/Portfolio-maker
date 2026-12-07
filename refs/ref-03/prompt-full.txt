@@ -1,0 +1,18 @@
+Đọc AGENTS.md, refs/ref-03/spec.md và CHỈ xem các ảnh đại diện được chỉ định bên dưới (không đọc thêm docs/ hay các template thừa để tiết kiệm token).
+Dùng src/templates/archetypes/FolioFlowTemplate.tsx làm khuôn mẫu tích hợp duy nhất (props theo portfolio.schema.ts, theme.schema.ts, visual-primitives, AssignmentDetailModal, MotionPreferenceProvider, không làm gãy beta/templates/TempArchetypeBridge.tsx).
+
+### THÔNG SỐ ĐÃ BÓC TÁCH TỪ WEB MẪU (https://rinlayheang.me/):
+- **Bảng màu cốt lõi (Override Rule ưu tiên cao hơn mặc định):** rgb(11, 16, 38) (text/bg/border), rgb(238, 243, 244) (bg/text), rgb(10, 122, 140) (text/border/bg), rgb(75, 85, 117) (text), rgba(11, 16, 38, 0.14) (border), rgb(255, 255, 255) (text)
+- **Typography:** Hero H1: "Bricolage Grotesque" 120.96px/800 | Section H2: "Bricolage Grotesque" 115.2px/800 | Card/Sub H3: "Bricolage Grotesque" 96px/800 | Body Text: Onest 17px/400 (Kiểm tra src/app/layout.tsx để nạp đủ font qua next/font/google với subsets: ["latin", "vietnamese"]).
+- **Chữ ký Motion & Visual:** Lưới nền hairline · Glass/backdrop-blur · Keyframes: burn, pop, rise, fade, slide-in
+
+### QUY TẮC CHỐNG "XẤU / GENERIC" & TINH GỌN CHO SINH VIÊN:
+- **Bám sát 95% thẩm mỹ web mẫu:** Tuyệt đối KHÔNG dùng lại thanh navbar/progress bar cũ của TemplateShell, KHÔNG biến bố cục mẫu thành các card bo tròn trắng/xám đại trà của Tailwind. Giữ đúng tỷ lệ khoảng trắng, đường kẻ chỉ (hairline), nhịp typography lớn/nhỏ và chrome góc/bar như ảnh mẫu.
+- **Cắt sạch yếu tố thương mại thừa:** Bỏ toàn bộ "Book a Call", "Pricing", "Design System/Brand Kit", "Wireframe slider", nhãn "Open for freelance" hay "Under NDA". Ánh xạ toàn bộ section sang **Portfolio Bài Tập Sinh Viên** (Giới thiệu, Kỹ năng, Bài tập/Dự án, Học vấn, Liên hệ).
+- **Hiệu ứng thật bằng `motion/react` (KHÔNG import `framer-motion`):** Dựng đủ hiệu ứng cuộn, hover, marquee/sticky/transition đã liệt kê ở Mục 6 & 7 của `spec.md`. Mọi `useScroll` / `IntersectionObserver` / nút nhảy section PHẢI tự dò scroll container cha gần nhất (`overflow-y-auto` trong `/studio/preview` hoặc `window` ở public).
+- **Không vỡ layout:** Khóa chiều rộng container rõ ràng, cấm chữ `absolute` đè lên nội dung chính, không tràn ngang trên mobile `390x844`, test với `src/data/portfolio-mau-hoan-chinh.json`, tuyệt đối không sửa `data/portfolios/`.
+
+### NHIỆM VỤ (BẢN GỘP 1 LƯỢT):
+- **Ảnh cần xem:** view_00.png, view_02.png, view_05.png, view_08.png, view_10.png (trong `refs/ref-03/`).
+- Đập đi xây lại hoàn toàn `src/templates/archetypes/ContourTelemetryTemplate.tsx` từ đầu đến cuối (Chrome/Navbar -> Hero -> About -> Skills -> Projects + `AssignmentDetailModal` -> Education -> Contact), bám sát 95% `refs/ref-03/spec.md`.
+- **Kiểm tra gọn nhẹ:** Chạy `npm run typecheck` và cập nhật bảng trạng thái ngắn gọn (<40 dòng) vào `Rule/08_b_n_giao_c_ng_vi_c_cho_ai_handover.md`. Không chạy chụp ảnh Playwright.

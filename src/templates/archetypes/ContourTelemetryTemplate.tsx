@@ -1,27 +1,16 @@
 'use client';
 
-import React, { useId, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Activity,
   ArrowUpRight,
-  Briefcase,
-  ChevronLeft,
-  ChevronRight,
-  Compass,
+  Check,
+  Code2,
   ExternalLink,
-  Eye,
-  EyeOff,
-  FileText,
-  Globe,
   GraduationCap,
-  Layers,
   Mail,
   MapPin,
   Menu,
-  Phone,
-  PlayCircle,
   Sparkles,
-  Target,
   X,
 } from 'lucide-react';
 import type {
@@ -35,267 +24,120 @@ import type {
   ProjectsSection,
   SkillsSection,
 } from '@/schema/portfolio.schema';
-import {
-  BackgroundIllustrationLayer,
-  SectionMotif,
-} from '@/components/visual-primitives/BackgroundIllustrationLayer';
+import { AvatarFrame } from '@/components/visual-primitives/AvatarFrame';
+import { BackgroundIllustrationLayer } from '@/components/visual-primitives/BackgroundIllustrationLayer';
+import { DecorationLayer } from '@/components/visual-primitives/DecorationLayer';
+import { MediaFrame } from '@/components/visual-primitives/MediaFrame';
 import { VisualEffectsLayer } from '@/components/visual-primitives/VisualEffectsLayer';
-import { isDarkColor } from '@/components/visual-primitives/colorUtils';
+import { MotionPreferenceProvider } from '@/components/motion/MotionPreferenceProvider';
+import {
+  ContourReveal,
+  useNearestScrollContainer,
+} from '@/components/motion/ContourTelemetryMotion';
 import { AssignmentDetailModal } from '@/templates/blocks/AssignmentDetailModal';
 import { getVisibleSkillCategories } from '@/templates/blocks/skills-visibility';
-import { getFontStack, getThemeTokens } from './archetypeStyles';
+import { getFontStack } from './archetypeStyles';
 import type { ArchetypeTemplateProps } from './TemplateShell';
 
-const DEFAULT_SECTION_LABELS: Record<PortfolioSection['type'], string> = {
-  hero: 'Tổng quan',
-  about: 'Giới thiệu',
-  projects: 'Dự án',
-  skills: 'Kỹ năng',
-  experience: 'Kinh nghiệm',
-  education: 'Học vấn',
-  contact: 'Liên hệ',
+const SECTION_LABELS: Record<PortfolioSection['type'], string> = {
+  hero: 'Overview',
+  about: 'About',
+  skills: 'Skills',
+  experience: 'Experience',
+  education: 'Education',
+  projects: 'Projects',
+  contact: 'Contact',
 };
 
-function sanitizeHref(raw?: string): string | undefined {
-  const trimmed = raw?.trim();
-  if (!trimmed) return undefined;
-  if (
-    (trimmed.startsWith('/') && !trimmed.startsWith('//')) ||
-    trimmed.startsWith('#') ||
-    /^(https?:|mailto:|tel:)/i.test(trimmed)
-  ) {
-    return trimmed;
+function safeHref(raw?: string): string | undefined {
+  const value = raw?.trim();
+  if (!value) return undefined;
+  if (value.startsWith('/') && !value.startsWith('//')) return value;
+  if (value.startsWith('#')) return value;
+  try {
+    const url = new URL(value);
+    return ['http:', 'https:', 'mailto:', 'tel:'].includes(url.protocol)
+      ? value
+      : undefined;
+  } catch {
+    return /^[\w.+-]+@[\w.-]+\.[a-z]{2,}$/i.test(value)
+      ? `mailto:${value}`
+      : undefined;
   }
-  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) {
+}
+
+function safeImageUrl(value?: string): string | undefined {
+  const url = value?.trim();
+  if (!url) return undefined;
+  if (
+    (url.startsWith('/') && !url.startsWith('//')) ||
+    /^data:image\/[a-z0-9.+-]+(?:;|,)/i.test(url)
+  ) {
+    return url;
+  }
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:'
+      ? url
+      : undefined;
+  } catch {
     return undefined;
   }
-  return `https://${trimmed}`;
 }
 
-function sanitizeImgSrc(raw?: string): string | undefined {
-  const trimmed = raw?.trim();
-  if (!trimmed) return undefined;
-  if (
-    (trimmed.startsWith('/') && !trimmed.startsWith('//')) ||
-    /^https?:/i.test(trimmed) ||
-    /^data:image\/(png|jpe?g|gif|webp|avif|svg\+xml);/i.test(trimmed)
-  ) {
-    return trimmed;
-  }
-  return undefined;
-}
-
-function getSectionNavLabel(section: PortfolioSection): string {
-  if ('title' in section && section.title.trim()) {
-    return section.title.trim();
-  }
-  return DEFAULT_SECTION_LABELS[section.type];
-}
-
-function CornerBrackets({
-  color,
-  size = 10,
-}: {
-  color: string;
-  size?: number;
-}) {
-  const styleBase: React.CSSProperties = {
-    width: size,
-    height: size,
-    borderColor: color,
-  };
-  return (
-    <>
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute left-0 top-0 border-l-2 border-t-2"
-        style={styleBase}
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute right-0 top-0 border-r-2 border-t-2"
-        style={styleBase}
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-0 border-b-2 border-l-2"
-        style={styleBase}
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 right-0 border-b-2 border-r-2"
-        style={styleBase}
-      />
-    </>
-  );
-}
-
-function TopographicOverlay({
-  patternId,
-  strokeColor,
-  opacity,
-}: {
-  patternId: string;
-  strokeColor: string;
-  opacity: number;
-}) {
+function TerrainLines({ dark = false }: { dark?: boolean }) {
   return (
     <svg
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-0 h-full w-full"
-      style={{ opacity }}
+      className="ct-terrain"
+      viewBox="0 0 1600 1000"
+      preserveAspectRatio="xMidYMin slice"
     >
-      <defs>
-        <pattern
-          id={patternId}
-          width="260"
-          height="260"
-          patternUnits="userSpaceOnUse"
-        >
-          <path
-            d="M-20 42 C 30 12, 92 18, 130 56 C 168 94, 224 92, 280 42"
-            fill="none"
-            stroke={strokeColor}
-            strokeWidth="1.15"
-          />
-          <path
-            d="M-20 82 C 36 46, 98 52, 136 92 C 174 132, 226 128, 280 82"
-            fill="none"
-            stroke={strokeColor}
-            strokeWidth="1"
-          />
-          <path
-            d="M14 148 C 44 102, 112 96, 154 136 C 194 174, 232 212, 178 242 C 122 272, 40 244, 14 198 C 2 178, 4 162, 14 148 Z"
-            fill="none"
-            stroke={strokeColor}
-            strokeWidth="1.1"
-          />
-          <path
-            d="M46 156 C 68 126, 112 124, 140 150 C 168 176, 188 202, 152 220 C 116 238, 62 218, 46 188 C 38 174, 38 166, 46 156 Z"
-            fill="none"
-            stroke={strokeColor}
-            strokeWidth="0.95"
-          />
-          <path
-            d="M78 168 C 92 152, 116 152, 130 166 C 144 180, 144 196, 126 202 C 106 208, 72 194, 78 168 Z"
-            fill="none"
-            stroke={strokeColor}
-            strokeWidth="0.9"
-          />
-          <path
-            d="M180 -10 C 204 28, 236 40, 272 20"
-            fill="none"
-            stroke={strokeColor}
-            strokeWidth="0.95"
-          />
-          <path
-            d="M-10 226 C 28 248, 64 256, 98 272"
-            fill="none"
-            stroke={strokeColor}
-            strokeWidth="0.95"
-          />
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill={`url(#${patternId})`} />
-    </svg>
-  );
-}
-
-function TelemetrySparkline({
-  uid,
-  color,
-  accent,
-}: {
-  uid: string;
-  color: string;
-  accent: string;
-}) {
-  const gradId = `ct-spark-fill-${uid}`;
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 120 32"
-      className="h-8 w-28 shrink-0 overflow-visible"
-    >
-      <defs>
-        <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={color} stopOpacity="0.28" />
-          <stop offset="100%" stopColor={color} stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M2 24 L18 20 L34 22 L50 13 L66 16 L84 7 L102 10 L116 4 L116 30 L2 30 Z"
-        fill={`url(#${gradId})`}
-      />
-      <path
-        d="M2 24 L18 20 L34 22 L50 13 L66 16 L84 7 L102 10 L116 4"
+      <g
         fill="none"
-        stroke={color}
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="116" cy="4" r="3" fill={accent} />
+        stroke="currentColor"
+        strokeWidth="1"
+        opacity={dark ? 0.16 : 0.1}
+      >
+        <path d="M-120 210C20 20 250 30 380 160s340 160 500 15 360-190 540-60 270 130 390 20" />
+        <path d="M-110 255C40 70 245 75 370 200s345 155 510 20 360-175 525-50 275 125 395 25" />
+        <path d="M-95 302C55 120 240 120 365 240s350 150 520 25 360-160 510-40 280 120 400 30" />
+        <path d="M-80 350C70 170 235 165 360 280s355 145 530 30 355-140 495-30 285 115 405 35" />
+        <path d="M-70 400C85 225 230 215 355 325s360 145 540 35 350-125 480-20 290 110 410 40" />
+        <path d="M-55 455C100 280 225 265 350 370s365 145 550 40 345-110 465-10 295 105 415 45" />
+        <path d="M-40 510C115 335 220 315 345 415s370 145 560 45 340-95 450 0 300 100 420 50" />
+        <path d="M-25 565C130 390 215 365 340 460s375 145 570 50 335-80 435 10 305 95 425 55" />
+        <path d="M-10 620C145 445 210 415 335 505s380 145 580 55 330-65 420 20 310 90 430 60" />
+        <path d="M10 675C160 500 205 465 330 550s385 145 590 60 325-50 405 30 315 85 435 65" />
+        <path d="M35 730C180 555 200 515 325 595s390 145 600 65 320-35 390 40 320 80 440 70" />
+        <path d="M65 785C205 610 195 565 320 640s395 145 610 70 315-20 375 50 325 75 445 75" />
+      </g>
     </svg>
   );
 }
 
-function ChamferedButton({
-  href,
-  onClick,
-  bg,
-  color,
-  children,
-  className = '',
+function CornerFrame({ children }: { children: React.ReactNode }) {
+  return <div className="ct-corners">{children}</div>;
+}
+
+function SectionTitle({
+  index,
+  eyebrow,
+  title,
 }: {
-  href?: string;
-  onClick?: (e: React.MouseEvent) => void;
-  bg: string;
-  color: string;
-  children: React.ReactNode;
-  className?: string;
+  index: number;
+  eyebrow: string;
+  title: string;
 }) {
-  const inner = (
-    <>
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 transition-transform duration-200 group-hover:scale-[1.015]"
-        style={{
-          backgroundColor: bg,
-          clipPath:
-            'polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px))',
-        }}
-      />
-      <span
-        className="relative z-10 inline-flex items-center gap-2"
-        style={{ color }}
-      >
-        {children}
-      </span>
-    </>
-  );
-
-  const sharedClass = `group relative inline-flex min-h-[44px] cursor-pointer items-center justify-center px-5 py-2.5 text-xs font-bold uppercase tracking-[0.16em] transition-opacity hover:opacity-95 ${className}`;
-
-  if (href) {
-    const isExternal = /^https?:/i.test(href);
-    return (
-      <a
-        href={href}
-        onClick={onClick}
-        target={isExternal ? '_blank' : undefined}
-        rel={isExternal ? 'noopener noreferrer' : undefined}
-        className={sharedClass}
-      >
-        {inner}
-      </a>
-    );
-  }
-
   return (
-    <button type="button" onClick={onClick} className={sharedClass}>
-      {inner}
-    </button>
+    <div className="ct-section-heading">
+      <p className="ct-eyebrow">
+        <span>{String(index).padStart(2, '0')}</span>
+        <span aria-hidden="true" className="ct-eyebrow-line" />
+        {eyebrow}
+      </p>
+      <h2>{title}</h2>
+    </div>
   );
 }
 
@@ -304,2110 +146,834 @@ export const ContourTelemetryTemplate: React.FC<ArchetypeTemplateProps> = ({
   editable = false,
   activeSectionIndex = null,
   onSelectSection,
+  onRegenerateProjectImage,
+  onSwitchProjectImageSource,
+  generatingProjectId,
 }) => {
-  const uid = useId().replace(/:/g, '');
-  const [showAura, setShowAura] = useState(true);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(
-    null,
-  );
-  const [leadMediaIndex, setLeadMediaIndex] = useState(0);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const scrollContainer = useNearestScrollContainer(rootRef);
+  const [activeSectionId, setActiveSectionId] = useState('hero');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [auraEnabled, setAuraEnabled] = useState(true);
+  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
 
   const { theme, sections, profileOwner } = doc;
-  const tokens = getThemeTokens(theme);
+  const hero = sections.find((section): section is HeroSection => section.type === 'hero');
+  const about = sections.find((section): section is AboutSection => section.type === 'about');
+  const skills = sections.find((section): section is SkillsSection => section.type === 'skills');
+  const education = sections.find((section): section is EducationSection => section.type === 'education');
+  const projects = sections.find((section): section is ProjectsSection => section.type === 'projects');
+  const contact = sections.find((section): section is ContactSection => section.type === 'contact');
 
-  // Signature palette with full theme override support
-  const lightBg = theme.backgroundColor || '#EEF3F4';
-  const lightSurface = theme.surfaceColor || '#FFFFFF';
-  const lightInk = isDarkColor(lightBg)
-    ? '#F8FAFC'
-    : theme.textColor || '#0B1026';
-  const darkBandBg = '#0B1026';
-  const darkBandSurface = '#121A3A';
-  const darkBandInk = '#F1F5F9';
-  const teal = theme.primaryColor || '#0E7490';
-  const onTeal = isDarkColor(teal) ? '#FFFFFF' : '#0B1026';
-  const amber = theme.secondaryColor || '#D97706';
-  const amberOnDark = '#F59E0B';
-  const amberOnLight = isDarkColor(lightBg) ? '#FBBF24' : '#B45309';
+  const name = hero?.fullName || profileOwner?.fullName || doc.seo?.title || 'Portfolio';
+  const role = hero?.roleTitle || profileOwner?.roleTitle || 'Portfolio cá nhân';
+  const avatarUrl = safeImageUrl(hero?.avatar?.url || profileOwner?.avatarUrl);
+  const projectItems = projects?.projects ?? [];
+  const visibleSkillCategories = useMemo(() => {
+    const categories = skills ? getVisibleSkillCategories(skills) : [];
+    return editable
+      ? categories
+      : categories.filter(
+          ({ category }) =>
+            !/(\btools?\b|công cụ)/i.test(category.name),
+        );
+  }, [editable, skills]);
+  const projectCount = projectItems.length;
+  const primaryHeroCta = hero?.ctaButtons?.[0];
+  const projectsSectionIndex = projects ? sections.indexOf(projects) : -1;
+  const skillCount = visibleSkillCategories.reduce(
+    (count, { category }) => count + (category.skills?.length ?? 0),
+    0,
+  );
+  const headingFont = 'var(--font-bricolage), system-ui, sans-serif';
+  const bodyFont = 'var(--font-onest), var(--font-body), system-ui, sans-serif';
+  const palette = {
+    paper: theme.backgroundColor || '#EEF3F4',
+    ink: theme.textColor || '#0B1026',
+    muted: '#4B5575',
+    teal: theme.primaryColor || '#0A7A8C',
+    yellow: theme.secondaryColor || '#FFD43B',
+    rule: 'rgba(11, 16, 38, 0.15)',
+    dark: '#0B1026',
+  };
+  const rootStyle = {
+    '--ct-paper': palette.paper,
+    '--ct-ink': palette.ink,
+    '--ct-muted': palette.muted,
+    '--ct-teal': palette.teal,
+    '--ct-yellow': palette.yellow,
+    '--ct-rule': palette.rule,
+    '--ct-dark': palette.dark,
+    '--ct-heading-font': headingFont,
+    '--ct-body-font': bodyFont,
+  } as React.CSSProperties;
 
-  const heroSec = sections.find((s): s is HeroSection => s.type === 'hero');
-  const aboutSec = sections.find((s): s is AboutSection => s.type === 'about');
-  const projSec = sections.find(
-    (s): s is ProjectsSection => s.type === 'projects',
-  );
-  const skillsSec = sections.find(
-    (s): s is SkillsSection => s.type === 'skills',
-  );
-  const expSec = sections.find(
-    (s): s is ExperienceSection => s.type === 'experience',
-  );
-  const eduSec = sections.find(
-    (s): s is EducationSection => s.type === 'education',
-  );
-  const contactSec = sections.find(
-    (s): s is ContactSection => s.type === 'contact',
-  );
-
-  const brandName =
-    profileOwner?.fullName || heroSec?.fullName || doc.seo.title || 'Telemetry';
-  const email = aboutSec?.contactInfo?.email?.trim();
-  const safeEmailHref = email ? sanitizeHref(`mailto:${email}`) : undefined;
-  const avatarSrc = sanitizeImgSrc(
-    heroSec?.avatar?.url || profileOwner?.avatarUrl,
-  );
-
-  const allProjects = useMemo(() => projSec?.projects ?? [], [projSec]);
-  const selectedProjectIndex = useMemo(() => {
-    if (!selectedProject) return 0;
-    const idx = allProjects.findIndex((p) => p.id === selectedProject.id);
-    return idx >= 0 ? idx : 0;
-  }, [allProjects, selectedProject]);
-
-  const visibleSkillCategories = useMemo(
-    () => (skillsSec ? getVisibleSkillCategories(skillsSec) : []),
-    [skillsSec],
-  );
-  const totalSkillsCount = useMemo(
-    () =>
-      visibleSkillCategories.reduce(
-        (acc, { category }) => acc + (category.skills?.length ?? 0),
-        0,
-      ),
-    [visibleSkillCategories],
-  );
+  const firstSectionIds = useMemo(() => {
+    const seen = new Set<PortfolioSection['type']>();
+    return sections.map((section, index) => {
+      if (!seen.has(section.type)) {
+        seen.add(section.type);
+        return section.type;
+      }
+      return `ct-section-${index}`;
+    });
+  }, [sections]);
+  const projectsSectionId = projectsSectionIndex >= 0
+    ? firstSectionIds[projectsSectionIndex]
+    : 'projects';
+  const primaryHeroHref = safeHref(primaryHeroCta?.href);
+  const primaryHeroAnchor = primaryHeroHref?.startsWith('#')
+    ? primaryHeroHref.slice(1)
+    : undefined;
+  const primaryHeroSectionIndex = primaryHeroAnchor
+    ? sections.findIndex(
+        (section, index) =>
+          firstSectionIds[index] === primaryHeroAnchor ||
+          section.type === primaryHeroAnchor,
+      )
+    : projectsSectionIndex;
+  const primaryHeroTargetId = primaryHeroSectionIndex >= 0
+    ? firstSectionIds[primaryHeroSectionIndex]
+    : projectsSectionId;
 
   const navItems = useMemo(() => {
-    const seen = new Set<PortfolioSection['type']>();
-    return sections
-      .filter((s) => {
-        if (seen.has(s.type)) return false;
-        seen.add(s.type);
-        return s.type !== 'hero';
-      })
-      .map((s) => ({
-        id: s.type,
-        label: getSectionNavLabel(s),
-      }));
-  }, [sections]);
-
-  // Precompute first occurrence index per section.type for duplicate-safe DOM ids
-  const firstTypeIndex = useMemo(() => {
-    const map = new Map<PortfolioSection['type'], number>();
-    sections.forEach((s, idx) => {
-      if (!map.has(s.type)) {
-        map.set(s.type, idx);
-      }
+    const seen = new Set<string>();
+    return sections.flatMap((section, index) => {
+      if (section.type === 'hero') return [];
+      const label =
+        section.type === 'experience' || section.type === 'education'
+          ? 'Achievements'
+          : SECTION_LABELS[section.type];
+      if (seen.has(label)) return [];
+      seen.add(label);
+      return [{ id: firstSectionIds[index], label, index }];
     });
-    return map;
-  }, [sections]);
+  }, [firstSectionIds, sections]);
 
-  const topPublicDockActive =
-    !editable && theme.tableOfContents?.placement === 'top';
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const nodes = Array.from(
+      rootRef.current?.querySelectorAll<HTMLElement>('[data-ct-observed-section]') ?? [],
+    );
+    if (!nodes.length) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const current = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        const id = current?.target.getAttribute('data-ct-observed-section');
+        if (id) setActiveSectionId(id);
+      },
+      { root: scrollContainer, threshold: [0.15, 0.35, 0.6], rootMargin: '-12% 0px -35% 0px' },
+    );
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, [scrollContainer, sections.length]);
 
-  const scrollToAnchor = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    anchorId: string,
-  ) => {
-    if (!anchorId.startsWith('#')) return;
-    const target = window.document.getElementById(anchorId.slice(1));
-    if (target) {
-      e.preventDefault();
-      setMobileMenuOpen(false);
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [menuOpen]);
+
+  const scrollToSection = (id: string, index?: number) => {
+    setMenuOpen(false);
+    if (editable && typeof index === 'number') onSelectSection?.(index);
+    const target = window.document.getElementById(id);
+    if (!target) return;
+    const behavior: ScrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'auto'
+      : 'smooth';
+    if (scrollContainer) {
+      const top =
+        scrollContainer.scrollTop +
+        target.getBoundingClientRect().top -
+        scrollContainer.getBoundingClientRect().top -
+        24;
+      scrollContainer.scrollTo({ top, behavior });
+    } else {
+      window.scrollTo({
+        top: window.scrollY + target.getBoundingClientRect().top - 24,
+        behavior,
+      });
     }
   };
 
-  const rootStyle: React.CSSProperties = {
-    backgroundColor: lightBg,
-    color: lightInk,
-    fontFamily: getFontStack(theme.bodyFont || 'Be Vietnam Pro'),
-    ['--font-heading' as string]: getFontStack(
-      theme.headingFont || 'Bricolage Grotesque',
-    ),
-    ...tokens.cssVariables,
-  };
+  const openProject = (project: ProjectItem) => setSelectedProject(project);
+  const openProjectIndex = selectedProject
+    ? Math.max(0, projectItems.findIndex((project) => project.id === selectedProject.id))
+    : 0;
 
-  const buildSectionWrapperProps = (
-    section: PortfolioSection,
-    idx: number,
-    defaultBg: string,
-    defaultText: string,
-    defaultSurface: string,
-  ) => {
-    const isFirstOfType = firstTypeIndex.get(section.type) === idx;
-    const isSelected = editable && activeSectionIndex === idx;
-    const headingFont = getFontStack(
-      section.headingFont ?? theme.headingFont ?? 'Bricolage Grotesque',
-    );
-    const bodyFont = getFontStack(
-      section.bodyFont ?? theme.bodyFont ?? 'Be Vietnam Pro',
-    );
-
-    return {
-      id: isFirstOfType ? section.type : undefined,
-      'data-section-type': section.type,
-      'data-section-motif': section.motif ?? 'none',
-      'data-section-custom-background': section.backgroundColor
-        ? 'true'
-        : 'false',
-      'data-section-custom-surface': section.surfaceColor ? 'true' : 'false',
-      'data-section-custom-heading-color': section.headingColor
-        ? 'true'
-        : 'false',
-      'data-section-custom-text-color': section.textColor ? 'true' : 'false',
-      onClick: editable
-        ? (e: React.MouseEvent) => {
-            e.stopPropagation();
-            onSelectSection?.(idx);
-          }
-        : undefined,
-      className: `relative scroll-mt-20 transition-shadow ${
-        editable
-          ? 'cursor-pointer hover:ring-2 hover:ring-inset hover:ring-[#0E7490]/50'
-          : ''
-      } ${
-        isSelected
-          ? 'ring-2 ring-inset ring-[#D97706] shadow-inner'
-          : ''
-      }`,
-      style: {
-        backgroundColor: section.backgroundColor || defaultBg,
-        color: section.textColor || defaultText,
-        fontFamily: bodyFont,
-        ['--font-heading' as string]: headingFont,
-        ['--section-heading-color' as string]:
-          section.headingColor || undefined,
-        ['--section-text-color' as string]: section.textColor || undefined,
-        ['--section-surface-color' as string]:
-          section.surfaceColor || defaultSurface,
-      } as React.CSSProperties,
-    };
-  };
-
-  const renderSectionTags = (section: PortfolioSection, darkBand: boolean) => {
-    if (!section.tags || section.tags.length === 0) return null;
-    const accent = section.accentColor || teal;
-    return (
-      <div className="relative z-10 mx-auto mt-6 flex max-w-6xl flex-wrap gap-2 px-4 sm:px-6 lg:px-8">
-        {section.tags.map((tag) => (
-          <span
-            key={tag}
-            className="rounded-sm border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider"
-            style={{
-              borderColor: darkBand
-                ? 'rgba(248, 250, 252, 0.24)'
-                : `${accent}45`,
-              color: darkBand ? '#E2E8F0' : accent,
-              backgroundColor: darkBand
-                ? 'rgba(255, 255, 255, 0.06)'
-                : `${accent}10`,
-            }}
-          >
-            #{tag.replace(/^#+/, '')}
-          </span>
-        ))}
-      </div>
-    );
+  const sectionClick = (event: React.MouseEvent, index: number) => {
+    if (!editable) return;
+    event.stopPropagation();
+    onSelectSection?.(index);
   };
 
   return (
-    <div
-      style={rootStyle}
-      data-effect-tilt={theme.effects?.enableTilt ? 'enabled' : 'disabled'}
-      data-effect-glow={theme.effects?.enableGlow ? 'enabled' : 'disabled'}
-      data-effect-parallax={
-        theme.effects?.enableParallax ? 'enabled' : 'disabled'
-      }
-      data-effect-float={theme.effects?.enableFloat ? 'enabled' : 'disabled'}
-      data-effect-sparkles={
-        theme.effects?.enableSparkles ? 'enabled' : 'disabled'
-      }
-      className={`theme-contour-telemetry relative min-h-screen w-full overflow-x-clip antialiased ${
-        !editable ? 'pb-20' : ''
-      }`}
-    >
-      <style>{`
-        @keyframes ctPulse {
-          0%, 100% { opacity: 1; transform: scale(1); }
-          50% { opacity: 0.45; transform: scale(0.85); }
-        }
-        @keyframes ctAuraBreathe {
-          0%, 100% { transform: scale(0.96); }
-          50% { transform: scale(1.05); }
-        }
-        @keyframes ctAuraOrbit {
-          to { transform: rotate(360deg); }
-        }
-        .ct-pulse-dot { animation: ctPulse 2.4s ease-in-out infinite; }
-        .ct-aura-pulse { animation: ctAuraBreathe 5s ease-in-out infinite; }
-        .ct-aura-orbit { animation: ctAuraOrbit 36s linear infinite; }
-        @media (prefers-reduced-motion: reduce) {
-          .ct-pulse-dot { animation: none !important; }
-          .ct-aura-pulse { animation: none !important; }
-          .ct-aura-orbit { animation: none !important; }
-          .ct-aura-transition { transition: none !important; }
-        }
-      `}</style>
-
-      {/* Global Topographic Contour Pattern (contained inside root, never fixed) */}
-      <TopographicOverlay
-        patternId={`ct-topo-light-${uid}`}
-        strokeColor={lightInk}
-        opacity={0.06}
-      />
-
-      {/* Shared Studio Background Illustration & Visual Effects Layers */}
-      <BackgroundIllustrationLayer
-        config={theme.backgroundIllustration}
-        primaryColor={teal}
-      />
-      <VisualEffectsLayer
-        effects={theme.effects}
-        primaryColor={teal}
-        secondaryColor={amber}
-      />
-
-      {/* Floating Glass Pill Navbar */}
-      <header
-        className={`${
-          topPublicDockActive ? 'relative pt-14' : 'sticky top-0 pt-3 sm:pt-4'
-        } z-30 mx-auto max-w-6xl px-3 sm:px-6 lg:px-8 no-print`}
+    <MotionPreferenceProvider>
+      <div
+        ref={rootRef}
+        className="theme-contour-telemetry ct-root relative isolate min-h-screen w-full overflow-x-clip antialiased"
+        style={rootStyle}
+        data-effect-tilt={theme.effects?.enableTilt ? 'enabled' : 'disabled'}
+        data-effect-glow={theme.effects?.enableGlow ? 'enabled' : 'disabled'}
+        data-effect-parallax={theme.effects?.enableParallax ? 'enabled' : 'disabled'}
+        data-effect-float={theme.effects?.enableFloat ? 'enabled' : 'disabled'}
+        data-effect-sparkles={theme.effects?.enableSparkles ? 'enabled' : 'disabled'}
       >
-        <div
-          className="relative flex items-center justify-between gap-3 rounded-full border px-3.5 py-2 shadow-md backdrop-blur-md sm:px-5"
-          style={{
-            backgroundColor: 'rgba(255, 255, 255, 0.90)',
-            borderColor: 'rgba(11, 16, 38, 0.14)',
-            color: '#0B1026',
-          }}
-        >
-          {/* Left: Brand */}
-          <a
-            href="#hero"
-            onClick={(e) => scrollToAnchor(e, '#hero')}
-            className="flex min-w-0 items-center gap-2.5 rounded-full py-1 pr-2"
-          >
-            <span
-              className="ct-pulse-dot h-2.5 w-2.5 shrink-0 rounded-full"
-              style={{ backgroundColor: teal }}
-              aria-hidden="true"
-            />
-            <span
-              className="max-w-[165px] truncate text-sm font-extrabold uppercase tracking-tight sm:max-w-[220px]"
-              style={{
-                fontFamily: getFontStack(
-                  theme.headingFont || 'Bricolage Grotesque',
-                ),
-              }}
-            >
-              {brandName}
-            </span>
-          </a>
+        <style>{`
+          .ct-root { color: var(--ct-ink); background: var(--ct-paper); font-family: var(--ct-body-font); }
+          .ct-root * { box-sizing: border-box; }
+          .ct-terrain { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; color: var(--ct-ink); pointer-events: none; }
+          .ct-wrap { width: min(100% - 2rem, 1280px); margin-inline: auto; }
+          .ct-display { font-family: var(--ct-heading-font); font-weight: 800; letter-spacing: -.065em; line-height: .88; text-transform: uppercase; }
+          .ct-eyebrow { display: flex; align-items: center; gap: .75rem; color: var(--ct-teal); font-size: .72rem; font-weight: 700; letter-spacing: .14em; line-height: 1.4; text-transform: uppercase; }
+          .ct-eyebrow-line { display: inline-block; width: 2rem; height: 1px; background: currentColor; }
+          .ct-nav-wrap { position: sticky; top: 1rem; z-index: 40; display: flex; justify-content: center; padding: 1rem 1rem 0; }
+          .ct-nav { display: flex; align-items: center; gap: .2rem; max-width: 100%; padding: .42rem; border: 1px solid rgba(255,255,255,.82); border-radius: 999px; background: rgba(255,255,255,.74); box-shadow: 0 12px 34px rgba(11,16,38,.08), inset 0 1px rgba(255,255,255,.9); backdrop-filter: blur(18px); }
+          .ct-brand { max-width: min(28vw, 14rem); overflow: hidden; padding: .7rem .95rem; color: var(--ct-ink); font-family: var(--ct-heading-font); font-size: .85rem; font-weight: 800; letter-spacing: -.035em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+          .ct-nav-link { border-radius: 999px; padding: .72rem .88rem; color: var(--ct-ink); font-size: .88rem; text-decoration: none; transition: background-color .22s ease, color .22s ease; white-space: nowrap; }
+          .ct-nav-link:hover, .ct-nav-link[data-active="true"] { background: rgba(11,16,38,.07); }
+          .ct-nav-contact { display: inline-flex; align-items: center; gap: .4rem; border-radius: 999px; padding: .72rem 1rem; background: var(--ct-dark); color: #fff; font-size: .88rem; font-weight: 600; text-decoration: none; transition: transform .24s cubic-bezier(.16,1,.3,1), background-color .2s ease; white-space: nowrap; }
+          .ct-nav-contact:hover { transform: translateY(-2px); background: var(--ct-teal); }
+          .ct-mobile-nav { display: none; }
+          .ct-hero { position: relative; min-height: min(920px, calc(100svh - 1rem)); display: grid; align-items: center; padding: 5rem 0 4rem; }
+          @keyframes ctAuraBreathe { 0%, 100% { transform: scale(.96); } 50% { transform: scale(1.04); } }
+          @keyframes ctAuraOrbit { to { transform: rotate(360deg); } }
+          .ct-hero-grid { display: grid; grid-template-columns: minmax(0,1.08fr) minmax(230px,.88fr) minmax(210px,.72fr); align-items: center; gap: clamp(1.25rem,3vw,3.8rem); }
+          .ct-hero-copy { position: relative; z-index: 2; padding-block: 2.5rem; }
+          .ct-hero-kicker { margin-bottom: 1.2rem; color: var(--ct-teal); font-size: .75rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+          .ct-hero-name { max-width: 8ch; margin: 0; font-size: clamp(4.4rem, 8.6vw, 8.4rem); overflow-wrap: anywhere; }
+          .ct-hero-meta { display: grid; gap: .8rem; margin-top: 2.1rem; }
+          .ct-meta-line { display: flex; align-items: flex-start; gap: .7rem; color: var(--ct-ink); font-size: .86rem; letter-spacing: .035em; line-height: 1.55; text-transform: uppercase; }
+          .ct-meta-line svg { flex: 0 0 auto; margin-top: .13rem; color: var(--ct-teal); }
+          .ct-portrait-wrap { position: relative; align-self: end; display: flex; justify-content: center; min-width: 0; }
+          .ct-portrait { position: relative; width: min(100%, 410px); aspect-ratio: .77; }
+          .ct-portrait .ct-portrait-image { position: absolute; inset: 0; overflow: hidden; clip-path: polygon(8px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 8px); }
+          .ct-portrait .ct-portrait-image > div { width: 100%; height: 100%; }
+          .ct-portrait img { object-position: center top; }
+          .ct-aura { position: absolute; inset: 6% -12% 3%; border: 1px solid color-mix(in srgb, var(--ct-teal) 26%, transparent); border-radius: 48% 52% 43% 57%; filter: blur(1px); transform: rotate(-12deg); transition: opacity .35s ease, transform .7s cubic-bezier(.16,1,.3,1); animation: ctAuraBreathe 5s ease-in-out infinite; }
+          .ct-aura::before, .ct-aura::after { position: absolute; inset: 6%; border: 1px solid color-mix(in srgb, var(--ct-teal) 16%, transparent); border-radius: 52% 48% 58% 42%; content: ""; }
+          .ct-aura::after { inset: 12%; transform: rotate(22deg); }
+          .ct-aura[data-enabled="false"] { opacity: 0; transform: scale(.9) rotate(0); animation: none; }
+          .ct-aura-orbit { position: absolute; inset: 2% -18%; border: 1px dashed color-mix(in srgb, var(--ct-teal) 26%, transparent); border-radius: 50%; pointer-events: none; animation: ctAuraOrbit 36s cubic-bezier(.16,1,.3,1) infinite; }
+          .ct-aura-orbit::after { position: absolute; top: 10%; right: 12%; width: 7px; height: 7px; border-radius: 50%; background: var(--ct-yellow); content: ""; }
+          .ct-hud { position: relative; display: grid; gap: 1.25rem; align-self: center; padding-top: 1.5rem; }
+          .ct-hud-panel { position: relative; padding: 1.1rem 1rem; }
+          .ct-corners { position: relative; }
+          .ct-corners::before, .ct-corners::after { position: absolute; top: 0; left: 0; width: 13px; height: 13px; border-top: 1px solid currentColor; border-left: 1px solid currentColor; content: ""; }
+          .ct-corners::after { top: auto; bottom: 0; left: auto; right: 0; border: 0; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; }
+          .ct-hud-label { color: var(--ct-teal); font-size: .68rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+          .ct-hud-value { margin-top: .55rem; font-family: var(--ct-heading-font); font-size: 1.2rem; font-weight: 600; line-height: 1.18; text-transform: uppercase; }
+          .ct-hud-detail { margin-top: .3rem; color: var(--ct-muted); font-size: .82rem; line-height: 1.5; }
+          .ct-sparkline { display: block; width: 100%; height: 2rem; margin-top: .3rem; overflow: visible; }
+          .ct-glance { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .5rem; margin-top: .8rem; }
+          .ct-glance strong { display: block; margin-top: .25rem; font-family: var(--ct-heading-font); font-size: 1.65rem; line-height: 1; }
+          .ct-glance span { color: var(--ct-muted); font-size: .62rem; letter-spacing: .07em; text-transform: uppercase; }
+          .ct-hero-bottom { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 2rem; }
+          .ct-aura-toggle { display: inline-flex; align-items: center; gap: .8rem; border: 0; padding: .35rem; background: transparent; color: var(--ct-ink); cursor: pointer; text-align: left; }
+          .ct-aura-toggle-icon { display: grid; width: 2.7rem; height: 2.7rem; place-items: center; border: 1px solid var(--ct-ink); border-radius: 50%; }
+          .ct-aura-toggle span:last-child { display: grid; gap: .1rem; font-size: .78rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+          .ct-aura-toggle small { color: var(--ct-muted); font-size: .7rem; font-weight: 400; letter-spacing: 0; text-transform: none; }
+          .ct-outline-cta { display: inline-flex; align-items: center; gap: .7rem; border: 1px solid var(--ct-teal); padding: .95rem 1.1rem; color: var(--ct-teal); font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-decoration: none; text-transform: uppercase; clip-path: polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%); transition: background-color .2s ease, color .2s ease; }
+          .ct-outline-cta:hover { background: var(--ct-teal); color: white; }
+          .ct-section { position: relative; isolation: isolate; padding: clamp(5rem,10vw,9rem) 0; }
+          .ct-section.ct-dark { color: #EEF3F4; background: var(--ct-dark); }
+          .ct-section.ct-dark .ct-terrain { color: #EEF3F4; }
+          .ct-section[data-selected="true"] { outline: 2px solid var(--ct-yellow); outline-offset: -2px; }
+          .ct-section-inner { position: relative; z-index: 1; width: min(100% - 2rem, 1280px); margin-inline: auto; }
+          .ct-section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; margin-bottom: clamp(2.5rem,6vw,5rem); }
+          .ct-section-heading h2 { max-width: 10ch; margin: .55rem 0 0; font-family: var(--ct-heading-font); font-size: clamp(3.2rem,8vw,7.4rem); font-weight: 800; letter-spacing: -.065em; line-height: .88; text-transform: uppercase; overflow-wrap: anywhere; }
+          .ct-section-note { max-width: 22rem; padding-bottom: .4rem; color: var(--ct-muted); font-size: .95rem; line-height: 1.7; }
+          .ct-dark .ct-section-note { color: #AEB8D0; }
+          .ct-about-grid { display: grid; grid-template-columns: minmax(0,1.05fr) minmax(260px,.8fr); gap: clamp(2rem,7vw,7rem); align-items: start; }
+          .ct-body-copy { color: var(--ct-muted); font-size: clamp(1rem,1.45vw,1.25rem); line-height: 1.8; }
+          .ct-highlight-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); border-top: 1px solid var(--ct-rule); }
+          .ct-highlight { min-width: 0; padding: 1.2rem .8rem 1.2rem 0; border-bottom: 1px solid var(--ct-rule); }
+          .ct-highlight:nth-child(odd) { border-right: 1px solid var(--ct-rule); }
+          .ct-highlight:nth-child(even) { padding-left: 1rem; }
+          .ct-highlight strong { display: block; font-family: var(--ct-heading-font); font-size: clamp(1.1rem,2vw,1.6rem); line-height: 1.2; overflow-wrap: anywhere; }
+          .ct-highlight span { display: block; margin-top: .45rem; color: var(--ct-muted); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; }
+          .ct-contact-chips { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.5rem; }
+          .ct-contact-chip { display: inline-flex; align-items: center; gap: .45rem; max-width: 100%; border: 1px solid var(--ct-rule); padding: .6rem .75rem; color: var(--ct-ink); font-size: .76rem; overflow-wrap: anywhere; }
+          .ct-skill-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.1rem; }
+          .ct-skill-panel { min-width: 0; border-top: 1px solid var(--ct-rule); padding: 1.2rem 0 1.4rem; }
+          .ct-skill-panel h3 { margin: 0 0 1rem; font-family: var(--ct-heading-font); font-size: clamp(1.3rem,2vw,1.8rem); line-height: 1.12; }
+          .ct-skill-list { display: grid; gap: .55rem; }
+          .ct-skill-item { display: flex; align-items: flex-start; gap: .65rem; color: var(--ct-muted); font-size: .9rem; line-height: 1.5; }
+          .ct-skill-item svg { flex: 0 0 auto; margin-top: .15rem; color: var(--ct-teal); }
+          .ct-timeline { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
+          .ct-timeline-card { position: relative; min-width: 0; border-top: 1px solid var(--ct-rule); padding: 1.25rem 1rem 1.5rem 0; }
+          .ct-timeline-period { color: var(--ct-teal); font-size: .7rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+          .ct-timeline-card h3 { margin: .7rem 0 .25rem; font-family: var(--ct-heading-font); font-size: clamp(1.6rem,3vw,2.4rem); line-height: 1.04; overflow-wrap: anywhere; }
+          .ct-timeline-org { color: var(--ct-muted); font-size: .83rem; font-weight: 600; }
+          .ct-timeline-card p { color: var(--ct-muted); font-size: .88rem; line-height: 1.65; }
+          .ct-timeline-card ul { display: grid; gap: .45rem; padding: 0; color: var(--ct-muted); font-size: .82rem; line-height: 1.55; list-style: none; }
+          .ct-timeline-card li { display: flex; gap: .5rem; }
+          .ct-timeline-card li::before { color: var(--ct-teal); content: "↗"; }
+          .ct-project-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(2rem,4vw,4rem) 1.5rem; perspective: 1200px; }
+          .ct-project { min-width: 0; }
+          .ct-project-media { position: relative; aspect-ratio: 1.3; overflow: hidden; background: rgba(10,122,140,.08); clip-path: polygon(10px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 10px); }
+          .ct-project-media > div, .ct-project-media img { width: 100%; height: 100%; }
+          .ct-project-media img { object-fit: cover; }
+          .ct-project-placeholder { display: grid; height: 100%; place-items: center; background: linear-gradient(135deg, color-mix(in srgb, var(--ct-teal) 18%, var(--ct-paper)), var(--ct-paper)); color: var(--ct-teal); }
+          .ct-project-index { position: absolute; right: 0; top: 0; padding: .6rem .9rem; background: var(--ct-yellow); color: var(--ct-dark); font-family: var(--ct-heading-font); font-size: .8rem; font-weight: 800; }
+          .ct-project-meta { margin-top: 1rem; color: var(--ct-teal); font-size: .68rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+          .ct-project h3 { margin: .45rem 0; font-family: var(--ct-heading-font); font-size: clamp(1.8rem,3.4vw,3rem); font-weight: 800; letter-spacing: -.045em; line-height: .98; text-transform: uppercase; overflow-wrap: anywhere; }
+          .ct-project-summary { color: var(--ct-muted); font-size: .9rem; line-height: 1.7; }
+          .ct-project-tags { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .9rem; }
+          .ct-project-tags span { border: 1px solid var(--ct-rule); padding: .35rem .5rem; color: var(--ct-muted); font-size: .65rem; letter-spacing: .06em; text-transform: uppercase; overflow-wrap: anywhere; }
+          .ct-project-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin-top: 1rem; }
+          .ct-project-button { display: inline-flex; align-items: center; gap: .5rem; border: 0; padding: .72rem .9rem; background: var(--ct-teal); color: #fff; cursor: pointer; font-size: .72rem; font-weight: 700; letter-spacing: .07em; text-decoration: none; text-transform: uppercase; clip-path: polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%); transition: transform .24s cubic-bezier(.16,1,.3,1); }
+          .ct-project-button:hover { transform: translateY(-2px); }
+          .ct-project-link { color: var(--ct-muted); font-size: .74rem; font-weight: 600; text-decoration: none; text-transform: uppercase; }
+          .ct-project-link:hover { color: var(--ct-teal); }
+          .ct-contact-layout { display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); gap: clamp(2rem,8vw,8rem); align-items: start; }
+          .ct-contact-title { max-width: 7ch !important; color: #EEF3F4; font-size: clamp(4rem,10vw,9rem) !important; }
+          .ct-contact-copy { max-width: 32rem; margin-top: 1.2rem; color: #AEB8D0; line-height: 1.7; }
+          .ct-social-list { display: grid; }
+          .ct-social-link { display: grid; grid-template-columns: minmax(6rem,.35fr) minmax(0,1fr) auto; align-items: center; gap: 1rem; min-width: 0; border-block-end: 1px solid rgba(238,243,244,.18); padding: 1.1rem .5rem; color: #EEF3F4; text-decoration: none; transition: background-color .2s ease, padding .25s cubic-bezier(.16,1,.3,1); }
+          .ct-social-link:first-child { border-top: 1px solid rgba(238,243,244,.18); }
+          .ct-social-link:hover { padding-inline: 1rem; background: rgba(255,255,255,.04); }
+          .ct-social-name { color: var(--ct-yellow); font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+          .ct-social-value { min-width: 0; font-size: clamp(.85rem,1.6vw,1.1rem); overflow-wrap: anywhere; }
+          .ct-footer { display: flex; justify-content: space-between; gap: 1rem; margin-top: 5rem; border-top: 1px solid rgba(238,243,244,.22); padding-top: 1.2rem; color: #AEB8D0; font-size: .75rem; letter-spacing: .04em; }
+          .ct-footer strong { color: #EEF3F4; font-family: var(--ct-heading-font); font-size: 1rem; font-weight: 800; text-transform: uppercase; }
+          @media (max-width: 980px) {
+            .ct-hero { min-height: auto; padding: 4rem 0 3rem; }
+            .ct-hero-grid { grid-template-columns: minmax(0,1fr) minmax(0,.82fr); }
+            .ct-hud { grid-column: 1 / -1; grid-template-columns: repeat(3,minmax(0,1fr)); padding-top: 0; }
+            .ct-hud-panel { min-width: 0; }
+            .ct-hero-name { font-size: clamp(4.2rem, 10vw, 7rem); }
+          }
+          @media (max-width: 700px) {
+            .ct-wrap, .ct-section-inner { width: min(100% - 2rem, 1280px); }
+            .ct-nav-wrap { top: .5rem; justify-content: stretch; padding: .5rem .75rem 0; }
+            .ct-nav { width: 100%; justify-content: space-between; padding: .3rem; }
+            .ct-nav-desktop { display: none; }
+            .ct-mobile-nav { display: inline-flex; align-items: center; gap: .6rem; border: 0; border-radius: 999px; padding: .6rem .8rem; background: var(--ct-dark); color: white; font: inherit; }
+            .ct-mobile-menu { position: absolute; top: calc(100% + .5rem); left: .75rem; right: .75rem; display: grid; gap: .25rem; border: 1px solid rgba(255,255,255,.9); border-radius: 1.25rem; padding: .65rem; background: rgba(255,255,255,.96); box-shadow: 0 18px 40px rgba(11,16,38,.12); backdrop-filter: blur(18px); }
+            .ct-mobile-menu .ct-nav-link { display: block; padding: .8rem 1rem; }
+            .ct-hero { padding: 3rem 0 4rem; }
+            .ct-hero-grid { grid-template-columns: minmax(0,1fr); gap: 1.5rem; }
+            .ct-hero-copy { padding: 2rem 0 0; }
+            .ct-hero-name { max-width: 9ch; font-size: clamp(4.2rem, 18vw, 6.4rem); }
+            .ct-hero-meta { gap: .55rem; margin-top: 1.35rem; }
+            .ct-portrait-wrap { justify-content: center; }
+            .ct-portrait { width: min(75vw, 330px); }
+            .ct-hud { grid-template-columns: minmax(0,1fr); gap: .5rem; }
+            .ct-hud-panel { padding: .9rem .8rem; }
+            .ct-hud-panel:nth-child(2) { display: none; }
+            .ct-hero-bottom { align-items: flex-start; margin-top: 1.2rem; }
+            .ct-outline-cta { padding: .8rem .7rem; font-size: .68rem; }
+            .ct-section { padding: 4.5rem 0; }
+            .ct-section-heading { display: block; margin-bottom: 2rem; }
+            .ct-section-heading h2 { font-size: clamp(3rem,15vw,5rem); }
+            .ct-section-note { margin-top: 1rem; }
+            .ct-about-grid, .ct-contact-layout { grid-template-columns: minmax(0,1fr); gap: 2rem; }
+            .ct-skill-grid, .ct-timeline, .ct-project-grid { grid-template-columns: minmax(0,1fr); }
+            .ct-project-media { aspect-ratio: 1.12; }
+            .ct-contact-title { font-size: clamp(4rem,18vw,6.8rem) !important; }
+            .ct-social-link { grid-template-columns: 5.2rem minmax(0,1fr) auto; gap: .55rem; padding-inline: 0; }
+            .ct-footer { display: grid; margin-top: 3rem; }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .ct-root *, .ct-root *::before, .ct-root *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+            .ct-aura, .ct-aura-orbit { animation: none !important; }
+          }
+        `}</style>
 
-          {/* Center: Section Links (Desktop) */}
-          <nav
-            aria-label="Điều hướng phần"
-            className="hidden items-center gap-1 md:flex"
-          >
-            {navItems.slice(0, 6).map((item) => (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                onClick={(e) => scrollToAnchor(e, `#${item.id}`)}
-                className="inline-flex min-h-[36px] items-center rounded-full px-3 py-1 text-xs font-semibold tracking-wide text-[#0B1026]/80 transition-colors hover:bg-[#0B1026]/5 hover:text-[#0B1026]"
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
-
-          {/* Right: Midnight Navy Pill CTA + Mobile Toggle */}
-          <div className="flex shrink-0 items-center gap-1.5">
-            <a
-              href={
-                contactSec
-                  ? '#contact'
-                  : safeEmailHref || '#projects'
-              }
-              onClick={(e) => {
-                if (contactSec) {
-                  scrollToAnchor(e, '#contact');
-                } else if (!safeEmailHref) {
-                  scrollToAnchor(e, '#projects');
-                }
-              }}
-              className="hidden min-h-[36px] items-center gap-1.5 rounded-full bg-[#0B1026] px-4 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-white transition-opacity hover:opacity-90 sm:inline-flex"
-            >
-              <span>Liên hệ</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </a>
-
+        <BackgroundIllustrationLayer
+          config={theme.backgroundIllustration}
+          primaryColor={palette.teal}
+        />
+        <DecorationLayer
+          decorations={hero?.decorations ?? []}
+          primaryColor={palette.teal}
+          secondaryColor={palette.yellow}
+        />
+        <VisualEffectsLayer
+          effects={theme.effects}
+          primaryColor={palette.teal}
+          secondaryColor={palette.yellow}
+        />
+        <TerrainLines />
+        <div className="ct-nav-wrap">
+          <nav className="ct-nav" aria-label="Portfolio sections">
             <button
               type="button"
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
-              aria-expanded={mobileMenuOpen}
-              aria-label={mobileMenuOpen ? 'Đóng menu điều hướng' : 'Mở menu điều hướng'}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#0B1026]/15 bg-white text-[#0B1026] transition-colors hover:bg-[#EEF3F4] md:hidden"
+              className="ct-brand"
+              onClick={() => scrollToSection('hero', sections.findIndex((s) => s.type === 'hero'))}
             >
-              {mobileMenuOpen ? (
-                <X className="h-5 w-5" />
-              ) : (
-                <Menu className="h-5 w-5" />
-              )}
+              {name}
             </button>
-          </div>
+            <div className="ct-nav-desktop flex items-center gap-0.5">
+              {navItems.map((item) => (
+                <button
+                  type="button"
+                  key={item.id}
+                  className="ct-nav-link"
+                  data-active={activeSectionId === item.id}
+                  onClick={() => scrollToSection(item.id, item.index)}
+                >
+                  {item.label}
+                </button>
+              ))}
+              {contact && (
+                <button
+                  type="button"
+                  className="ct-nav-contact"
+                  onClick={() => scrollToSection(firstSectionIds[sections.indexOf(contact)], sections.indexOf(contact))}
+                >
+                  Contact <ArrowUpRight size={15} strokeWidth={1.5} />
+                </button>
+              )}
+            </div>
+            <button
+              type="button"
+              className="ct-mobile-nav"
+              aria-expanded={menuOpen}
+              aria-controls="ct-mobile-menu"
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              {menuOpen ? <X size={17} /> : <Menu size={17} />}
+              <span>{menuOpen ? 'Đóng' : 'Mục lục'}</span>
+            </button>
+            {menuOpen && (
+              <div id="ct-mobile-menu" className="ct-mobile-menu">
+                {navItems.map((item) => (
+                  <button
+                    type="button"
+                    key={item.id}
+                    className="ct-nav-link text-left"
+                    data-active={activeSectionId === item.id}
+                    onClick={() => scrollToSection(item.id, item.index)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </nav>
         </div>
 
-        {/* Clean 375px Mobile Drawer */}
-        {mobileMenuOpen && (
-          <div
-            className="mt-2 rounded-2xl border bg-white/95 p-3 shadow-xl backdrop-blur-md md:hidden"
-            style={{
-              borderColor: 'rgba(11, 16, 38, 0.14)',
-              color: '#0B1026',
-            }}
-          >
-            <div className="flex flex-col gap-1">
-              {navItems.map((item) => (
-                <a
-                  key={item.id}
-                  href={`#${item.id}`}
-                  onClick={(e) => scrollToAnchor(e, `#${item.id}`)}
-                  className="flex min-h-[44px] items-center justify-between rounded-xl px-3.5 py-2 text-sm font-semibold text-[#0B1026] hover:bg-[#EEF3F4]"
-                >
-                  <span>{item.label}</span>
-                  <ArrowUpRight className="h-4 w-4 opacity-50" />
-                </a>
-              ))}
-              <a
-                href={contactSec ? '#contact' : safeEmailHref || '#projects'}
-                onClick={(e) => {
-                  if (contactSec) scrollToAnchor(e, '#contact');
-                  else setMobileMenuOpen(false);
-                }}
-                className="mt-1 flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#0B1026] px-4 py-2.5 text-xs font-bold uppercase tracking-[0.16em] text-white"
-              >
-                <span>Liên hệ ngay</span>
-                <ArrowUpRight className="h-4 w-4" />
-              </a>
-            </div>
-          </div>
-        )}
-      </header>
-
-      <main className="relative z-10">
-        {sections.map((section, idx) => {
-          const sectionAccent = section.accentColor || teal;
-
-          if (section.type === 'hero') {
-            const hero = section;
-            const latestProject = allProjects[0];
-            const primaryCta = hero.ctaButtons?.[0];
-            const ctaHref =
-              sanitizeHref(primaryCta?.href) ||
-              (allProjects.length > 0 ? '#projects' : '#about');
-            const locationText =
-              aboutSec?.contactInfo?.location?.trim() || 'Việt Nam';
-            const roleOrEduText = eduSec?.items?.[0]
-              ? `${eduSec.items[0].degree} · ${eduSec.items[0].school}`
-              : hero.roleTitle || profileOwner?.roleTitle || 'Portfolio Cá nhân';
-            const tagsSummary =
-              hero.quickTags && hero.quickTags.length > 0
-                ? hero.quickTags.slice(0, 3).join(' · ')
-                : 'Nghiên cứu · Thiết kế · Thực hành';
-
-            return (
-              <section
-                key={`hero-${idx}`}
-                {...buildSectionWrapperProps(
-                  section,
-                  idx,
-                  'transparent',
-                  lightInk,
-                  lightSurface,
-                )}
-              >
-                {section.motif && section.motif !== 'none' && (
-                  <SectionMotif
-                    presetId={section.motif}
-                    primaryColor={sectionAccent}
-                    opacity={0.18}
-                    className="absolute inset-0"
-                  />
-                )}
-
-                <div className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pb-20 sm:pt-12 lg:px-8">
-                  <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-7">
-                    {/* LEFT COLUMN: Condensed Display + 3 Metadata Rows + Aura Toggle */}
-                    <div className="min-w-0 space-y-5 lg:col-span-4">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span
-                          className="inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em]"
-                          style={{
-                            borderColor: `${sectionAccent}45`,
-                            color: sectionAccent,
-                            backgroundColor: lightSurface,
-                          }}
-                        >
-                          <Compass className="h-3.5 w-3.5" />
-                          {hero.portfolioLabel || 'TELEMETRY // 01'}
-                        </span>
-                      </div>
-
-                      <div>
-                        <h1
-                          className="font-extrabold uppercase leading-[0.95] tracking-[-0.03em]"
-                          style={{
-                            fontSize: 'clamp(2.4rem, 4.8vw, 4.5rem)',
-                          }}
-                        >
-                          {hero.headline || hero.fullName}
-                        </h1>
-                        {hero.headline &&
-                          hero.fullName &&
-                          hero.headline.trim().toLowerCase() !==
-                            hero.fullName.trim().toLowerCase() && (
-                            <p
-                              className="mt-2.5 text-sm font-bold uppercase tracking-[0.16em]"
-                              style={{ color: sectionAccent }}
-                            >
-                              {hero.fullName}
-                            </p>
-                          )}
-                      </div>
-
-                      {hero.shortBio && (
-                        <p className="max-w-md text-sm leading-relaxed opacity-85 sm:text-[15px]">
-                          {hero.shortBio}
-                        </p>
-                      )}
-
-                      {/* 3 Icon-Prefixed Metadata Rows */}
-                      <ul className="space-y-2.5 border-y py-4 text-xs sm:text-sm" style={{ borderColor: 'rgba(11,16,38,0.12)' }}>
-                        <li className="flex items-start gap-2.5">
-                          <MapPin
-                            className="mt-0.5 h-4 w-4 shrink-0"
-                            style={{ color: sectionAccent }}
-                          />
-                          <span className="min-w-0 break-words font-medium">
-                            {locationText}
-                          </span>
-                        </li>
-                        <li className="flex items-start gap-2.5">
-                          <GraduationCap
-                            className="mt-0.5 h-4 w-4 shrink-0"
-                            style={{ color: sectionAccent }}
-                          />
-                          <span className="min-w-0 break-words font-medium">
-                            {roleOrEduText}
-                          </span>
-                        </li>
-                        <li className="flex items-start gap-2.5">
-                          <Sparkles
-                            className="mt-0.5 h-4 w-4 shrink-0"
-                            style={{ color: amberOnLight }}
-                          />
-                          <span className="min-w-0 break-words font-medium">
-                            {tagsSummary}
-                          </span>
-                        </li>
-                      </ul>
-
-                      {/* Interactive Aura Toggle Pill */}
-                      <div className="flex flex-wrap items-center gap-3">
-                        <button
-                          type="button"
-                          aria-pressed={showAura}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setShowAura((prev) => !prev);
-                          }}
-                          className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-[11px] font-bold uppercase tracking-[0.18em] transition-colors"
-                          style={{
-                            borderColor: showAura
-                              ? sectionAccent
-                              : 'rgba(11, 16, 38, 0.24)',
-                            backgroundColor: showAura
-                              ? `${sectionAccent}16`
-                              : lightSurface,
-                            color: showAura ? sectionAccent : lightInk,
-                          }}
-                        >
-                          {showAura ? (
-                            <Eye className="h-3.5 w-3.5" />
-                          ) : (
-                            <EyeOff className="h-3.5 w-3.5" />
-                          )}
-                          <span>{showAura ? 'HIDE AURA' : 'SHOW AURA'}</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* CENTER COLUMN: Portrait Frame with Optional Radial Teal Aura */}
-                    <div className="flex justify-center lg:col-span-4">
-                      <div className="relative flex w-full max-w-[310px] items-center justify-center py-4 sm:max-w-[340px]">
-                        {/* Radial Teal Aura */}
-                        <div
-                          aria-hidden="true"
-                          data-testid="contour-hero-aura"
-                          className={`ct-aura-transition pointer-events-none absolute -inset-5 rounded-full blur-2xl transition-opacity duration-500 ${
-                            showAura
-                              ? 'ct-aura-pulse opacity-100'
-                              : 'opacity-0'
-                          }`}
-                          style={{
-                            background: `radial-gradient(circle, ${sectionAccent}52 0%, ${amber}22 48%, transparent 72%)`,
-                          }}
-                        />
-                        <div
-                          aria-hidden="true"
-                          data-testid="contour-hero-orbit"
-                          className={`pointer-events-none absolute -inset-6 rounded-[50%] border-2 border-dashed ${
-                            showAura
-                              ? 'ct-aura-orbit opacity-60'
-                              : 'opacity-0'
-                          }`}
-                          style={{ borderColor: `${sectionAccent}80` }}
-                        />
-
-                        <div
-                          className="relative w-full overflow-hidden rounded-sm border p-2.5 shadow-xl"
-                          style={{
-                            backgroundColor: lightSurface,
-                            borderColor: 'rgba(11, 16, 38, 0.16)',
-                          }}
-                        >
-                          <CornerBrackets color={sectionAccent} size={12} />
-                          <div className="aspect-[3/4] w-full overflow-hidden bg-[#0B1026]/5">
-                            {hero.showAvatar !== false && avatarSrc ? (
-                              <img
-                                src={avatarSrc}
-                                alt={hero.fullName || brandName}
-                                className="h-full w-full object-cover"
-                              />
-                            ) : (
-                              <div
-                                className="flex h-full w-full flex-col items-center justify-center p-6 text-center"
-                                style={{
-                                  background: `linear-gradient(145deg, ${darkBandBg}, ${sectionAccent})`,
-                                  color: '#FFFFFF',
-                                }}
-                              >
-                                <span className="text-5xl font-extrabold uppercase tracking-tight">
-                                  {brandName
-                                    .split(/\s+/)
-                                    .slice(0, 2)
-                                    .map((w) => w[0])
-                                    .join('')}
-                                </span>
-                                <span className="mt-2 text-[11px] font-semibold uppercase tracking-[0.22em] opacity-80">
-                                  {hero.roleTitle || 'PORTFOLIO'}
-                                </span>
-                              </div>
-                            )}
-                          </div>
-                          <div className="mt-2.5 flex items-center justify-between px-1 text-[10px] font-bold uppercase tracking-[0.2em] opacity-75">
-                            <span className="truncate">{hero.fullName}</span>
-                            <span className="tabular-nums">REC // 01</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* RIGHT COLUMN: Viewfinder Corner-Bracket Telemetry Stack + Chamfered CTA */}
-                    <div className="min-w-0 space-y-3.5 lg:col-span-4">
-                      {/* Card 1: CURRENTLY */}
-                      <div
-                        className="relative border p-4 shadow-xs"
-                        style={{
-                          backgroundColor: lightSurface,
-                          borderColor: 'rgba(11, 16, 38, 0.14)',
-                        }}
-                      >
-                        <CornerBrackets color={sectionAccent} size={9} />
-                        <div className="flex items-center justify-between">
-                          <span
-                            className="text-[10px] font-bold uppercase tracking-[0.22em]"
-                            style={{ color: amberOnLight }}
-                          >
-                            CURRENTLY
-                          </span>
-                          <span
-                            className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider"
-                            style={{ color: sectionAccent }}
-                          >
-                            <span
-                              className="ct-pulse-dot h-2 w-2 rounded-full"
-                              style={{ backgroundColor: sectionAccent }}
-                            />
-                            ACTIVE
-                          </span>
-                        </div>
-                        <p className="mt-2 text-sm font-bold leading-snug">
-                          {hero.roleTitle ||
-                            profileOwner?.roleTitle ||
-                            'Nghiên cứu & Thực hành số'}
-                        </p>
-                      </div>
-
-                      {/* Card 2: LATEST PROJECT + SVG Sparkline */}
-                      <div
-                        className="relative border p-4 shadow-xs"
-                        style={{
-                          backgroundColor: lightSurface,
-                          borderColor: 'rgba(11, 16, 38, 0.14)',
-                        }}
-                      >
-                        <CornerBrackets color={sectionAccent} size={9} />
-                        <span
-                          className="text-[10px] font-bold uppercase tracking-[0.22em]"
-                          style={{ color: amberOnLight }}
-                        >
-                          LATEST PROJECT
-                        </span>
-                        <div className="mt-2 flex items-center justify-between gap-3">
-                          <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-bold">
-                              {latestProject?.title || 'Chưa có dự án'}
-                            </p>
-                            <p className="mt-0.5 truncate text-xs opacity-70">
-                              {latestProject?.category || 'Showcase'}
-                            </p>
-                          </div>
-                          <TelemetrySparkline
-                            uid={uid}
-                            color={sectionAccent}
-                            accent={amber}
-                          />
-                        </div>
-                      </div>
-
-                      {/* Card 3: AT A GLANCE (tabular-nums) */}
-                      <div
-                        className="relative border p-4 shadow-xs"
-                        style={{
-                          backgroundColor: lightSurface,
-                          borderColor: 'rgba(11, 16, 38, 0.14)',
-                        }}
-                      >
-                        <CornerBrackets color={sectionAccent} size={9} />
-                        <span
-                          className="text-[10px] font-bold uppercase tracking-[0.22em]"
-                          style={{ color: amberOnLight }}
-                        >
-                          AT A GLANCE
-                        </span>
-                        <div className="mt-2.5 grid grid-cols-3 gap-2 text-center">
-                          <div className="border-r pr-2" style={{ borderColor: 'rgba(11,16,38,0.1)' }}>
-                            <p
-                              className="text-xl font-extrabold tabular-nums"
-                              style={{ color: sectionAccent }}
-                            >
-                              {String(allProjects.length).padStart(2, '0')}
-                            </p>
-                            <p className="text-[10px] font-semibold uppercase tracking-wider opacity-70">
-                              Dự án
-                            </p>
-                          </div>
-                          <div className="border-r pr-2" style={{ borderColor: 'rgba(11,16,38,0.1)' }}>
-                            <p
-                              className="text-xl font-extrabold tabular-nums"
-                              style={{ color: sectionAccent }}
-                            >
-                              {String(
-                                totalSkillsCount ||
-                                  visibleSkillCategories.length ||
-                                  0,
-                              ).padStart(2, '0')}
-                            </p>
-                            <p className="text-[10px] font-semibold uppercase tracking-wider opacity-70">
-                              Kỹ năng
-                            </p>
-                          </div>
-                          <div>
-                            <p
-                              className="text-xl font-extrabold tabular-nums"
-                              style={{ color: sectionAccent }}
-                            >
-                              {String(
-                                aboutSec?.highlights?.length ||
-                                  expSec?.items?.length ||
-                                  0,
-                              ).padStart(2, '0')}
-                            </p>
-                            <p className="text-[10px] font-semibold uppercase tracking-wider opacity-70">
-                              Điểm nhấn
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Chamfered Teal CTA */}
-                      <div className="pt-1">
-                        <ChamferedButton
-                          href={ctaHref}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (ctaHref.startsWith('#')) {
-                              scrollToAnchor(
-                                e as React.MouseEvent<HTMLAnchorElement>,
-                                ctaHref,
-                              );
-                            }
-                          }}
-                          bg={sectionAccent}
-                          color={onTeal}
-                          className="w-full"
-                        >
-                          <span>{primaryCta?.label || 'XEM DỰ ÁN'}</span>
-                          <ArrowUpRight className="h-4 w-4" />
-                        </ChamferedButton>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {renderSectionTags(section, false)}
-              </section>
-            );
-          }
-
-          if (section.type === 'about') {
-            const about = section;
-            const learningGoals =
-              about.learningGoals || profileOwner?.learningGoals;
-            const portfolioObjective =
-              about.portfolioObjective || profileOwner?.portfolioObjective;
-
-            // Build 4 corner-bracketed fact tiles from highlights + contact/education fallbacks
-            const factTiles: Array<{
-              label: string;
-              value: string;
-              href?: string;
-            }> = (about.highlights ?? []).slice(0, 4).map((hl, i) => ({
-              label: hl.label || `HIGHLIGHT 0${i + 1}`,
-              value: hl.value,
-            }));
-
-            if (factTiles.length < 4 && email) {
-              factTiles.push({
-                label: 'EMAIL',
-                value: email,
-                href: safeEmailHref,
-              });
-            }
-            if (factTiles.length < 4 && about.contactInfo?.location) {
-              factTiles.push({
-                label: 'LOCATION',
-                value: about.contactInfo.location,
-              });
-            }
-            if (
-              factTiles.length < 4 &&
-              (about.educationSchool || eduSec?.items?.[0]?.school)
-            ) {
-              factTiles.push({
-                label: 'EDUCATION',
-                value:
-                  about.educationSchool || eduSec?.items?.[0]?.school || '',
-              });
-            }
-            if (factTiles.length < 4 && about.contactInfo?.website) {
-              factTiles.push({
-                label: 'WEBSITE',
-                value: about.contactInfo.website,
-                href: sanitizeHref(about.contactInfo.website),
-              });
-            }
-
-            return (
-              <section
-                key={`about-${idx}`}
-                {...buildSectionWrapperProps(
-                  section,
-                  idx,
-                  darkBandBg,
-                  darkBandInk,
-                  darkBandSurface,
-                )}
-              >
-                {/* Inverted white contour lines on dark Midnight Navy band */}
-                <TopographicOverlay
-                  patternId={`ct-topo-dark-about-${uid}-${idx}`}
-                  strokeColor="#FFFFFF"
-                  opacity={0.07}
-                />
-                {section.motif && section.motif !== 'none' && (
-                  <SectionMotif
-                    presetId={section.motif}
-                    primaryColor={sectionAccent}
-                    opacity={0.18}
-                    className="absolute inset-0"
-                  />
-                )}
-
-                <div className="relative z-10 mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-                  <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-                    {/* Left: Heading + Bio + Learning Goals / Portfolio Objective */}
-                    <div className="min-w-0 space-y-6 lg:col-span-6">
-                      <p
-                        className="text-[11px] font-bold uppercase tracking-[0.24em]"
-                        style={{ color: amberOnDark }}
-                      >
-                        01 // ABOUT &amp; TELEMETRY
-                      </p>
-                      <h2 className="text-3xl font-extrabold uppercase leading-[1.02] tracking-tight sm:text-5xl">
-                        {about.title}
-                      </h2>
-                      <p className="whitespace-pre-line text-sm leading-7 opacity-90 sm:text-base">
-                        {about.biography}
-                      </p>
-
-                      {(learningGoals || portfolioObjective) && (
-                        <div className="grid gap-4 pt-2 sm:grid-cols-2">
-                          {learningGoals && (
-                            <div
-                              className="relative border p-4"
-                              style={{
-                                backgroundColor: darkBandSurface,
-                                borderColor: 'rgba(255,255,255,0.14)',
-                              }}
-                            >
-                              <CornerBrackets color={amberOnDark} size={8} />
-                              <div
-                                className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em]"
-                                style={{ color: amberOnDark }}
-                              >
-                                <Target className="h-3.5 w-3.5" />
-                                <span>
-                                  {about.cardTitles?.learningGoals ||
-                                    'Mục tiêu học tập'}
-                                </span>
-                              </div>
-                              <p className="mt-2 text-xs leading-relaxed opacity-90">
-                                {learningGoals}
-                              </p>
-                            </div>
-                          )}
-                          {portfolioObjective && (
-                            <div
-                              className="relative border p-4"
-                              style={{
-                                backgroundColor: darkBandSurface,
-                                borderColor: 'rgba(255,255,255,0.14)',
-                              }}
-                            >
-                              <CornerBrackets color={sectionAccent} size={8} />
-                              <div
-                                className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em]"
-                                style={{ color: '#67E8F9' }}
-                              >
-                                <Compass className="h-3.5 w-3.5" />
-                                <span>
-                                  {about.cardTitles?.portfolioObjective ||
-                                    'Định hướng Portfolio'}
-                                </span>
-                              </div>
-                              <p className="mt-2 text-xs leading-relaxed opacity-90">
-                                {portfolioObjective}
-                              </p>
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Right: 2x2 Corner-Bracketed Fact Tiles (with data-about-frame) */}
-                    <div className="min-w-0 lg:col-span-6">
-                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        {factTiles.length > 0 ? (
-                          factTiles.map((tile, tIdx) => (
-                            <div
-                              key={tIdx}
-                              data-about-frame
-                              className="relative flex min-h-[132px] flex-col justify-between border p-5"
-                              style={{
-                                backgroundColor: darkBandSurface,
-                                borderColor: 'rgba(255, 255, 255, 0.14)',
-                              }}
-                            >
-                              <CornerBrackets color={amberOnDark} size={10} />
-                              <span
-                                className="text-[11px] font-bold uppercase tracking-[0.2em]"
-                                style={{ color: amberOnDark }}
-                              >
-                                {tile.label}
-                              </span>
-                              {tile.href ? (
-                                <a
-                                  href={tile.href}
-                                  className="mt-3 break-all text-base font-bold underline decoration-white/30 underline-offset-4 hover:decoration-white"
-                                >
-                                  {tile.value}
-                                </a>
-                              ) : (
-                                <p className="mt-3 break-words text-lg font-extrabold leading-snug">
-                                  {tile.value}
-                                </p>
-                              )}
-                            </div>
-                          ))
-                        ) : (
-                          <div
-                            data-about-frame
-                            className="relative border p-6 sm:col-span-2"
-                            style={{
-                              backgroundColor: darkBandSurface,
-                              borderColor: 'rgba(255, 255, 255, 0.14)',
-                            }}
-                          >
-                            <CornerBrackets color={amberOnDark} size={10} />
-                            <span
-                              className="text-[11px] font-bold uppercase tracking-[0.2em]"
-                              style={{ color: amberOnDark }}
-                            >
-                              PROFILE TELEMETRY
-                            </span>
-                            <p className="mt-2 text-base font-bold">
-                              {brandName}
-                            </p>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Compact Social / Contact Strip under 2x2 Grid */}
-                      {(about.contactInfo?.phone ||
-                        (about.contactInfo?.socials?.length ?? 0) > 0) && (
-                        <div className="mt-4 flex flex-wrap gap-2">
-                          {about.contactInfo?.phone && (
-                            <a
-                              href={sanitizeHref(
-                                `tel:${about.contactInfo.phone}`,
-                              )}
-                              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-sm border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-white/10"
-                            >
-                              <Phone className="h-3.5 w-3.5" />
-                              {about.contactInfo.phone}
-                            </a>
-                          )}
-                          {(about.contactInfo?.socials ?? []).map(
-                            (social, sIdx) => {
-                              const href = sanitizeHref(social.url);
-                              if (!href) return null;
-                              return (
-                                <a
-                                  key={sIdx}
-                                  href={href}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-sm border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-white/10"
-                                >
-                                  <Globe className="h-3.5 w-3.5" />
-                                  <span>{social.platform}</span>
-                                  <ExternalLink className="h-3 w-3 opacity-70" />
-                                </a>
-                              );
-                            },
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {renderSectionTags(section, true)}
-              </section>
-            );
-          }
-
-          if (section.type === 'projects') {
-            const projSection = section;
-            const projects = projSection.projects ?? [];
-            const leadProject = projects[0];
-            const remainingProjects = projects.slice(1);
-            const leadMedia = leadProject?.media ?? [];
-            const safeLeadMediaIdx =
-              leadMedia.length > 0 ? leadMediaIndex % leadMedia.length : 0;
-            const activeLeadMediaUrl = sanitizeImgSrc(
-              leadMedia[safeLeadMediaIdx]?.url,
-            );
-
-            return (
-              <section
-                key={`projects-${idx}`}
-                {...buildSectionWrapperProps(
-                  section,
-                  idx,
-                  'transparent',
-                  lightInk,
-                  lightSurface,
-                )}
-              >
-                {section.motif && section.motif !== 'none' && (
-                  <SectionMotif
-                    presetId={section.motif}
-                    primaryColor={sectionAccent}
-                    opacity={0.18}
-                    className="absolute inset-0"
-                  />
-                )}
-
-                <div className="relative z-10 mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-                  <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b pb-5" style={{ borderColor: 'rgba(11,16,38,0.14)' }}>
-                    <div>
-                      <p
-                        className="text-[11px] font-bold uppercase tracking-[0.24em]"
-                        style={{ color: sectionAccent }}
-                      >
-                        02 // PROJECTS SPOTLIGHT
-                      </p>
-                      <h2 className="mt-2 text-3xl font-extrabold uppercase tracking-tight sm:text-5xl">
-                        {projSection.title}
-                      </h2>
-                      {projSection.subtitle && (
-                        <p className="mt-2 max-w-2xl text-sm opacity-75">
-                          {projSection.subtitle}
-                        </p>
-                      )}
-                    </div>
-                    <span
-                      className="rounded-sm border px-3 py-1.5 text-xs font-bold uppercase tracking-[0.2em] tabular-nums"
-                      style={{
-                        borderColor: `${sectionAccent}40`,
-                        color: sectionAccent,
-                        backgroundColor: lightSurface,
-                      }}
-                    >
-                      {String(projects.length).padStart(2, '0')} WORKS
-                    </span>
-                  </div>
-
-                  {/* Lead Project 2-Column Spotlight */}
-                  {leadProject && (
-                    <article
-                      data-project-card="true"
-                      data-project-id={leadProject.id}
-                      tabIndex={0}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedProject(leadProject);
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          setSelectedProject(leadProject);
-                        }
-                      }}
-                      className="group relative mb-10 grid cursor-pointer grid-cols-1 gap-6 border p-4 shadow-sm transition-shadow hover:shadow-lg sm:p-6 lg:grid-cols-12"
-                      style={{
-                        backgroundColor: lightSurface,
-                        borderColor: 'rgba(11, 16, 38, 0.16)',
-                      }}
-                    >
-                      <CornerBrackets color={sectionAccent} size={12} />
-
-                      {/* Left: Media + Multi-image Dot Switcher */}
-                      <div className="min-w-0 lg:col-span-7">
-                        <div className="relative aspect-[16/10] w-full overflow-hidden border bg-[#0B1026]/5" style={{ borderColor: 'rgba(11,16,38,0.12)' }}>
-                          {activeLeadMediaUrl ? (
-                            <img
-                              src={activeLeadMediaUrl}
-                              alt={
-                                leadMedia[safeLeadMediaIdx]?.caption ||
-                                leadProject.title
-                              }
-                              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                            />
-                          ) : (
-                            <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center opacity-70">
-                              <Layers
-                                className="h-10 w-10"
-                                style={{ color: sectionAccent }}
-                              />
-                              <span className="mt-2 text-xs font-bold uppercase tracking-widest">
-                                {leadProject.category}
-                              </span>
-                            </div>
-                          )}
-
-                          {leadMedia.length > 1 && (
-                            <div
-                              className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/25 bg-[#0B1026]/80 px-2.5 py-1 backdrop-blur-md"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <button
-                                type="button"
-                                aria-label="Ảnh trước"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setLeadMediaIndex(
-                                    (prev) =>
-                                      (prev - 1 + leadMedia.length) %
-                                      leadMedia.length,
-                                  );
-                                }}
-                                className="flex h-7 w-7 items-center justify-center rounded-full text-white/85 hover:bg-white/15"
-                              >
-                                <ChevronLeft className="h-4 w-4" />
-                              </button>
-                              {leadMedia.map((_, mIdx) => (
-                                <button
-                                  key={mIdx}
-                                  type="button"
-                                  aria-label={`Xem ảnh ${mIdx + 1}`}
-                                  aria-current={
-                                    safeLeadMediaIdx === mIdx ? 'true' : undefined
-                                  }
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setLeadMediaIndex(mIdx);
-                                  }}
-                                  className="h-2.5 rounded-full transition-all"
-                                  style={{
-                                    width: safeLeadMediaIdx === mIdx ? 20 : 10,
-                                    backgroundColor:
-                                      safeLeadMediaIdx === mIdx
-                                        ? '#FFFFFF'
-                                        : 'rgba(255,255,255,0.45)',
-                                  }}
-                                />
-                              ))}
-                              <button
-                                type="button"
-                                aria-label="Ảnh tiếp theo"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setLeadMediaIndex(
-                                    (prev) => (prev + 1) % leadMedia.length,
-                                  );
-                                }}
-                                className="flex h-7 w-7 items-center justify-center rounded-full text-white/85 hover:bg-white/15"
-                              >
-                                <ChevronRight className="h-4 w-4" />
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Right: Narrative + 3-Col Metadata Strip + Square Tags + Chamfered CTA */}
-                      <div className="flex min-w-0 flex-col justify-between gap-5 lg:col-span-5">
-                        <div className="space-y-3">
-                          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.2em]">
-                            <span style={{ color: amberOnLight }}>
-                              SPOTLIGHT // 01
-                            </span>
-                            {leadProject.exerciseNumber && (
-                              <span className="opacity-70">
-                                {leadProject.exerciseNumber}
-                              </span>
-                            )}
-                          </div>
-
-                          <h3 className="text-2xl font-extrabold leading-tight sm:text-3xl">
-                            {leadProject.title}
-                          </h3>
-
-                          <p className="text-sm leading-relaxed opacity-85">
-                            {leadProject.summary}
-                          </p>
-
-                          {/* 3-Column Metadata Strip */}
-                          <div
-                            className="grid grid-cols-3 gap-2 border-y py-3 text-xs"
-                            style={{ borderColor: 'rgba(11,16,38,0.12)' }}
-                          >
-                            <div className="min-w-0">
-                              <span className="block text-[10px] font-bold uppercase tracking-wider opacity-60">
-                                Lĩnh vực
-                              </span>
-                              <span className="mt-0.5 block truncate font-bold">
-                                {leadProject.category || 'Portfolio'}
-                              </span>
-                            </div>
-                            <div className="min-w-0">
-                              <span className="block text-[10px] font-bold uppercase tracking-wider opacity-60">
-                                {leadProject.metrics?.[0]?.label || 'Tài liệu'}
-                              </span>
-                              <span className="mt-0.5 block truncate font-bold tabular-nums">
-                                {leadProject.metrics?.[0]?.value ||
-                                  (leadProject.docxUrl ? 'DOCX' : 'Case Study')}
-                              </span>
-                            </div>
-                            <div className="min-w-0">
-                              <span className="block text-[10px] font-bold uppercase tracking-wider opacity-60">
-                                Media
-                              </span>
-                              <span className="mt-0.5 block truncate font-bold tabular-nums">
-                                {leadProject.videoUrl
-                                  ? 'Video + Ảnh'
-                                  : `${leadMedia.length || 1} Tệp`}
-                              </span>
-                            </div>
-                          </div>
-
-                          {/* Crisp Square-Edged Tags */}
-                          {leadProject.tags.length > 0 && (
-                            <div className="flex flex-wrap gap-1.5 pt-1">
-                              {leadProject.tags.slice(0, 4).map((tag, tIdx) => (
-                                <span
-                                  key={tIdx}
-                                  className="rounded-sm border px-2 py-0.5 text-[11px] font-semibold"
-                                  style={{
-                                    borderColor: 'rgba(11, 16, 38, 0.16)',
-                                    backgroundColor: lightBg,
-                                  }}
-                                >
-                                  #{tag}
-                                </span>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="pt-1">
-                          <ChamferedButton
-                            bg={sectionAccent}
-                            color={onTeal}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedProject(leadProject);
-                            }}
-                          >
-                            <span>Mở hồ sơ dự án</span>
-                            <ArrowUpRight className="h-4 w-4" />
-                          </ChamferedButton>
-                        </div>
-                      </div>
-                    </article>
+        <section
+          id="hero"
+          data-ct-observed-section="hero"
+          data-section-type="hero"
+          data-selected={editable && activeSectionIndex === sections.findIndex((s) => s.type === 'hero')}
+          className="ct-hero"
+          onClick={(event) => sectionClick(event, sections.findIndex((s) => s.type === 'hero'))}
+        >
+          <div className="ct-wrap">
+            <div className="ct-hero-grid">
+              <ContourReveal root={scrollContainer} className="ct-hero-copy">
+                <p className="ct-hero-kicker">{hero?.headline || 'Portfolio / 2026'}</p>
+                <h1 className="ct-display ct-hero-name">{name}</h1>
+                <div className="ct-hero-meta">
+                  {about?.contactInfo?.location && (
+                    <p className="ct-meta-line">
+                      <MapPin size={16} strokeWidth={1.5} />
+                      {about.contactInfo.location}
+                    </p>
                   )}
+                  <p className="ct-meta-line">
+                    <GraduationCap size={16} strokeWidth={1.5} />
+                    {role}
+                  </p>
+                  {hero?.quickTags?.slice(0, 3).map((tag) => (
+                    <p className="ct-meta-line" key={tag}>
+                      <Code2 size={15} strokeWidth={1.5} />
+                      {tag}
+                    </p>
+                  ))}
+                </div>
+              </ContourReveal>
 
-                  {/* Remaining Projects 2-Column Corner-Bracketed Grid */}
-                  {remainingProjects.length > 0 && (
-                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                      {remainingProjects.map((proj, rIdx) => {
-                        const cover = sanitizeImgSrc(proj.media?.[0]?.url);
-                        const numLabel = String(rIdx + 2).padStart(2, '0');
-                        return (
-                          <article
-                            key={proj.id}
-                            data-project-card="true"
-                            data-project-id={proj.id}
-                            tabIndex={0}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedProject(proj);
-                            }}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter' || e.key === ' ') {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                setSelectedProject(proj);
-                              }
-                            }}
-                            className="group relative flex cursor-pointer flex-col justify-between border p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
-                            style={{
-                              backgroundColor: lightSurface,
-                              borderColor: 'rgba(11, 16, 38, 0.15)',
-                            }}
-                          >
-                            <CornerBrackets color={sectionAccent} size={9} />
+              <ContourReveal root={scrollContainer} delay={0.12} className="ct-portrait-wrap">
+                <div className="ct-portrait">
+                  <div
+                    aria-hidden="true"
+                    className={`ct-aura ${auraEnabled ? 'opacity-100' : 'opacity-0'}`}
+                    data-testid="contour-hero-aura"
+                    data-enabled={auraEnabled}
+                  />
+                  <div className="ct-aura-orbit" data-testid="contour-hero-orbit" aria-hidden="true" />
+                  <figure className="ct-portrait-image">
+                    <AvatarFrame
+                      avatar={{
+                        ...hero?.avatar,
+                        url: avatarUrl,
+                        frameStyle: 'clean-card',
+                        aspectRatio: '3/4',
+                      }}
+                      alt={name}
+                      fullName={name}
+                      primaryColor={palette.teal}
+                      secondaryColor={palette.ink}
+                      surfaceColor={palette.paper}
+                      enableTilt={Boolean(theme.effects?.enableTilt)}
+                      enableGlow={Boolean(theme.effects?.enableGlow && auraEnabled)}
+                      className="h-full w-full"
+                    />
+                  </figure>
+                </div>
+              </ContourReveal>
 
-                            <div>
-                              {cover && (
-                                <div
-                                  className="mb-4 aspect-[16/10] w-full overflow-hidden border bg-[#0B1026]/5"
-                                  style={{
-                                    borderColor: 'rgba(11, 16, 38, 0.12)',
-                                  }}
-                                >
-                                  <img
-                                    src={cover}
-                                    alt={proj.title}
-                                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                  />
-                                </div>
-                              )}
+              <ContourReveal root={scrollContainer} delay={0.2} direction="left" className="ct-hud">
+                <CornerFrame>
+                  <div className="ct-hud-panel">
+                    <p className="ct-hud-label">Hiện tại</p>
+                    <p className="ct-hud-value">{role}</p>
+                    <p className="ct-hud-detail">{about?.contactInfo?.location || 'Sẵn sàng kết nối'}</p>
+                  </div>
+                </CornerFrame>
+                <CornerFrame>
+                  <div className="ct-hud-panel">
+                    <p className="ct-hud-label">Điểm nhấn</p>
+                    <p className="ct-hud-value">{projectItems[0]?.title || 'Dự án tiêu biểu'}</p>
+                    <p className="ct-hud-detail">{projectItems[0]?.category || 'Sản phẩm & trải nghiệm'}</p>
+                    <svg className="ct-sparkline" viewBox="0 0 180 34" aria-hidden="true">
+                      <path d="M2 28 28 22 52 24 78 12 103 17 127 7 151 11 178 3" fill="none" stroke="var(--ct-ink)" strokeWidth="1.5" />
+                    </svg>
+                  </div>
+                </CornerFrame>
+                <CornerFrame>
+                  <div className="ct-hud-panel">
+                    <p className="ct-hud-label">Tổng quan</p>
+                    <div className="ct-glance">
+                      <div><span>Dự án</span><strong>{projectCount}</strong></div>
+                      <div><span>Kỹ năng</span><strong>{skillCount}</strong></div>
+                      <div><span>Học vấn</span><strong>{education?.items?.length ?? 0}</strong></div>
+                    </div>
+                  </div>
+                </CornerFrame>
+              </ContourReveal>
+            </div>
 
-                              <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.2em]">
-                                <span
-                                  className="tabular-nums"
-                                  style={{ color: amberOnLight }}
-                                >
-                                  WORK // {numLabel}
-                                </span>
-                                <ArrowUpRight
-                                  className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                                  style={{ color: sectionAccent }}
-                                />
-                              </div>
+            <ContourReveal root={scrollContainer} delay={0.28} className="ct-hero-bottom">
+              <button
+                type="button"
+                className="ct-aura-toggle"
+                aria-pressed={auraEnabled}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setAuraEnabled((enabled) => !enabled);
+                }}
+              >
+                <span className="ct-aura-toggle-icon"><Sparkles size={17} strokeWidth={1.5} /></span>
+                <span>{auraEnabled ? 'HIDE AURA' : 'SHOW AURA'}<small>Toggle aura</small></span>
+              </button>
+              {primaryHeroHref && !primaryHeroHref.startsWith('#') ? (
+                <a className="ct-outline-cta" href={primaryHeroHref} target={primaryHeroHref.startsWith('http') ? '_blank' : undefined} rel="noreferrer">
+                  {primaryHeroCta?.label || 'Xem dự án'} <ArrowUpRight size={16} strokeWidth={1.5} />
+                </a>
+              ) : (
+                <button type="button" className="ct-outline-cta" onClick={() => scrollToSection(primaryHeroTargetId, primaryHeroSectionIndex >= 0 ? primaryHeroSectionIndex : undefined)}>
+                  {primaryHeroCta?.label || 'Xem dự án'} <ArrowUpRight size={16} strokeWidth={1.5} />
+                </button>
+              )}
+            </ContourReveal>
+          </div>
+        </section>
 
-                              <h3 className="mt-2 text-xl font-extrabold leading-snug">
-                                {proj.title}
-                              </h3>
-                              <p className="mt-2 line-clamp-3 text-sm leading-relaxed opacity-80">
-                                {proj.summary}
-                              </p>
+        <main>
+          {sections.map((section, index) => {
+            if (section.type === 'hero') return null;
+            const id = firstSectionIds[index];
+            const selected = editable && activeSectionIndex === index;
+            const sectionStyle: React.CSSProperties = {
+              backgroundColor: section.backgroundColor || undefined,
+              color: section.textColor || undefined,
+              fontFamily: section.bodyFont ? getFontStack(section.bodyFont) : undefined,
+              ['--ct-heading-font' as string]: section.headingFont
+                ? getFontStack(section.headingFont)
+                : undefined,
+            };
+            const title = section.title?.trim() || SECTION_LABELS[section.type];
+            const commonProps = {
+              id,
+              key: `${section.type}-${index}`,
+              'data-ct-observed-section': id,
+              'data-section-type': section.type,
+              'data-section-motif': section.motif || 'none',
+              'data-selected': selected,
+              className: `ct-section ${section.type === 'contact' ? 'ct-dark' : ''} ${editable ? 'cursor-pointer' : ''}`,
+              style: sectionStyle,
+              onClick: (event: React.MouseEvent<HTMLElement>) => sectionClick(event, index),
+            };
+
+            if (section.type === 'about') {
+              return (
+                <section {...commonProps}>
+                  <TerrainLines dark={false} />
+                  <div className="ct-section-inner">
+                    <ContourReveal root={scrollContainer}>
+                      <SectionTitle index={index + 1} eyebrow="Profile" title={title} />
+                    </ContourReveal>
+                    <div className="ct-about-grid">
+                      <ContourReveal root={scrollContainer} delay={0.08}>
+                        <p className="ct-body-copy">{section.biography || hero?.shortBio}</p>
+                        <div className="ct-contact-chips">
+                          {section.contactInfo?.location && <span className="ct-contact-chip"><MapPin size={14} />{section.contactInfo.location}</span>}
+                          {section.contactInfo?.email && <a className="ct-contact-chip" href={safeHref(`mailto:${section.contactInfo.email}`)}><Mail size={14} />{section.contactInfo.email}</a>}
+                          {section.contactInfo?.website && <a className="ct-contact-chip" href={safeHref(section.contactInfo.website)} target="_blank" rel="noreferrer"><ExternalLink size={14} />Website</a>}
+                        </div>
+                      </ContourReveal>
+                      <ContourReveal root={scrollContainer} delay={0.14} direction="left">
+                        <div className="ct-highlight-grid">
+                          {(section.highlights || []).map((highlight, itemIndex) => (
+                            <div className="ct-highlight" key={`${highlight.label}-${itemIndex}`}>
+                              <strong>{highlight.value}</strong>
+                              <span>{highlight.label}</span>
                             </div>
+                          ))}
+                          {!section.highlights?.length && (
+                            <div className="ct-highlight"><strong>{role}</strong><span>Định hướng</span></div>
+                          )}
+                        </div>
+                      </ContourReveal>
+                    </div>
+                  </div>
+                </section>
+              );
+            }
 
-                            <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t pt-3" style={{ borderColor: 'rgba(11,16,38,0.1)' }}>
-                              {proj.docxUrl && (
-                                <span
-                                  className="inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
-                                  style={{
-                                    backgroundColor: `${sectionAccent}15`,
-                                    color: sectionAccent,
-                                  }}
-                                >
-                                  <FileText className="h-3 w-3" />
-                                  DOCX
-                                </span>
-                              )}
-                              {proj.videoUrl && (
-                                <span
-                                  className="inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
-                                  style={{
-                                    borderColor: 'rgba(11, 16, 38, 0.2)',
-                                  }}
-                                >
-                                  <PlayCircle className="h-3 w-3" />
-                                  Video
-                                </span>
-                              )}
-                              {proj.metrics.slice(0, 1).map((m, mIdx) => (
-                                <span
-                                  key={mIdx}
-                                  className="rounded-sm border px-2 py-0.5 text-[10px] font-bold tabular-nums"
-                                  style={{
-                                    borderColor: 'rgba(11, 16, 38, 0.16)',
-                                  }}
-                                >
-                                  {m.label}: {m.value}
-                                </span>
-                              ))}
-                              {proj.tags.slice(0, 2).map((tag, tIdx) => (
-                                <span
-                                  key={tIdx}
-                                  className="rounded-sm px-2 py-0.5 text-[10px] font-semibold opacity-75"
-                                  style={{ backgroundColor: lightBg }}
-                                >
-                                  #{tag}
-                                </span>
+            if (section.type === 'skills') {
+              return (
+                <section {...commonProps}>
+                  <TerrainLines />
+                  <div className="ct-section-inner">
+                    <ContourReveal root={scrollContainer}>
+                      <SectionTitle index={index + 1} eyebrow="Capabilities" title={title} />
+                    </ContourReveal>
+                    <div className="ct-skill-grid">
+                      {visibleSkillCategories.map(({ category }, categoryIndex) => (
+                        <ContourReveal root={scrollContainer} key={`${category.name}-${categoryIndex}`} delay={categoryIndex * 0.06}>
+                          <article className="ct-skill-panel">
+                            <p className="ct-eyebrow">Area / {String(categoryIndex + 1).padStart(2, '0')}</p>
+                            <h3>{category.name}</h3>
+                            <div className="ct-skill-list">
+                              {category.skills.map((skill, skillIndex) => (
+                                <div className="ct-skill-item" key={`${skill.name}-${skillIndex}`}>
+                                  <Check size={15} strokeWidth={1.5} />
+                                  <span>{skill.name}</span>
+                                </div>
                               ))}
                             </div>
                           </article>
-                        );
-                      })}
+                        </ContourReveal>
+                      ))}
                     </div>
-                  )}
-                </div>
-
-                {renderSectionTags(section, false)}
-              </section>
-            );
-          }
-
-          if (section.type === 'skills') {
-            const skills = section;
-            return (
-              <section
-                key={`skills-${idx}`}
-                {...buildSectionWrapperProps(
-                  section,
-                  idx,
-                  'transparent',
-                  lightInk,
-                  lightSurface,
-                )}
-              >
-                {section.motif && section.motif !== 'none' && (
-                  <SectionMotif
-                    presetId={section.motif}
-                    primaryColor={sectionAccent}
-                    opacity={0.18}
-                    className="absolute inset-0"
-                  />
-                )}
-
-                <div className="relative z-10 mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-                  <div className="mb-10 border-b pb-5" style={{ borderColor: 'rgba(11,16,38,0.14)' }}>
-                    <p
-                      className="text-[11px] font-bold uppercase tracking-[0.24em]"
-                      style={{ color: sectionAccent }}
-                    >
-                      03 // CAPABILITIES MATRIX
-                    </p>
-                    <h2 className="mt-2 text-3xl font-extrabold uppercase tracking-tight sm:text-5xl">
-                      {skills.title}
-                    </h2>
                   </div>
+                </section>
+              );
+            }
 
-                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                    {getVisibleSkillCategories(skills).map(
-                      ({ category: cat, index: cIdx }) => (
-                      <div
-                        key={cIdx}
-                        className="surface-block relative border p-6 shadow-xs"
-                        style={{
-                          backgroundColor: lightSurface,
-                          borderColor: 'rgba(11, 16, 38, 0.15)',
-                        }}
-                      >
-                        <CornerBrackets color={sectionAccent} size={9} />
-                        <div className="mb-4 flex items-center justify-between border-b pb-2.5" style={{ borderColor: 'rgba(11,16,38,0.1)' }}>
-                          <h3 className="text-xs font-extrabold uppercase tracking-[0.18em]">
-                            {cat.name}
-                          </h3>
-                          <span
-                            className="text-[11px] font-bold tabular-nums"
-                            style={{ color: amberOnLight }}
-                          >
-                            0{cIdx + 1}
-                          </span>
-                        </div>
-
-                        <div className="space-y-3">
-                          {cat.skills.map((skill, sIdx) => (
-                            <div key={sIdx}>
-                              <div className="flex items-center justify-between gap-2 text-xs font-semibold">
-                                <span>{skill.name}</span>
-                                {typeof skill.level === 'number' && (
-                                  <span
-                                    className="tabular-nums font-bold"
-                                    style={{ color: sectionAccent }}
-                                  >
-                                    {skill.level}%
-                                  </span>
+            if (section.type === 'experience' || section.type === 'education') {
+              const isExperience = section.type === 'experience';
+              const entries = section.items;
+              return (
+                <section {...commonProps}>
+                  <TerrainLines />
+                  <div className="ct-section-inner">
+                    <ContourReveal root={scrollContainer}>
+                      <SectionTitle
+                        index={index + 1}
+                        eyebrow={isExperience ? 'Experience' : 'Education'}
+                        title={title}
+                      />
+                    </ContourReveal>
+                    <div className="ct-timeline">
+                      {entries.map((item, entryIndex) => (
+                        <ContourReveal root={scrollContainer} key={`${item.period}-${entryIndex}`} delay={entryIndex * 0.06}>
+                          <article className="ct-timeline-card">
+                            <span className="ct-timeline-period">{item.period}</span>
+                            <h3>{isExperience ? (item as ExperienceSection['items'][number]).role : (item as EducationSection['items'][number]).degree}</h3>
+                            <span className="ct-timeline-org">
+                              {isExperience
+                                ? (item as ExperienceSection['items'][number]).organization
+                                : (item as EducationSection['items'][number]).school}
+                            </span>
+                            {isExperience ? (
+                              <>
+                                {(item as ExperienceSection['items'][number]).description && <p>{(item as ExperienceSection['items'][number]).description}</p>}
+                                {!!(item as ExperienceSection['items'][number]).achievements?.length && (
+                                  <ul>{(item as ExperienceSection['items'][number]).achievements?.map((achievement) => <li key={achievement}>{achievement}</li>)}</ul>
                                 )}
-                              </div>
-                              {typeof skill.level === 'number' && (
-                                <div
-                                  className="mt-1.5 h-1.5 w-full overflow-hidden rounded-none"
-                                  style={{
-                                    backgroundColor: 'rgba(11, 16, 38, 0.08)',
-                                  }}
-                                >
-                                  <div
-                                    className="h-full"
-                                    style={{
-                                      width: `${Math.max(0, Math.min(100, skill.level))}%`,
-                                      backgroundColor: sectionAccent,
-                                    }}
+                              </>
+                            ) : (
+                              <>
+                                {(item as EducationSection['items'][number]).gpaOrHonors && <p>{(item as EducationSection['items'][number]).gpaOrHonors}</p>}
+                                {(item as EducationSection['items'][number]).details && <p>{(item as EducationSection['items'][number]).details}</p>}
+                              </>
+                            )}
+                          </article>
+                        </ContourReveal>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+              );
+            }
+
+            if (section.type === 'projects') {
+              return (
+                <section {...commonProps}>
+                  <TerrainLines />
+                  <div className="ct-section-inner">
+                    <ContourReveal root={scrollContainer}>
+                      <SectionTitle index={index + 1} eyebrow="Selected work" title={title} />
+                      {section.subtitle && <p className="ct-section-note mb-10">{section.subtitle}</p>}
+                    </ContourReveal>
+                    <div className="ct-project-grid">
+                      {section.projects.map((project, projectIndex) => {
+                        const media = project.media?.[0];
+                        const mediaUrl = safeImageUrl(media?.url);
+                        return (
+                          <ContourReveal
+                            root={scrollContainer}
+                            key={project.id}
+                            delay={(projectIndex % 2) * 0.08}
+                            effect="coverflow"
+                            once={false}
+                            direction={projectIndex % 2 === 0 ? 'left' : 'right'}
+                          >
+                            <article className="ct-project">
+                              <div className="ct-project-media">
+                                {media && mediaUrl ? (
+                                  <MediaFrame
+                                    media={{ ...media, url: mediaUrl }}
+                                    variant="rounded-card"
+                                    aspectClass="h-full w-full"
+                                    radiusClass="rounded-none"
+                                    primaryColor={palette.teal}
+                                    secondaryColor={palette.ink}
+                                    surfaceColor={palette.paper}
+                                    editable={editable}
+                                    isGenerating={generatingProjectId === project.id}
+                                    compactBadge
+                                    className="h-full border-0 shadow-none"
+                                    onClick={() => openProject(project)}
+                                    onRegenerateAiImage={
+                                      onRegenerateProjectImage
+                                        ? () => onRegenerateProjectImage(project.id)
+                                        : undefined
+                                    }
+                                    onSwitchToDocx={
+                                      onSwitchProjectImageSource
+                                        ? () => onSwitchProjectImageSource(project.id, 'docx')
+                                        : undefined
+                                    }
                                   />
+                                ) : (
+                                  <button
+                                    type="button"
+                                    className="ct-project-placeholder w-full border-0"
+                                    aria-label={`Xem chi tiết ${project.title}`}
+                                    onClick={() => openProject(project)}
+                                  >
+                                    <Code2 size={42} strokeWidth={1} />
+                                  </button>
+                                )}
+                                <span className="ct-project-index">{String(projectIndex + 1).padStart(2, '0')}</span>
+                              </div>
+                              <p className="ct-project-meta">{project.category || 'Project'} · {project.tags?.[0] || 'Selected work'}</p>
+                              <h3>{project.title}</h3>
+                              <p className="ct-project-summary">{project.summary || project.assignmentBrief}</p>
+                              {!!project.tags?.length && (
+                                <div className="ct-project-tags">
+                                  {project.tags.slice(0, 4).map((tag) => <span key={tag}>{tag}</span>)}
                                 </div>
                               )}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {renderSectionTags(section, false)}
-              </section>
-            );
-          }
-
-          if (section.type === 'experience') {
-            const exp = section;
-            return (
-              <section
-                key={`experience-${idx}`}
-                {...buildSectionWrapperProps(
-                  section,
-                  idx,
-                  'transparent',
-                  lightInk,
-                  lightSurface,
-                )}
-              >
-                {section.motif && section.motif !== 'none' && (
-                  <SectionMotif
-                    presetId={section.motif}
-                    primaryColor={sectionAccent}
-                    opacity={0.18}
-                    className="absolute inset-0"
-                  />
-                )}
-
-                <div className="relative z-10 mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
-                  <div className="mb-8 flex items-end justify-between border-b pb-4" style={{ borderColor: 'rgba(11,16,38,0.14)' }}>
-                    <div>
-                      <p
-                        className="text-[11px] font-bold uppercase tracking-[0.24em]"
-                        style={{ color: sectionAccent }}
-                      >
-                        04 // EXPERIENCE TIMELINE
-                      </p>
-                      <h2 className="mt-2 text-3xl font-extrabold uppercase tracking-tight sm:text-4xl">
-                        {exp.title}
-                      </h2>
-                    </div>
-                    <Briefcase
-                      className="h-6 w-6 opacity-55"
-                      style={{ color: sectionAccent }}
-                    />
-                  </div>
-
-                  <div className="relative space-y-5 border-l-2 pl-5 sm:pl-7" style={{ borderColor: `${sectionAccent}45` }}>
-                    {exp.items.map((item, iIdx) => (
-                      <div
-                        key={item.id || iIdx}
-                        className="surface-block relative border p-5 shadow-xs"
-                        style={{
-                          backgroundColor: lightSurface,
-                          borderColor: 'rgba(11, 16, 38, 0.15)',
-                        }}
-                      >
-                        <CornerBrackets color={sectionAccent} size={8} />
-                        <span
-                          aria-hidden="true"
-                          className="absolute -left-[29px] top-6 h-3 w-3 rounded-full border-2 sm:-left-[37px]"
-                          style={{
-                            borderColor: sectionAccent,
-                            backgroundColor: lightBg,
-                          }}
-                        />
-                        <div className="flex flex-wrap items-baseline justify-between gap-2">
-                          <h3 className="text-base font-extrabold sm:text-lg">
-                            {item.role}
-                          </h3>
-                          <span
-                            className="rounded-sm border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider tabular-nums"
-                            style={{
-                              borderColor: `${amber}45`,
-                              color: amberOnLight,
-                            }}
-                          >
-                            {item.period}
-                          </span>
-                        </div>
-                        <p
-                          className="mt-1 text-xs font-bold uppercase tracking-wider"
-                          style={{ color: sectionAccent }}
-                        >
-                          {item.organization}
-                        </p>
-                        {item.description && (
-                          <p className="mt-2.5 text-sm leading-relaxed opacity-85">
-                            {item.description}
-                          </p>
-                        )}
-                        {item.achievements.length > 0 && (
-                          <ul className="mt-3 space-y-1.5 text-xs opacity-85">
-                            {item.achievements.map((ach, aIdx) => (
-                              <li key={aIdx} className="flex items-start gap-2">
-                                <span
-                                  className="mt-1.5 h-1.5 w-1.5 shrink-0"
-                                  style={{ backgroundColor: sectionAccent }}
-                                />
-                                <span>{ach}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {renderSectionTags(section, false)}
-              </section>
-            );
-          }
-
-          if (section.type === 'education') {
-            const edu = section;
-            return (
-              <section
-                key={`education-${idx}`}
-                {...buildSectionWrapperProps(
-                  section,
-                  idx,
-                  'transparent',
-                  lightInk,
-                  lightSurface,
-                )}
-              >
-                {section.motif && section.motif !== 'none' && (
-                  <SectionMotif
-                    presetId={section.motif}
-                    primaryColor={sectionAccent}
-                    opacity={0.18}
-                    className="absolute inset-0"
-                  />
-                )}
-
-                <div className="relative z-10 mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
-                  <div className="mb-8 flex items-end justify-between border-b pb-4" style={{ borderColor: 'rgba(11,16,38,0.14)' }}>
-                    <div>
-                      <p
-                        className="text-[11px] font-bold uppercase tracking-[0.24em]"
-                        style={{ color: sectionAccent }}
-                      >
-                        05 // ACADEMIC LOG
-                      </p>
-                      <h2 className="mt-2 text-3xl font-extrabold uppercase tracking-tight sm:text-4xl">
-                        {edu.title}
-                      </h2>
-                    </div>
-                    <GraduationCap
-                      className="h-6 w-6 opacity-55"
-                      style={{ color: sectionAccent }}
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                    {edu.items.map((item, eIdx) => (
-                      <div
-                        key={eIdx}
-                        className="surface-block relative border p-6 shadow-xs"
-                        style={{
-                          backgroundColor: lightSurface,
-                          borderColor: 'rgba(11, 16, 38, 0.15)',
-                        }}
-                      >
-                        <CornerBrackets color={sectionAccent} size={9} />
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span
-                            className="text-[11px] font-bold uppercase tracking-[0.18em] tabular-nums"
-                            style={{ color: amberOnLight }}
-                          >
-                            {item.period}
-                          </span>
-                          {item.gpaOrHonors && (
-                            <span
-                              className="rounded-sm px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
-                              style={{
-                                backgroundColor: `${sectionAccent}15`,
-                                color: sectionAccent,
-                              }}
-                            >
-                              {item.gpaOrHonors}
-                            </span>
-                          )}
-                        </div>
-                        <h3 className="mt-2 text-lg font-extrabold">
-                          {item.degree}
-                        </h3>
-                        <p
-                          className="mt-1 text-xs font-bold uppercase tracking-wider"
-                          style={{ color: sectionAccent }}
-                        >
-                          {item.school}
-                        </p>
-                        {item.details && (
-                          <p className="mt-2.5 text-sm leading-relaxed opacity-80">
-                            {item.details}
-                          </p>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {renderSectionTags(section, false)}
-              </section>
-            );
-          }
-
-          // CONTACT + CONCLUSION (Midnight Navy Footer Band)
-          const contact = section;
-          const conclusion = contact.conclusion;
-          const reflection = contact.personalReflection;
-          const hasReflection =
-            Boolean(reflection?.experienceAndFeeling) ||
-            Boolean(reflection?.knowledgeAndSkills) ||
-            Boolean(reflection?.keyTakeawaysAndChallenges);
-          const hasConclusionBlock = Boolean(conclusion) || hasReflection;
-          const projectLinks =
-            conclusion && conclusion.projectLinks.length > 0
-              ? conclusion.projectLinks
-              : allProjects.map((p, pIdx) => ({
-                  id: p.id || `proj-${pIdx + 1}`,
-                  title: p.title,
-                  text: p.category,
-                  href: p.docxUrl,
-                }));
-          const socials = aboutSec?.contactInfo?.socials ?? [];
-          const isFirstContact = firstTypeIndex.get('contact') === idx;
-
-          return (
-            <section
-              key={`contact-${idx}`}
-              {...buildSectionWrapperProps(
-                section,
-                idx,
-                darkBandBg,
-                darkBandInk,
-                darkBandSurface,
-              )}
-            >
-              <TopographicOverlay
-                patternId={`ct-topo-dark-contact-${uid}-${idx}`}
-                strokeColor="#FFFFFF"
-                opacity={0.07}
-              />
-              {section.motif && section.motif !== 'none' && (
-                <SectionMotif
-                  presetId={section.motif}
-                  primaryColor={sectionAccent}
-                  opacity={0.18}
-                  className="absolute inset-0"
-                />
-              )}
-
-              <div className="relative z-10 mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-                {/* Conclusion / Reflection Sub-section anchored with id="conclusion" */}
-                <div
-                  id={isFirstContact ? 'conclusion' : undefined}
-                  className={
-                    hasConclusionBlock
-                      ? 'mb-14 scroll-mt-20 border-b border-white/15 pb-12'
-                      : 'scroll-mt-20'
-                  }
-                >
-                  {conclusion ? (
-                    <>
-                      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-                        <div>
-                          <p
-                            className="text-[11px] font-bold uppercase tracking-[0.24em]"
-                            style={{ color: amberOnDark }}
-                          >
-                            {conclusion.eyebrow || '05 // REFLECT & GROW'}
-                          </p>
-                          <h2 className="mt-2 text-3xl font-extrabold uppercase tracking-tight sm:text-4xl">
-                            {conclusion.title || 'Lời kết & Phản tư'}
-                          </h2>
-                        </div>
-                        <Activity
-                          className="h-6 w-6 opacity-70"
-                          style={{ color: '#67E8F9' }}
-                        />
-                      </div>
-
-                      {conclusion.cards.length > 0 && (
-                        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-                          {conclusion.cards.map((cardItem) => (
-                            <div
-                              key={cardItem.id}
-                              className="relative border p-5"
-                              style={{
-                                backgroundColor:
-                                  cardItem.backgroundColor || darkBandSurface,
-                                borderColor:
-                                  conclusion.cardBorderColor ||
-                                  'rgba(255, 255, 255, 0.14)',
-                              }}
-                            >
-                              <CornerBrackets color={amberOnDark} size={8} />
-                              <span
-                                className="text-xl font-extrabold tabular-nums"
-                                style={{ color: amberOnDark }}
-                              >
-                                {cardItem.number}
-                              </span>
-                              <h3 className="mt-2 text-base font-bold">
-                                {cardItem.title}
-                              </h3>
-                              {cardItem.body && (
-                                <p className="mt-2 whitespace-pre-line text-xs leading-relaxed opacity-85">
-                                  {cardItem.body}
-                                </p>
-                              )}
-                              {cardItem.bullets.length > 0 && (
-                                <ul className="mt-2.5 space-y-1.5 text-xs opacity-85">
-                                  {cardItem.bullets.map((b, bIdx) => (
-                                    <li
-                                      key={bIdx}
-                                      className="flex items-start gap-2"
-                                    >
-                                      <span
-                                        className="mt-1.5 h-1.5 w-1.5 shrink-0"
-                                        style={{ backgroundColor: '#67E8F9' }}
-                                      />
-                                      <span>{b}</span>
-                                    </li>
-                                  ))}
-                                </ul>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      )}
-
-                      {(projectLinks.length > 0 || conclusion.closingNote) && (
-                        <div className="mt-6 grid grid-cols-1 gap-5">
-                          {projectLinks.length > 0 && (
-                            <div
-                              className="relative border p-5"
-                              style={{
-                                backgroundColor: darkBandSurface,
-                                borderColor: 'rgba(255, 255, 255, 0.14)',
-                              }}
-                            >
-                              <CornerBrackets color="#67E8F9" size={8} />
-                              <h3 className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#67E8F9]">
-                                {conclusion.projectLinksTitle}
-                              </h3>
-                              <ol className="mt-3 space-y-2 text-xs">
-                                {projectLinks.map((pl, plIdx) => {
-                                  const href = sanitizeHref(pl.href);
-                                  return (
-                                    <li
-                                      key={pl.id}
-                                      className="flex items-start gap-2"
-                                    >
-                                      <span
-                                        className="font-bold tabular-nums"
-                                        style={{ color: amberOnDark }}
-                                      >
-                                        {String(plIdx + 1).padStart(2, '0')}.
-                                      </span>
-                                      {href ? (
-                                        <a
-                                          href={href}
-                                          target={
-                                            href.startsWith('#')
-                                              ? undefined
-                                              : '_blank'
-                                          }
-                                          rel={
-                                            href.startsWith('#')
-                                              ? undefined
-                                              : 'noopener noreferrer'
-                                          }
-                                          className="underline decoration-white/30 underline-offset-4 hover:decoration-white"
-                                        >
-                                          {pl.title}
-                                        </a>
-                                      ) : (
-                                        <span>{pl.title}</span>
-                                      )}
-                                    </li>
-                                  );
-                                })}
-                              </ol>
-                            </div>
-                          )}
-
-                          {conclusion.closingNote && (
-                            <p className="border-t border-white/15 pt-3 text-[11px] opacity-75">
-                              {conclusion.closingNote}
-                            </p>
-                          )}
-                        </div>
-                      )}
-                    </>
-                  ) : hasReflection ? (
-                    <>
-                      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-                        <div>
-                          <p
-                            className="text-[11px] font-bold uppercase tracking-[0.24em]"
-                            style={{ color: amberOnDark }}
-                          >
-                            05 // REFLECT &amp; GROW
-                          </p>
-                          <h2 className="mt-2 text-3xl font-extrabold uppercase tracking-tight sm:text-4xl">
-                            Lời kết &amp; Phản tư
-                          </h2>
-                        </div>
-                        <Activity
-                          className="h-6 w-6 opacity-70"
-                          style={{ color: '#67E8F9' }}
-                        />
-                      </div>
-
-                      {hasReflection && (
-                        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-                          {reflection?.experienceAndFeeling && (
-                            <div
-                              className="relative border p-5"
-                              style={{
-                                backgroundColor: darkBandSurface,
-                                borderColor: 'rgba(255, 255, 255, 0.14)',
-                              }}
-                            >
-                              <CornerBrackets color={amberOnDark} size={8} />
-                              <span
-                                className="text-xl font-extrabold tabular-nums"
-                                style={{ color: amberOnDark }}
-                              >
-                                01
-                              </span>
-                              <h3 className="mt-2 text-base font-bold">
-                                Trải nghiệm &amp; Cảm nhận
-                              </h3>
-                              <p className="mt-2 whitespace-pre-line text-xs leading-relaxed opacity-85">
-                                {reflection.experienceAndFeeling}
-                              </p>
-                            </div>
-                          )}
-                          {reflection?.knowledgeAndSkills && (
-                            <div
-                              className="relative border p-5"
-                              style={{
-                                backgroundColor: darkBandSurface,
-                                borderColor: 'rgba(255, 255, 255, 0.14)',
-                              }}
-                            >
-                              <CornerBrackets color={amberOnDark} size={8} />
-                              <span
-                                className="text-xl font-extrabold tabular-nums"
-                                style={{ color: amberOnDark }}
-                              >
-                                02
-                              </span>
-                              <h3 className="mt-2 text-base font-bold">
-                                Kiến thức &amp; Kỹ năng cốt lõi
-                              </h3>
-                              <p className="mt-2 whitespace-pre-line text-xs leading-relaxed opacity-85">
-                                {reflection.knowledgeAndSkills}
-                              </p>
-                            </div>
-                          )}
-                          {reflection?.keyTakeawaysAndChallenges && (
-                            <div
-                              className="relative border p-5"
-                              style={{
-                                backgroundColor: darkBandSurface,
-                                borderColor: 'rgba(255, 255, 255, 0.14)',
-                              }}
-                            >
-                              <CornerBrackets color={amberOnDark} size={8} />
-                              <span
-                                className="text-xl font-extrabold tabular-nums"
-                                style={{ color: amberOnDark }}
-                              >
-                                03
-                              </span>
-                              <h3 className="mt-2 text-base font-bold">
-                                Thử thách &amp; Định hướng
-                              </h3>
-                              <p className="mt-2 whitespace-pre-line text-xs leading-relaxed opacity-85">
-                                {reflection.keyTakeawaysAndChallenges}
-                              </p>
-                            </div>
-                          )}
-                        </div>
-                      )}
-
-                    </>
-                  ) : null}
-                </div>
-
-                {/* Main Contact Footer */}
-                <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
-                  <div className="min-w-0 space-y-4 lg:col-span-7">
-                    <p
-                      className="text-[11px] font-bold uppercase tracking-[0.24em]"
-                      style={{ color: amberOnDark }}
-                    >
-                      06 // TELEMETRY UPLINK
-                    </p>
-                    <h2 className="text-3xl font-extrabold uppercase leading-[1.02] tracking-tight sm:text-5xl">
-                      {contact.title || 'Kết nối & Hợp tác'}
-                    </h2>
-                    {(contact.subtitle || contact.thankYouMessage) && (
-                      <p className="max-w-xl text-sm leading-relaxed opacity-85 sm:text-base">
-                        {contact.subtitle || contact.thankYouMessage}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="flex min-w-0 flex-col items-start gap-4 lg:col-span-5 lg:items-end">
-                    {safeEmailHref && (
-                      <ChamferedButton
-                        href={safeEmailHref}
-                        bg={sectionAccent}
-                        color={onTeal}
-                        className="max-w-full"
-                      >
-                        <Mail className="h-4 w-4 shrink-0" />
-                        <span className="truncate">{email}</span>
-                      </ChamferedButton>
-                    )}
-
-                    <div className="flex flex-wrap gap-2 lg:justify-end">
-                      {socials.map((link, sIdx) => {
-                        const href = sanitizeHref(link.url);
-                        if (!href) return null;
-                        return (
-                          <a
-                            key={sIdx}
-                            href={href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-sm border border-white/20 bg-white/5 px-3.5 py-2 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-white/15"
-                          >
-                            <span>{link.platform}</span>
-                            <ExternalLink className="h-3.5 w-3.5" />
-                          </a>
+                              <div className="ct-project-actions">
+                                <button type="button" className="ct-project-button" onClick={() => openProject(project)}>
+                                  Xem chi tiết <ArrowUpRight size={15} strokeWidth={1.5} />
+                                </button>
+                                {project.links?.filter((link) => safeHref(link.url)).slice(0, 1).map((link) => (
+                                  <a className="ct-project-link" href={safeHref(link.url)} target="_blank" rel="noreferrer" key={link.url}>
+                                    {link.label || 'Mở dự án'} <ExternalLink size={13} className="inline" />
+                                  </a>
+                                ))}
+                              </div>
+                            </article>
+                          </ContourReveal>
                         );
                       })}
                     </div>
                   </div>
-                </div>
+                </section>
+              );
+            }
 
-                {/* Academic Course Footer if populated */}
-                {contact.courseInfo && (
-                  <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-5 text-xs text-slate-300">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <span className="font-bold text-white">
-                        {contact.courseInfo.studentName || brandName}
-                      </span>
-                      {contact.courseInfo.studentId && (
-                        <span className="rounded-sm bg-white/10 px-2 py-0.5 font-mono">
-                          MSSV: {contact.courseInfo.studentId}
-                        </span>
-                      )}
-                      {contact.courseInfo.instructorName && (
-                        <span className="rounded-sm bg-white/10 px-2 py-0.5">
-                          GVHD: {contact.courseInfo.instructorName}
-                        </span>
-                      )}
-                    </div>
-                    <div className="text-right text-[11px] opacity-80">
+            if (section.type === 'contact') {
+              const socialLinks = about?.contactInfo?.socials ?? [];
+              const email = about?.contactInfo?.email;
+              const links = [
+                ...(email ? [{ label: 'Email', url: `mailto:${email}` }] : []),
+                ...socialLinks,
+              ].filter((link) => safeHref(link.url));
+              return (
+                <section {...commonProps}>
+                  <TerrainLines dark />
+                  <div className="ct-section-inner">
+                    <ContourReveal root={scrollContainer}>
+                      <div className="ct-contact-layout">
+                        <div>
+                          <p className="ct-eyebrow"><span>{String(index + 1).padStart(2, '0')}</span><span aria-hidden="true" className="ct-eyebrow-line" />Get in touch</p>
+                          <h2 className="ct-display ct-contact-title mt-3">{section.thankYouMessage || title}</h2>
+                          <p className="ct-contact-copy">{section.subtitle || 'Cảm ơn bạn đã ghé thăm portfolio. Hãy kết nối để cùng trao đổi về những ý tưởng mới.'}</p>
+                        </div>
+                        <div className="ct-social-list">
+                          {links.map((link, linkIndex) => (
+                            <a className="ct-social-link" href={safeHref(link.url)} target={link.url?.startsWith('mailto:') ? undefined : '_blank'} rel="noreferrer" key={`${link.url}-${linkIndex}`}>
+                              <span className="ct-social-name">{'label' in link ? link.label : link.platform}</span>
+                              <span className="ct-social-value">{link.url?.replace(/^https?:\/\//, '')}</span>
+                              <ArrowUpRight size={18} strokeWidth={1.5} />
+                            </a>
+                          ))}
+                          {!links.length && (
+                            <a className="ct-social-link" href={safeHref(hero?.ctaButtons?.find((button) => safeHref(button.href))?.href) || '#hero'}>
+                              <span className="ct-social-name">Kết nối</span>
+                              <span className="ct-social-value">{hero?.ctaButtons?.[0]?.label || 'Liên hệ với tôi'}</span>
+                              <ArrowUpRight size={18} strokeWidth={1.5} />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </ContourReveal>
+                    <footer className="ct-footer">
+                      <strong>{name}</strong>
                       <span>
-                        {[
-                          contact.courseInfo.courseCode,
-                          contact.courseInfo.courseName,
-                        ]
+                        {[section.courseInfo?.courseCode, section.courseInfo?.institution]
                           .filter(Boolean)
-                          .join(' — ')}
+                          .join(' · ') || role}
                       </span>
-                      {contact.courseInfo.institution && (
-                        <span className="ml-2">
-                          · {contact.courseInfo.institution}
-                        </span>
-                      )}
-                    </div>
+                    </footer>
                   </div>
-                )}
-              </div>
+                </section>
+              );
+            }
 
-              {renderSectionTags(section, true)}
-            </section>
-          );
-        })}
-      </main>
+            return null;
+          })}
+        </main>
 
-      {selectedProject && (
-        <AssignmentDetailModal
-          project={selectedProject}
-          allProjects={allProjects}
-          currentIndex={selectedProjectIndex}
-          onNavigateProject={(proj) => setSelectedProject(proj)}
-          navigationLoop={projSec?.navigationLoop ?? true}
-          theme={theme}
-          onClose={() => setSelectedProject(null)}
-        />
-      )}
-    </div>
+        {selectedProject && (
+          <AssignmentDetailModal
+            project={selectedProject}
+            allProjects={projectItems}
+            currentIndex={openProjectIndex}
+            onNavigateProject={(nextProject) => setSelectedProject(nextProject)}
+            theme={theme}
+            onClose={() => setSelectedProject(null)}
+          />
+        )}
+      </div>
+    </MotionPreferenceProvider>
   );
 };

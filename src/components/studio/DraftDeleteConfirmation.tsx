@@ -4,6 +4,9 @@ import { useEffect, useRef } from 'react';
 
 interface DraftDeleteConfirmationProps {
   draftName: string;
+  title?: string;
+  description?: string;
+  confirmLabel?: string;
   busy?: boolean;
   onCancel: () => void;
   onConfirm: () => void;
@@ -11,6 +14,9 @@ interface DraftDeleteConfirmationProps {
 
 export function DraftDeleteConfirmation({
   draftName,
+  title = 'Xóa dự án này?',
+  description,
+  confirmLabel = 'Xóa dự án',
   busy = false,
   onCancel,
   onConfirm,
@@ -40,9 +46,10 @@ export function DraftDeleteConfirmation({
         aria-describedby="delete-draft-description"
         className="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-5 shadow-2xl"
       >
-        <h2 id="delete-draft-title" className="text-lg font-bold text-stone-900">Xóa dự án này?</h2>
+        <h2 id="delete-draft-title" className="text-lg font-bold text-stone-900">{title}</h2>
         <p id="delete-draft-description" className="mt-2 text-sm leading-relaxed text-stone-600">
-          Bản nháp “{draftName}” và lịch sử chỉnh sửa sẽ bị xóa khỏi thiết bị này. Không thể hoàn tác.
+          {description ||
+            `Bản nháp “${draftName}” và lịch sử chỉnh sửa sẽ bị xóa khỏi thiết bị này. Không thể hoàn tác.`}
         </p>
         <div className="mt-5 flex justify-end gap-2">
           <button
@@ -60,7 +67,7 @@ export function DraftDeleteConfirmation({
             disabled={busy}
             className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
           >
-            {busy ? 'Đang xóa…' : 'Xóa dự án'}
+            {busy ? 'Đang xóa…' : confirmLabel}
           </button>
         </div>
       </section>

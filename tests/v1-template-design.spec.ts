@@ -135,6 +135,79 @@ test('V1 motion reveals content and honors reduced motion without moving focus',
   expect(reducedMotionState.activeAnimations).toBe(0);
 });
 
+test('Studio Atelier navigation scrolls in the preview and the Kamon keeps moving', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/studio?new=1');
+  await page.getByRole('button', { name: 'Xem toàn cảnh Portfolio' }).click();
+  await page
+    .getByRole('combobox', { name: 'Chọn bộ Template' })
+    .selectOption('studio-atelier');
+  await page
+    .getByRole('button', { name: 'Quay lại xem trước theo thiết bị' })
+    .click();
+
+  const preview = page.frameLocator('iframe').first();
+  await expect(preview.locator('.theme-studio-atelier')).toBeVisible();
+  const skillsLink = preview.getByRole('link', { name: 'Kỹ năng', exact: true });
+  await skillsLink.click();
+
+  const skills = preview.locator('#skills');
+  await expect
+    .poll(() => skills.evaluate((element) => element.getBoundingClientRect().top))
+    .toBeLessThan(300);
+
+  const kamon = preview.getByTestId('atelier-kamon-mark');
+  await kamon.evaluate((element) =>
+    element.scrollIntoView({ block: 'center', behavior: 'instant' }),
+  );
+  await expect(kamon).toBeVisible();
+  await page.waitForTimeout(900);
+
+  const firstTransform = await kamon.evaluate(
+    (element) => getComputedStyle(element).transform,
+  );
+  await page.waitForTimeout(600);
+  const secondTransform = await kamon.evaluate(
+    (element) => getComputedStyle(element).transform,
+  );
+
+  expect(secondTransform).not.toBe(firstTransform);
+});
+
+test('Studio Atelier keeps the Kamon still with reduced motion enabled', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/studio?new=1');
+  await page.getByRole('button', { name: 'Xem toàn cảnh Portfolio' }).click();
+  await page
+    .getByRole('combobox', { name: 'Chọn bộ Template' })
+    .selectOption('studio-atelier');
+  await page
+    .getByRole('button', { name: 'Quay lại xem trước theo thiết bị' })
+    .click();
+
+  const preview = page.frameLocator('iframe').first();
+  await expect(preview.locator('.theme-studio-atelier')).toBeVisible();
+  const kamon = preview.getByTestId('atelier-kamon-mark');
+  await kamon.evaluate((element) =>
+    element.scrollIntoView({ block: 'center', behavior: 'instant' }),
+  );
+  await expect(kamon).toBeVisible();
+
+  const firstTransform = await kamon.evaluate(
+    (element) => getComputedStyle(element).transform,
+  );
+  await page.waitForTimeout(500);
+  expect(
+    await kamon.evaluate((element) => getComputedStyle(element).transform),
+  ).toBe(firstTransform);
+});
+
 test('FolioFlow public rendering hydrates its inline styles without text mismatches', async ({
   page,
 }) => {

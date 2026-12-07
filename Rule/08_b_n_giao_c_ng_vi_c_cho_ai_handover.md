@@ -139,3 +139,94 @@ invoke_subagent({
 - **Hoàn tất 06/12/2026 — Fullscreen Assignment Detail:** [AssignmentDetailModal.tsx](../src/templates/blocks/AssignmentDetailModal.tsx) đã có bố cục riêng khi bật toàn màn hình: desktop dùng tỉ lệ 5/7 cho minh chứng/nội dung thay vì chia đôi 6/6, ảnh chuyển sang khung 16:10, cột minh chứng sticky, header lớn hơn và badge nguồn dùng icon Lucide thay emoji. Thêm regression test 1440px trong [v1-template-design.spec.ts](../tests/v1-template-design.spec.ts). `npx.cmd tsc --noEmit` pass; focused FolioFlow **9/9 pass**.
 - **Trích xuất tham khảo FolioFlow 06/12/2026:** chạy lại Playwright motion extraction cho URL FolioFlow ở CSS viewport 1440×900, mở entry gate trước khi ghi hình, cuộn 800 px mỗi bước và chờ 650 ms. Đã tạo mới 23 ảnh viewport (PNG 2880×1800 do `deviceScaleFactor: 2`) và `refs/ref-01/motion-spec.json` chứa CSS variables, keyframes, active animations, hover deltas và scroll probes. Xác nhận ảnh đầu/cuối, URL trong báo cáo và số lượng ảnh; không đọc raw HTML/DOM, không dùng full-page screenshot, không sửa code dự án. Link tham khảo 2 và 3 vẫn chưa xử lý.
 - **Bước tiếp theo:** triển khai tuần tự renderer tiếp theo theo Giai đoạn 14; ưu tiên `ContourTelemetryTemplate` vì audit ghi nhận portrait/card có thể chạm headline ở 1440px, sau đó là Studio Atelier/Cyber Lanyard/Kinetic Gallery, cuối cùng là sáu academic template. Trong lượt FolioFlow này không chỉnh sửa `data/portfolios/` hoặc `data/docx-files/`, không build đè `.next`, không commit/push/merge/deploy.
+
+## Lượt Studio Atelier — 06/12/2026
+
+| Hạng mục | Trạng thái |
+|---|---|
+| Ref-02 | Đã xem 5 ảnh; `motion-spec.json` có, `spec.md` không tồn tại. |
+| Renderer | Đã dựng lại `StudioAtelierTemplate.tsx`; giữ anchors, section editing, lọc dự án, `MediaFrame`, `AvatarFrame`, callbacks và `AssignmentDetailModal`. |
+| Cuộn/Motion | Thêm reveal, stagger, hover, particles và parallax; observer/nav tìm scroll container `overflow-y-auto` gần nhất, fallback `window`; tôn trọng reduced motion. |
+| Font | Thêm EB Garamond (latin/vietnamese) và Cinzel (latin/latin-ext, do Google Font không có subset vietnamese). |
+| Dữ liệu | Đọc portfolio mẫu; không sửa bất kỳ file nào trong `data/portfolios/`. |
+| Xác minh | `npm.cmd run typecheck` — pass; không chạy Playwright/build theo yêu cầu. |
+
+- **File đã sửa:** `src/templates/archetypes/StudioAtelierTemplate.tsx`, `src/components/motion/AtelierMotionPrimitives.tsx`, `src/app/layout.tsx`, `Rule/08_b_n_giao_c_ng_vi_c_cho_ai_handover.md`.
+- **Giới hạn tham chiếu:** không có `refs/ref-02/spec.md`; hướng hình ảnh được dựng từ ảnh/motion data, không dùng lại ảnh hoặc nội dung gốc.
+- **Bước tiếp theo:** bắt đầu `ContourTelemetryTemplate` theo Giai đoạn 14; xử lý nguy cơ portrait/card chạm headline ở 1440px trước khi chuyển sang các template còn lại.
+
+## Lượt sửa Studio Atelier theo phản hồi — 06/12/2026
+
+| Hạng mục | Trạng thái |
+|---|---|
+| Bố cục | Đổi sang Neo-Japanese Editorial cho portfolio bài tập; palette Sumi/Ember/Washi, watermark Kamon, hanko chu sa; 5 liên kết điều hướng ngắn, intro/kỹ năng/mục bài tập/hành trình/liên hệ; không có Design System, Process, lời mời freelance hay nhãn NDA. |
+| Hydration | Chuyển stylesheet sang `style jsx global`; ẩn mục lục dùng chung khi Atelier hiện diện để không chồng nav riêng. |
+| Điều hướng | Dùng anchor riêng và tìm scroll container `overflow-y-auto`; fallback `scrollIntoView` nếu không tìm thấy container. |
+| Bài tập | Bỏ filter làm ẩn bài; hiển thị danh sách chương Daiji, phần mô tả và preview khi hover; nút mở modal riêng, giữ `MediaFrame` và callbacks sửa ảnh. |
+| Dữ liệu/Studio | Giữ `#hero`, `#about`, `#projects`, `#contact`, section selection, AvatarFrame, AssignmentDetailModal và reduced motion. |
+| Font | Đã thêm Shippori Mincho B1 Latin; Cormorant Garamond/EB Garamond đã có Vietnamese. Cinzel chỉ cung cấp `latin`/`latin-ext` trong Next font metadata, nên không khai báo subset Vietnamese không tồn tại. |
+| Xác minh | `npm.cmd run typecheck` — pass, exit 0; không chạy Playwright/build. |
+
+- **File sửa:** `src/templates/archetypes/StudioAtelierTemplate.tsx`, `src/app/layout.tsx`, `Rule/08_b_n_giao_c_ng_vi_c_cho_ai_handover.md`.
+- **Dữ liệu:** không sửa `data/portfolios/`; thay đổi chưa commit sẵn có ở file dữ liệu người dùng được giữ nguyên.
+- **Bước tiếp theo:** sau typecheck, tiếp tục Giai đoạn 14 với `ContourTelemetryTemplate` và xử lý va chạm portrait/headline ở 1440px.
+
+## Xóa portfolio xuất bản — 06/12/2026
+
+- **Mục tiêu:** nút thùng rác trên từng card “Đã xuất bản trên server” phải xóa thật, không chỉ ẩn card.
+- **Backend:** thêm `DELETE /api/portfolios?slug=...`; repository xóa JSON trong `data/portfolios/` và cache `/tmp`, đồng thời xóa bản ghi Redis/Upstash nếu cấu hình.
+- **Frontend:** thùng rác mở dialog xác nhận; xác nhận xóa portfolio khỏi server và bản nháp IndexedDB trùng slug, sau đó cập nhật cả danh sách server và danh sách bản nháp.
+- **File đã sửa:** `src/app/api/portfolios/route.ts`, `src/services/export/portfolio-repository.ts`, `src/services/storage/cloud-storage.ts`, `src/components/studio/RecentPortfolioDrafts.tsx`, `src/components/studio/DraftDeleteConfirmation.tsx`, `tests/studio-draft-recovery.spec.ts`, `Rule/08_b_n_giao_c_ng_vi_c_cho_ai_handover.md`.
+- **Xác minh:** smoke test `DELETE` endpoint với slug throwaway trả `{ "ok": true, "slug": "__delete_smoke_test__" }`; targeted Playwright local draft delete pass `1/1`; `npx.cmd tsc --noEmit` pass trước bản cập nhật test.
+- **Bước tiếp theo:** kiểm tra visual thực tế nút thùng rác và dialog tại 1440×900; kiểm tra xóa một portfolio thật chỉ khi người dùng xác nhận tên cần xóa, rồi chạy type-check lần cuối.
+
+## Contour Telemetry — redesign ref-03 (07/12/2026)
+
+| Hạng mục | Kết quả |
+|---|---|
+| Art direction | Thay renderer cũ bằng bố cục riêng: nền contour, floating navigation, hero 3 vùng, HUD, section typography lớn, project media góc cắt và contact tối; responsive một cột ở mobile. Đây là diễn giải nguyên bản từ ngôn ngữ thị giác tham khảo, không sao chép ảnh/nội dung website. |
+| Tham chiếu | `refs/ref-03/spec.md` không tồn tại. Dùng `refs/ref-03/motion-spec.json`, các ảnh viewport đã có và `https://rinlayheang.me/`; không tạo/chụp thêm ảnh. |
+| Dữ liệu & Studio | Dùng dữ liệu từ `src/data/presets/portfolio-mau-hoan-chinh.json`; giữ IDs section, selection callbacks, theme/effects, `AvatarFrame`, `MediaFrame`, `AssignmentDetailModal`, các aura `data-testid`; ẩn nhóm skill công cụ khỏi public. Không sửa `data/portfolios/`. |
+| Motion | Thêm `src/components/motion/ContourTelemetryMotion.tsx`; dò ancestor `overflow-y: auto/scroll`, dùng viewport khi public; reveal và coverflow dùng IntersectionObserver với đúng root; giữ reduced motion. |
+| Font | `Bricolage Grotesque` đã có subset `latin` + `vietnamese`; thêm `Onest` qua `next/font/google`. Next.js typings của Onest không hỗ trợ subset `vietnamese`, nên cấu hình `latin` + `latin-ext` và fallback `Be Vietnam Pro` cho glyph tiếng Việt. |
+| File sửa | `src/templates/archetypes/ContourTelemetryTemplate.tsx`, `src/components/motion/ContourTelemetryMotion.tsx`, `src/app/layout.tsx`, `Rule/08_b_n_giao_c_ng_vi_c_cho_ai_handover.md`. |
+| Xác minh | `npm.cmd run typecheck` — pass. Không chạy Playwright/build theo yêu cầu; không xác nhận trực quan ở viewport runtime. |
+
+- **Bước tiếp theo:** nếu cần nghiệm thu visual, kiểm tra thủ công preview Studio và public tại 1440px/390px; kiểm tra điều hướng và project modal, không dùng screenshot hàng loạt.
+
+## Studio Atelier — Lượt 1 theo lưới biên tập
+
+| Hạng mục | Trạng thái |
+|---|---|
+| Tham chiếu | `refs/ref-02/spec.md` không có; đã kiểm tra `https://portfolio.phongha.info/#about` ở 1440×900 và trích xuất kiểu chữ bằng computed styles. |
+| Navbar/Hero | Navbar cố định cao 64px với 4 link và nút Liên hệ; Hero 88vh, ticker đôi, chỉ để watermark ở lề màn hình lớn. |
+| Giới thiệu/Kỹ năng | About dùng lưới 5/7, thông tin học tập dạng hàng mảnh, 3 giá trị chia cột; skills dùng lưới đều, không còn hộp viền dày. |
+| Font | Nạp Cormorant Garamond weight 400; Cinzel dùng subset hợp lệ `latin`/`latin-ext` và fallback EB Garamond cho glyph tiếng Việt; Kanji có thêm fallback CJK hệ thống. |
+| Xác minh | `npm.cmd run typecheck` — pass; không chạy Playwright/build và không sửa `data/portfolios/`. |
+
+- **File sửa:** `src/templates/archetypes/StudioAtelierTemplate.tsx`, `src/app/layout.tsx`, `Rule/08_b_n_giao_c_ng_vi_c_cho_ai_handover.md`.
+- **Giới hạn:** chưa xác minh trực quan preview local; không khởi động lại cổng đang chạy. Giữ nguyên thay đổi chưa commit khác trong worktree.
+- **Bước tiếp theo:** khi tiếp tục Atelier, kiểm tra phần Bài tập/Học vấn/Liên hệ theo cùng lưới; chỉ dùng server đang chạy sẵn và không chụp hàng loạt.
+
+## Studio Atelier — Sửa theo phản hồi preview
+
+| Hạng mục | Trạng thái |
+|---|---|
+| Ticker/Giới thiệu | Ticker dễ đọc hơn và chạy chậm hơn; About có ba giá trị, mục tiêu học tập nếu có và dải thống kê để cân lại khoảng trống. |
+| Học vấn/Bài tập | Đưa Học vấn lên trước Bài tập; danh sách bài có số lượng, thumbnail trong cột riêng và không còn preview nổi đè nội dung. |
+| Studio preview | Truyền `selectedProjectId` vào iframe/toàn cảnh để cuộn đến bài vừa chọn; đọc `data-section-index` để chọn đúng section sau khi đổi thứ tự. |
+| Xác minh | `npm.cmd run typecheck` — pass; không sửa `data/portfolios/`, không chạy Playwright/build, không khởi động lại server. Chưa xác minh hình ảnh vì preview local trước đó trả `chrome-error://chromewebdata/`. |
+
+- **File sửa:** `src/templates/archetypes/StudioAtelierTemplate.tsx`, `src/components/studio/StudioPortfolioPreview.tsx`, `src/app/studio/preview/page.tsx`, `Rule/08_b_n_giao_c_ng_vi_c_cho_ai_handover.md`.
+- **Bước tiếp theo:** khi preview sẵn sàng, xác nhận thêm bài tập sẽ cuộn đến đúng dòng và kiểm tra thứ tự Học vấn/Bài tập ở desktop/mobile; không restart cổng hiện có.
+
+## Studio Atelier — Sửa điều hướng và chuyển động
+
+| Hạng mục | Trạng thái |
+|---|---|
+| About | Kamon tiếp tục nghiêng/phóng rất nhẹ theo vòng 8 giây khi trong viewport; dừng khi rời viewport và đứng yên khi bật `prefers-reduced-motion`. |
+| Điều hướng | Bỏ qua wrapper chỉ có `overflow-y: auto` nhưng không thực sự cuộn (`scrollHeight === clientHeight`); fallback cuộn window hoạt động trong Studio preview. |
+| Xác minh | Playwright Atelier **2/2 pass** (cuộn, chuyển động lặp, reduced motion); `npm.cmd run typecheck` và `git diff --check` pass. |
+
+- **File sửa:** `src/templates/archetypes/StudioAtelierTemplate.tsx`, `src/components/motion/AtelierMotionPrimitives.tsx`, `tests/v1-template-design.spec.ts`, `Rule/08_b_n_giao_c_ng_vi_c_cho_ai_handover.md`.
+- **Bước tiếp theo:** tiếp tục Giai đoạn 14 với `ContourTelemetryTemplate`; không restart cổng người dùng hoặc chỉnh `data/portfolios/`.

@@ -1,0 +1,508 @@
+{
+  "url": "https://rinlayheang.me/",
+  "title": "Rin Layheang | Data Science Portfolio",
+  "extractedAt": "2026-12-07T09:36:47.033Z",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "scrollHeight": 8986
+  },
+  "cssVariables": {
+    "--paper": "#eef3f4",
+    "--ink": "#0b1026",
+    "--ink-soft": "#4b5575",
+    "--teal": "#0a7a8c",
+    "--yellow": "#ffd43b",
+    "--rule": "#0b102624",
+    "--display": "\"Bricolage Grotesque\", system-ui, sans-serif",
+    "--body": "\"Onest\", system-ui, sans-serif",
+    "--gutter": "clamp(16px, 5vw, 72px)",
+    "--max": "1280px",
+    "--ease": "cubic-bezier(.16, 1, .3, 1)",
+    "--cut": "polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)"
+  },
+  "palette": [
+    {
+      "value": "rgb(11, 16, 38)",
+      "count": 444,
+      "usage": "text/bg/border"
+    },
+    {
+      "value": "rgb(238, 243, 244)",
+      "count": 94,
+      "usage": "bg/text"
+    },
+    {
+      "value": "rgb(10, 122, 140)",
+      "count": 91,
+      "usage": "text/border/bg"
+    },
+    {
+      "value": "rgb(75, 85, 117)",
+      "count": 48,
+      "usage": "text"
+    },
+    {
+      "value": "rgba(11, 16, 38, 0.14)",
+      "count": 44,
+      "usage": "border"
+    },
+    {
+      "value": "rgb(255, 255, 255)",
+      "count": 43,
+      "usage": "text"
+    },
+    {
+      "value": "color(srgb 0.96 0.971765 0.974118)",
+      "count": 32,
+      "usage": "bg"
+    },
+    {
+      "value": "rgb(0, 0, 0)",
+      "count": 25,
+      "usage": "text"
+    },
+    {
+      "value": "rgba(11, 16, 38, 0.06)",
+      "count": 13,
+      "usage": "bg"
+    },
+    {
+      "value": "rgb(255, 212, 59)",
+      "count": 11,
+      "usage": "text/bg"
+    },
+    {
+      "value": "rgb(47, 91, 234)",
+      "count": 9,
+      "usage": "text/bg/border"
+    },
+    {
+      "value": "color(srgb 0.0431373 0.0627451 0.14902 / 0.78)",
+      "count": 8,
+      "usage": "bg"
+    },
+    {
+      "value": "rgb(170, 179, 207)",
+      "count": 5,
+      "usage": "text"
+    },
+    {
+      "value": "color(srgb 0.933333 0.952941 0.956863 / 0.78)",
+      "count": 5,
+      "usage": "bg"
+    },
+    {
+      "value": "color(srgb 0.933333 0.952941 0.956863 / 0.85)",
+      "count": 5,
+      "usage": "bg"
+    },
+    {
+      "value": "rgba(238, 243, 244, 0.72)",
+      "count": 3,
+      "usage": "bg"
+    }
+  ],
+  "googleFonts": [
+    "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Onest:wght@400;500&display=swap"
+  ],
+  "typography": [
+    {
+      "role": "Hero H1",
+      "selector": "h1",
+      "fontFamily": "\"Bricolage Grotesque\", system-ui, sans-serif",
+      "fontSize": "120.96px",
+      "fontWeight": "800",
+      "lineHeight": "101.606px",
+      "letterSpacing": "-1.2096px",
+      "textTransform": "uppercase",
+      "color": "rgb(11, 16, 38)",
+      "sampleText": "Rin Layheang"
+    },
+    {
+      "role": "Section H2",
+      "selector": "h2",
+      "fontFamily": "\"Bricolage Grotesque\", system-ui, sans-serif",
+      "fontSize": "115.2px",
+      "fontWeight": "800",
+      "lineHeight": "99.072px",
+      "letterSpacing": "-1.152px",
+      "textTransform": "uppercase",
+      "color": "rgb(238, 243, 244)",
+      "sampleText": "About"
+    },
+    {
+      "role": "Card/Sub H3",
+      "selector": "h3",
+      "fontFamily": "\"Bricolage Grotesque\", system-ui, sans-serif",
+      "fontSize": "96px",
+      "fontWeight": "800",
+      "lineHeight": "82.56px",
+      "letterSpacing": "-0.96px",
+      "textTransform": "uppercase",
+      "color": "rgb(11, 16, 38)",
+      "sampleText": "1st placeNGEP Batch 3"
+    },
+    {
+      "role": "Body Text",
+      "selector": "p, main",
+      "fontFamily": "Onest, system-ui, sans-serif",
+      "fontSize": "17px",
+      "fontWeight": "400",
+      "lineHeight": "27.2px",
+      "letterSpacing": "normal",
+      "textTransform": "none",
+      "color": "rgb(11, 16, 38)",
+      "sampleText": "Rin LayheangPhnom Penh, CambodiaData Science,"
+    },
+    {
+      "role": "Nav Item",
+      "selector": "nav a, header a",
+      "fontFamily": "\"Bricolage Grotesque\", system-ui, sans-serif",
+      "fontSize": "19px",
+      "fontWeight": "800",
+      "lineHeight": "19px",
+      "letterSpacing": "0.19px",
+      "textTransform": "uppercase",
+      "color": "rgb(11, 16, 38)",
+      "sampleText": "Rin Layheang"
+    },
+    {
+      "role": "Button/CTA",
+      "selector": "button, a[class*='btn'], a[class*='button']",
+      "fontFamily": "Onest, system-ui, sans-serif",
+      "fontSize": "17px",
+      "fontWeight": "400",
+      "lineHeight": "27.2px",
+      "letterSpacing": "normal",
+      "textTransform": "none",
+      "color": "rgb(11, 16, 38)",
+      "sampleText": "Show auraSwitch portrait"
+    },
+    {
+      "role": "Mono/Meta",
+      "selector": "code, pre, [class*='mono'], [class*='meta'], [class*='tag']",
+      "fontFamily": "Onest, system-ui, sans-serif",
+      "fontSize": "13px",
+      "fontWeight": "400",
+      "lineHeight": "20.8px",
+      "letterSpacing": "0.65px",
+      "textTransform": "uppercase",
+      "color": "rgb(11, 16, 38)",
+      "sampleText": "Phnom Penh, CambodiaData Science, year 2 at C"
+    }
+  ],
+  "fixedChrome": [
+    {
+      "position": "fixed",
+      "corner": "top-left",
+      "tag": "header",
+      "rect": {
+        "x": 379,
+        "y": 16,
+        "w": 682,
+        "h": 52
+      },
+      "bg": "rgba(0, 0, 0, 0)",
+      "border": "1px solid rgba(255, 255, 255, 0.6)",
+      "backdropFilter": "blur(18px) saturate(1.7)",
+      "text": "Rin LayheangAboutAchievementsSkillsProjectsBusinessContact Contact"
+    }
+  ],
+  "sections": [
+    {
+      "index": 1,
+      "tag": "section",
+      "id": "top",
+      "heading": "Rin Layheang",
+      "heightPx": 900,
+      "heightVh": 100,
+      "bg": "rgb(238, 243, 244)",
+      "bgImage": "none",
+      "textColor": "rgb(11, 16, 38)",
+      "layout": "block",
+      "maxWidth": "none",
+      "paddingX": "0px / 0px",
+      "hasStickyChild": false,
+      "hasCanvas": true,
+      "svgCount": 10,
+      "cardCount": 6,
+      "commercialFlag": null
+    },
+    {
+      "index": 2,
+      "tag": "div",
+      "id": "",
+      "heading": "About",
+      "heightPx": 8086,
+      "heightVh": 898,
+      "bg": "rgb(238, 243, 244)",
+      "bgImage": "none",
+      "textColor": "rgb(11, 16, 38)",
+      "layout": "block",
+      "maxWidth": "none",
+      "paddingX": "0px / 0px",
+      "hasStickyChild": false,
+      "hasCanvas": false,
+      "svgCount": 36,
+      "cardCount": 78,
+      "commercialFlag": null
+    }
+  ],
+  "keyframes": [
+    {
+      "name": "burn",
+      "rules": [
+        "100% { left: 110%; }"
+      ]
+    },
+    {
+      "name": "pop",
+      "rules": [
+        "0% { opacity: 0; transform: scale(0.94); }"
+      ]
+    },
+    {
+      "name": "rise",
+      "rules": [
+        "0% { opacity: 0; transform: translateY(28px); }"
+      ]
+    },
+    {
+      "name": "fade",
+      "rules": [
+        "0% { opacity: 0; }"
+      ]
+    },
+    {
+      "name": "slide-in",
+      "rules": [
+        "0% { opacity: 0; translate: 24px; }"
+      ]
+    }
+  ],
+  "activeAnimations": [
+    {
+      "name": "rise",
+      "target": "span",
+      "duration": "900ms",
+      "easing": "linear",
+      "iterations": "1",
+      "delay": "0ms"
+    },
+    {
+      "name": "rise",
+      "target": "span",
+      "duration": "900ms",
+      "easing": "linear",
+      "iterations": "1",
+      "delay": "80ms"
+    },
+    {
+      "name": "rise",
+      "target": "ul.hero-meta.hero-meta-top",
+      "duration": "900ms",
+      "easing": "linear",
+      "iterations": "1",
+      "delay": "200ms"
+    },
+    {
+      "name": "fade",
+      "target": "div.hero-portrait.is-webgl",
+      "duration": "1000ms",
+      "easing": "linear",
+      "iterations": "1",
+      "delay": "0ms"
+    },
+    {
+      "name": "slide-in",
+      "target": "div.hud",
+      "duration": "900ms",
+      "easing": "linear",
+      "iterations": "1",
+      "delay": "0ms"
+    },
+    {
+      "name": "slide-in",
+      "target": "a.hud.hud-link",
+      "duration": "900ms",
+      "easing": "linear",
+      "iterations": "1",
+      "delay": "100ms"
+    },
+    {
+      "name": "slide-in",
+      "target": "div.hud",
+      "duration": "900ms",
+      "easing": "linear",
+      "iterations": "1",
+      "delay": "200ms"
+    },
+    {
+      "name": "fade",
+      "target": "div.hero-bar",
+      "duration": "1000ms",
+      "easing": "linear",
+      "iterations": "1",
+      "delay": "400ms"
+    },
+    {
+      "name": "coverflow",
+      "target": "li.gallery-item",
+      "duration": "100%ms",
+      "easing": "linear",
+      "iterations": "1",
+      "delay": "0ms"
+    },
+    {
+      "name": "coverflow",
+      "target": "li.gallery-item",
+      "duration": "100%ms",
+      "easing": "linear",
+      "iterations": "1",
+      "delay": "0ms"
+    },
+    {
+      "name": "coverflow",
+      "target": "li.gallery-item",
+      "duration": "100%ms",
+      "easing": "linear",
+      "iterations": "1",
+      "delay": "0ms"
+    },
+    {
+      "name": "coverflow",
+      "target": "li.gallery-item",
+      "duration": "100%ms",
+      "easing": "linear",
+      "iterations": "1",
+      "delay": "0ms"
+    }
+  ],
+  "scrollChoreography": [
+    {
+      "percent": 0,
+      "scrollY": 0,
+      "bodyBg": "rgb(238, 243, 244)",
+      "bodyColor": "rgb(11, 16, 38)",
+      "stickyActive": [],
+      "animatedElementsCount": 22
+    },
+    {
+      "percent": 10,
+      "scrollY": 809,
+      "bodyBg": "rgb(238, 243, 244)",
+      "bodyColor": "rgb(11, 16, 38)",
+      "stickyActive": [],
+      "animatedElementsCount": 13
+    },
+    {
+      "percent": 20,
+      "scrollY": 1617,
+      "bodyBg": "rgb(238, 243, 244)",
+      "bodyColor": "rgb(11, 16, 38)",
+      "stickyActive": [],
+      "animatedElementsCount": 13
+    },
+    {
+      "percent": 30,
+      "scrollY": 2426,
+      "bodyBg": "rgb(238, 243, 244)",
+      "bodyColor": "rgb(11, 16, 38)",
+      "stickyActive": [],
+      "animatedElementsCount": 13
+    },
+    {
+      "percent": 40,
+      "scrollY": 3234,
+      "bodyBg": "rgb(238, 243, 244)",
+      "bodyColor": "rgb(11, 16, 38)",
+      "stickyActive": [],
+      "animatedElementsCount": 31
+    },
+    {
+      "percent": 50,
+      "scrollY": 4043,
+      "bodyBg": "rgb(238, 243, 244)",
+      "bodyColor": "rgb(11, 16, 38)",
+      "stickyActive": [],
+      "animatedElementsCount": 17
+    },
+    {
+      "percent": 60,
+      "scrollY": 4852,
+      "bodyBg": "rgb(238, 243, 244)",
+      "bodyColor": "rgb(11, 16, 38)",
+      "stickyActive": [],
+      "animatedElementsCount": 20
+    },
+    {
+      "percent": 70,
+      "scrollY": 5660,
+      "bodyBg": "rgb(238, 243, 244)",
+      "bodyColor": "rgb(11, 16, 38)",
+      "stickyActive": [],
+      "animatedElementsCount": 17
+    },
+    {
+      "percent": 80,
+      "scrollY": 6469,
+      "bodyBg": "rgb(238, 243, 244)",
+      "bodyColor": "rgb(11, 16, 38)",
+      "stickyActive": [],
+      "animatedElementsCount": 14
+    },
+    {
+      "percent": 90,
+      "scrollY": 7277,
+      "bodyBg": "rgb(238, 243, 244)",
+      "bodyColor": "rgb(11, 16, 38)",
+      "stickyActive": [],
+      "animatedElementsCount": 15
+    },
+    {
+      "percent": 100,
+      "scrollY": 8086,
+      "bodyBg": "rgb(238, 243, 244)",
+      "bodyColor": "rgb(11, 16, 38)",
+      "stickyActive": [],
+      "animatedElementsCount": 19
+    }
+  ],
+  "hoverDiffs": [],
+  "specialLayers": {
+    "canvasCount": 1,
+    "svgCount": 49,
+    "hasNoiseOrGrain": false,
+    "hasMarquee": false,
+    "hasCustomCursor": false,
+    "hasBackdropBlur": true,
+    "hasGridLines": true
+  },
+  "screenshots": {
+    "allDesktop": [
+      "view_00.png",
+      "view_01.png",
+      "view_02.png",
+      "view_03.png",
+      "view_04.png",
+      "view_05.png",
+      "view_06.png",
+      "view_07.png",
+      "view_08.png",
+      "view_09.png",
+      "view_10.png"
+    ],
+    "keyDesktop": [
+      "view_00.png",
+      "view_02.png",
+      "view_05.png",
+      "view_08.png",
+      "view_10.png"
+    ],
+    "mobile": [
+      "mobile_01.png",
+      "mobile_02.png"
+    ]
+  }
+}

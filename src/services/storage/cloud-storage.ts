@@ -50,3 +50,16 @@ export async function getPortfolioFromCloud(
     return null;
   }
 }
+
+export async function deletePortfolioFromCloud(slug: string): Promise<boolean> {
+  const redis = getRedisClient();
+  if (!redis) return false;
+
+  try {
+    await redis.del(`portfolio:${slug}`);
+    return true;
+  } catch (err) {
+    console.error('Failed to delete portfolio from cloud KV:', err);
+    return false;
+  }
+}

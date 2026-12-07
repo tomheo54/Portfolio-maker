@@ -1,7 +1,7 @@
 {
   "id": "batch-portfolio-mau-03-1794480721705-2",
   "slug": "portfolio-mau-03",
-  "templateId": "canva-editorial",
+  "templateId": "studio-atelier",
   "imageGenerationConfig": {
     "mode": "hybrid-auto",
     "visualStyle": "canva-pastel-graphic"
@@ -12,20 +12,20 @@
     "ogImage": "/presets/avatar-mau-01.svg"
   },
   "theme": {
-    "primaryColor": "#D95D39",
-    "secondaryColor": "#2563EB",
-    "backgroundColor": "#FFF9F5",
-    "surfaceColor": "#FFFFFF",
-    "textColor": "#1F1A17",
+    "primaryColor": "#C2311F",
+    "secondaryColor": "#C9A456",
+    "backgroundColor": "#0B0908",
+    "surfaceColor": "#161210",
+    "textColor": "#F5EFE6",
     "headingFont": "Playfair Display",
-    "bodyFont": "Be Vietnam Pro",
+    "bodyFont": "Plus Jakarta Sans",
     "borderRadius": "md",
-    "pageTransition": "smooth-scroll"
+    "pageTransition": "fade"
   },
   "sections": [
     {
       "type": "hero",
-      "variant": "canva-cover",
+      "variant": "editorial-magazine",
       "headline": "Digital Portfolio",
       "fullName": "Nguyễn Văn A",
       "roleTitle": "Growth Marketer & Prompt Engineer",
@@ -80,7 +80,7 @@
     },
     {
       "type": "about",
-      "variant": "story-card",
+      "variant": "spotlight",
       "title": "About me • Giới thiệu bản thân",
       "biography": "Xin chào! Mình là Nguyễn Văn A (Growth Marketer & Prompt Engineer). Portfolio này được tổng hợp trực tiếp từ hồ sơ bài tập thực chiến gồm 3 dự án thuộc các mảng Content Marketing, Thiết kế Truyền thông, AI Prompt Engineering. Mỗi bài tập đều được chuẩn hóa theo tư duy Đề bài - Giải pháp - Kết quả nhằm thể hiện năng lực triển khai thực tế.",
       "highlights": [
@@ -171,7 +171,7 @@
     },
     {
       "type": "projects",
-      "variant": "canva-slide-showcase",
+      "variant": "case-study-cards",
       "title": "Project • 03 Bài Tập Thực Hành",
       "subtitle": "Tổng hợp kết quả các bài thực hành kỹ năng số, hợp tác trực tuyến và ứng dụng AI trong học tập & sáng tạo nội dung.",
       "projects": [
@@ -308,6 +308,52 @@
             "Prompt Engineering",
             "Chain-of-Thought"
           ]
+        },
+        {
+          "id": "proj-1796567920686",
+          "slug": "bai-tap-4",
+          "title": "Bài tập 4ádasd",
+          "category": "Thực hành số",
+          "assignmentBrief": "Mục tiêu và yêu cầu bài tập.",
+          "summary": "Quá trình thực hiện và công cụ AI sử dụng.",
+          "keyTakeaways": [
+            "Hoàn thành yêu cầu Rubric"
+          ],
+          "metrics": [],
+          "media": [],
+          "suggestedAiImagePrompt": "Modern pastel editorial illustration of digital assignment showcase",
+          "preferredImageStyle": "canva-pastel-graphic",
+          "links": [],
+          "tags": [
+            "INF2501",
+            "Portfolio"
+          ],
+          "chapterTitle": "Chương 4",
+          "exerciseNumber": "Bài tập 4",
+          "takeawayBulletShape": "none"
+        },
+        {
+          "id": "proj-1796567921057",
+          "slug": "bai-tap-5",
+          "title": "Bài tập 5",
+          "category": "Thực hành số",
+          "assignmentBrief": "Mục tiêu và yêu cầu bài tập.",
+          "summary": "Quá trình thực hiện và công cụ AI sử dụng.",
+          "keyTakeaways": [
+            "Hoàn thành yêu cầu Rubric"
+          ],
+          "metrics": [],
+          "media": [],
+          "suggestedAiImagePrompt": "Modern pastel editorial illustration of digital assignment showcase",
+          "preferredImageStyle": "canva-pastel-graphic",
+          "links": [],
+          "tags": [
+            "INF2501",
+            "Portfolio"
+          ],
+          "chapterTitle": "Chương 5",
+          "exerciseNumber": "Bài tập 5",
+          "takeawayBulletShape": "none"
         }
       ]
     },

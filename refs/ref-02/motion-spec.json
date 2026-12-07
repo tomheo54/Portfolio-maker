@@ -1,0 +1,3332 @@
+{
+  "url": "https://portfolio.phongha.info/#about",
+  "cssVars": {
+    "--lightningcss-light": "",
+    "--lightningcss-dark": "initial",
+    "--c-sumi": "#0b0908",
+    "--c-sumi-2": "#15110e",
+    "--c-ember": "#1d120d",
+    "--c-shu": "#c2311f",
+    "--c-shu-deep": "#6e140e",
+    "--c-blood": "#3a0b09",
+    "--c-kin": "#c9a456",
+    "--c-kin-light": "#ecd49a",
+    "--c-kin-deep": "#7d5f2a",
+    "--c-ai": "#3d5a5c",
+    "--c-ash": "#b9ad98",
+    "--c-torinoko": "#d8c9a8",
+    "--c-bone": "#e8dfcc",
+    "--c-ivory": "#f3ecdd",
+    "--c-sakura": "#ecc6c4",
+    "--c-sakura-deep": "#d99a9c",
+    "--c-ink": "var(--c-sumi)",
+    "--c-ink-2": "var(--c-sumi-2)",
+    "--c-night": "var(--c-ember)",
+    "--c-violet": "var(--c-shu-deep)",
+    "--c-violet-deep": "var(--c-blood)",
+    "--c-lime": "var(--c-kin)",
+    "--c-pink": "var(--c-shu)",
+    "--c-teal": "var(--c-ai)",
+    "--c-lavender": "var(--c-ash)",
+    "--c-sky": "var(--c-torinoko)",
+    "--c-cream": "var(--c-bone)",
+    "--c-white": "var(--c-ivory)",
+    "--grad-kin": "linear-gradient(176deg, var(--c-kin-light) 0%, var(--c-kin) 46%, var(--c-kin-deep) 100%)",
+    "--c-washi": "#ece2cf",
+    "--c-coral": "#b8432f",
+    "--c-signal": "#1e2f3a",
+    "--c-navy": "#1b2830",
+    "--c-aqua": "#7f9a96",
+    "--c-paper": "#ddd2bb",
+    "--c-maroon": "#3d0f0c",
+    "--c-orange": "#b5561f",
+    "--c-gold": "var(--c-kin)",
+    "--c-yellow": "var(--c-kin-light)",
+    "--c-midnight": "#120f0d",
+    "--c-grape": "#9e2b1d",
+    "--c-mint": "#e3dac6",
+    "--c-jade": "#3d5a5c",
+    "--c-sun": "var(--c-kin-light)",
+    "--c-plum": "#221510",
+    "--c-cobalt": "#3d5a5c",
+    "--c-estate": "#161d21",
+    "--c-abyss": "#070605",
+    "--c-butter": "#e4d6b4",
+    "--c-tangerine": "#b5561f",
+    "--c-rose": "#d9c2b0",
+    "--c-orchid": "#8a3b2e",
+    "--mask-brush": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-5%25' y='-20%25' width='110%25' height='140%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.11' numOctaves='3' seed='4' result='t'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='t' scale='22' xChannelSelector='R' yChannelSelector='G' result='d'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.003 0.32' numOctaves='2' seed='9' result='s'/%3E%3CfeColorMatrix in='s' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 1.75' result='streaks'/%3E%3CfeComposite in='d' in2='streaks' operator='in'/%3E%3C/filter%3E%3Cpath d='M14 22 C120 10 290 8 388 18 L392 80 C300 92 120 94 8 84 Z' fill='white' filter='url(%23b)'/%3E%3C/svg%3E\")",
+    "--wagara-seigaiha": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E%3Ccircle cx='0' cy='20' r='20' fill='%230b0908' stroke='rgba(201,164,86,0.22)' stroke-width='1.2'/%3E%3Ccircle cx='0' cy='20' r='15' fill='%230b0908' stroke='rgba(201,164,86,0.22)' stroke-width='1.2'/%3E%3Ccircle cx='0' cy='20' r='10' fill='%230b0908' stroke='rgba(201,164,86,0.22)' stroke-width='1.2'/%3E%3Ccircle cx='0' cy='20' r='5' fill='%230b0908' stroke='rgba(201,164,86,0.22)' stroke-width='1.2'/%3E%3Ccircle cx='80' cy='20' r='20' fill='%230b0908' stroke='rgba(201,164,86,0.22)' stroke-width='1.2'/%3E%3Ccircle cx='80' cy='20' r='15' fill='%230b0908' stroke='rgba(201,164,86,0.22)' stroke-width='1.2'/%3E%3Ccircle cx='80' cy='20' r='10' fill='%230b0908' stroke='rgba(201,164,86,0.22)' stroke-width='1.2'/%3E%3Ccircle cx='80' cy='20' r='5' fill='%230b0908' stroke='rgba(201,164,86,0.22)' stroke-width='1.2'/%3E%3Ccircle cx='40' cy='20' r='20' fill='%230b0908' stroke='rgba(201,164,86,0.22)' stroke-width='1.2'/%3E%3Ccircle cx='40' cy='20' r='15' fill='%230b0908' stroke='rgba(201,164,86,0.22)' stroke-width='1.2'/%3E%3Ccircle cx='40' cy='20' r='10' fill='%230b0908' stroke='rgba(201,164,86,0.22)' stroke-width='1.2'/%3E%3Ccircle cx='40' cy='20' r='5' fill='%230b0908' stroke='rgba(201,164,86,0.22)' stroke-width='1.2'/%3E%3Ccircle cx='20' cy='40' r='20' fill='%230b0908' stroke='rgba(201,164,86,0.22)' stroke-width='1.2'/%3E%3Ccircle cx='20' cy='40' r='15' fill='%230b0908' stroke='rgba(201,164,86,0.22)' stroke-width='1.2'/%3E%3Ccircle cx='20' cy='40' r='10' fill='%230b0908' stroke='rgba(201,164,86,0.22)' stroke-width='1.2'/%3E%3Ccircle cx='20' cy='40' r='5' fill='%230b0908' stroke='rgba(201,164,86,0.22)' stroke-width='1.2'/%3E%3Ccircle cx='60' cy='40' r='20' fill='%230b0908' stroke='rgba(201,164,86,0.22)' stroke-width='1.2'/%3E%3Ccircle cx='60' cy='40' r='15' fill='%230b0908' stroke='rgba(201,164,86,0.22)' stroke-width='1.2'/%3E%3Ccircle cx='60' cy='40' r='10' fill='%230b0908' stroke='rgba(201,164,86,0.22)' stroke-width='1.2'/%3E%3Ccircle cx='60' cy='40' r='5' fill='%230b0908' stroke='rgba(201,164,86,0.22)' stroke-width='1.2'/%3E%3Ccircle cx='-20' cy='40' r='20' fill='%230b0908' stroke='rgba(201,164,86,0.22)' stroke-width='1.2'/%3E%3Ccircle cx='-20' cy='40' r='15' fill='%230b0908' stroke='rgba(201,164,86,0.22)' stroke-width='1.2'/%3E%3Ccircle cx='-20' cy='40' r='10' fill='%230b0908' stroke='rgba(201,164,86,0.22)' stroke-width='1.2'/%3E%3Ccircle cx='-20' cy='40' r='5' fill='%230b0908' stroke='rgba(201,164,86,0.22)' stroke-width='1.2'/%3E%3Ccircle cx='100' cy='40' r='20' fill='%230b0908' stroke='rgba(201,164,86,0.22)' stroke-width='1.2'/%3E%3Ccircle cx='100' cy='40' r='15' fill='%230b0908' stroke='rgba(201,164,86,0.22)' stroke-width='1.2'/%3E%3Ccircle cx='100' cy='40' r='10' fill='%230b0908' stroke='rgba(201,164,86,0.22)' stroke-width='1.2'/%3E%3Ccircle cx='100' cy='40' r='5' fill='%230b0908' stroke='rgba(201,164,86,0.22)' stroke-width='1.2'/%3E%3C/svg%3E\")",
+    "--wagara-shippo": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='rgba(201,164,86,0.1)' stroke-width='1'%3E%3Ccircle cx='0' cy='0' r='24'/%3E%3Ccircle cx='48' cy='0' r='24'/%3E%3Ccircle cx='0' cy='48' r='24'/%3E%3Ccircle cx='48' cy='48' r='24'/%3E%3Ccircle cx='24' cy='24' r='24'/%3E%3C/g%3E%3C/svg%3E\")",
+    "--wagara-asanoha": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='103.92'%3E%3Cpath d='M0 0L30.00 17.32M0 0L0.00 34.64M0 0L-30.00 17.32M0 0L-30.00 -17.32M0 0L-0.00 -34.64M0 0L30.00 -17.32M60 0L90.00 17.32M60 0L60.00 34.64M60 0L30.00 17.32M60 0L30.00 -17.32M60 0L60.00 -34.64M60 0L90.00 -17.32M0 103.92L30.00 121.24M0 103.92L0.00 138.56M0 103.92L-30.00 121.24M0 103.92L-30.00 86.60M0 103.92L-0.00 69.28M0 103.92L30.00 86.60M60 103.92L90.00 121.24M60 103.92L60.00 138.56M60 103.92L30.00 121.24M60 103.92L30.00 86.60M60 103.92L60.00 69.28M60 103.92L90.00 86.60M30.0 51.96L60.00 69.28M30.0 51.96L30.00 86.60M30.0 51.96L-0.00 69.28M30.0 51.96L0.00 34.64M30.0 51.96L30.00 17.32M30.0 51.96L60.00 34.64' fill='none' stroke='rgba(201,164,86,0.09)' stroke-width='1'/%3E%3Cpath d='M0 0L60 103.92 M60 0L0 103.92 M0 51.96 L60 51.96' fill='none' stroke='rgba(201,164,86,0.09)' stroke-width='1'/%3E%3C/svg%3E\")",
+    "--cursor-default": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M13.5 13.5L23 23' stroke='%230b0908' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M13.5 13.5L23 23' stroke='%236e140e' stroke-width='2.2' stroke-linecap='round' stroke-dasharray='1.6 1.4'/%3E%3Ccircle cx='25.5' cy='25.5' r='3.2' fill='none' stroke='%230b0908' stroke-width='3.4'/%3E%3Ccircle cx='25.5' cy='25.5' r='3.2' fill='none' stroke='%23c9a456' stroke-width='1.6'/%3E%3Cpath d='M2 2L19.5 9.5L14.5 14.5L9.5 19.5Z' fill='%23c9a456' stroke='%230b0908' stroke-width='1.4' stroke-linejoin='round'/%3E%3Cpath d='M2 2L14.5 14.5' stroke='%23f3dfa6' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E\") 2 2, auto",
+    "--cursor-pointer": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M13.5 13.5L23 23' stroke='%230b0908' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M13.5 13.5L23 23' stroke='%236e140e' stroke-width='2.2' stroke-linecap='round' stroke-dasharray='1.6 1.4'/%3E%3Ccircle cx='25.5' cy='25.5' r='3.2' fill='none' stroke='%230b0908' stroke-width='3.4'/%3E%3Ccircle cx='25.5' cy='25.5' r='3.2' fill='none' stroke='%23c9a456' stroke-width='1.6'/%3E%3Cpath d='M2 2L19.5 9.5L14.5 14.5L9.5 19.5Z' fill='%23c2311f' stroke='%230b0908' stroke-width='1.4' stroke-linejoin='round'/%3E%3Cpath d='M2 2L14.5 14.5' stroke='%23f08a6e' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E\") 2 2, pointer",
+    "--cursor-text": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M12 5h8M12 27h8M16 5v22' stroke='%230b0908' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M12 5h8M12 27h8M16 5v22' stroke='%23c9a456' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E\") 16 16, text",
+    "--cursor-grab": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%230b0908' stroke-width='4.5'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23c9a456' stroke-width='2'/%3E%3Cpath d='M16 9v14M9 16h14' stroke='%23c2311f' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E\") 16 16, grab",
+    "--mask-brush-solid": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-5%25' y='-20%25' width='110%25' height='140%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.11' numOctaves='3' seed='4' result='t'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='t' scale='18' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cpath d='M10 18 C120 8 290 6 392 14 L394 84 C300 94 120 96 6 88 Z' fill='white' filter='url(%23b)'/%3E%3C/svg%3E\")",
+    "--fg": "#e9e0cc",
+    "--fg-muted": "#a39885",
+    "--fg-ink": "var(--c-ink)",
+    "--fg-ink-muted": "#0b0908b8",
+    "--line-light": "#e9e0cc29",
+    "--line-ink": "#0b09082e",
+    "--line-kin": "#c9a45673",
+    "--font-display": "\"Cinzel Variable\", \"Trajan Pro\", \"Times New Roman\", serif",
+    "--font-serif": "\"Cormorant Garamond Variable\", \"Cormorant Garamond\", Georgia, serif",
+    "--font-jp": "\"Shippori Mincho B1\", \"Hiragino Mincho ProN\", \"Yu Mincho\", serif",
+    "--font-body": "\"EB Garamond Variable\", \"EB Garamond\", Georgia, \"Times New Roman\", serif",
+    "--font-mono": "\"Cinzel Variable\", \"Trajan Pro\", \"Times New Roman\", serif",
+    "--font-hand": "\"Yuji Syuku\", \"Shippori Mincho B1\", serif",
+    "--fs-mega": "clamp(2.75rem, 9.3vw, 9.25rem)",
+    "--fs-xxl": "clamp(2.5rem, 7vw, 6.5rem)",
+    "--fs-xl": "clamp(2rem, 4.6vw, 4.25rem)",
+    "--fs-lg": "clamp(1.5rem, 2.6vw, 2.25rem)",
+    "--fs-md": "clamp(1.125rem, 1.5vw, 1.375rem)",
+    "--fs-body": "1.0625rem",
+    "--fs-sm": ".875rem",
+    "--fs-xs": ".75rem",
+    "--container": "1240px",
+    "--gutter": "clamp(16px, 4vw, 40px)",
+    "--section-y": "clamp(88px, 11vw, 160px)",
+    "--panel-inset": "clamp(8px, 1.4vw, 20px)",
+    "--r-sm": "2px",
+    "--r-md": "3px",
+    "--r-lg": "4px",
+    "--r-xl": "6px",
+    "--r-pill": "2px",
+    "--shadow-dir": "-1",
+    "--shadow-hard": "0 14px 34px -14px #000000d9, 0 0 0 1px #c9a4561f",
+    "--shadow-hard-lg": "0 30px 70px -24px #000000e6, 0 0 0 1px #c9a45629",
+    "--shadow-soft": "0 24px 60px -18px #000000bf",
+    "--glow-shu": "0 0 40px #c2311f59",
+    "--ease-out": "cubic-bezier(.22, 1, .36, 1)",
+    "--ease-spring": "cubic-bezier(.22, 1, .36, 1)",
+    "--ease-ink": "cubic-bezier(.65, 0, .35, 1)",
+    "--dur-fast": ".22s",
+    "--dur": ".42s",
+    "--dur-slow": ".9s",
+    "--z-raised": "2",
+    "--z-sticker": "6",
+    "--z-nav": "50",
+    "--z-menu": "60",
+    "--z-dialog": "70",
+    "--z-cursor": "90",
+    "--z-grain": "100"
+  },
+  "keyframes": [
+    "@keyframes _spin_1j2gf_7 { \n  100% { rotate: 360deg; }\n}",
+    "@keyframes _twinkle_1j2gf_11 { \n  0%, 100% { opacity: 1; scale: 1; }\n  50% { opacity: 0.55; scale: 0.9; }\n}",
+    "@keyframes _tanzaku_16wcg_14 { \n  100% { rotate: 2deg; }\n}",
+    "@keyframes _breathe_u9w2k_1 { \n  0% { --wght: 300; --track: 14; }\n  50% { --wght: 700; --track: -2; }\n  100% { --wght: 440; --track: 6; }\n}",
+    "@keyframes _swing_nqaya_1 { \n  0% { rotate: 0deg; }\n  20% { rotate: -7deg; }\n  45% { rotate: 5deg; }\n  70% { rotate: -2.5deg; }\n  100% { rotate: 0deg; }\n}",
+    "@keyframes _sway_nqaya_1 { \n  0% { rotate: -1.6deg; }\n  100% { rotate: 1.6deg; }\n}",
+    "@keyframes _flicker_1g0j2_1 { \n  0%, 100% { opacity: 1; }\n  40% { opacity: 0.55; }\n  60% { opacity: 0.9; }\n}",
+    "@keyframes _drift_1g0j2_1 { \n  100% { background-position: 1400px 0px; }\n}",
+    "@keyframes _fall_1hst8_1 { \n  0% { opacity: 0; translate: 0px; }\n  8% { opacity: 0.9; }\n  25% { translate: var(--sway) 25vh; }\n  50% { translate: calc(var(--sway) * -.4) 52vh; }\n  75% { translate: var(--sway) 78vh; }\n  92% { opacity: 0.8; }\n  100% { opacity: 0; translate: calc(var(--sway) * .2) 105vh; }\n}",
+    "@keyframes _tumble_1hst8_1 { \n  0% { rotate: 0deg; scale: 1; }\n  100% { rotate: var(--spin); scale: 0.55 1; }\n}",
+    "@keyframes _rotate_9scsd_1 { \n  100% { rotate: 360deg; }\n}",
+    "@keyframes _breathe_rlsf4_1 { \n  50% { opacity: 0.45; }\n}",
+    "@keyframes _rise_dbjy9_1 { \n  0% { opacity: 0; translate: 0px; }\n  12% { opacity: 0.9; }\n  55% { opacity: 0.55; }\n  100% { opacity: 0; translate: var(--drift,0) -70vh; }\n}",
+    "@keyframes _drip_1isw1_1 { \n  0% { opacity: 1; transform: scaleY(0); }\n  60% { opacity: 1; transform: scaleY(1); }\n  100% { opacity: 0; transform: scaleY(1); }\n}",
+    "@keyframes _tailSway_19bjo_1 { \n  0% { rotate: 5deg; }\n  100% { rotate: 11deg; }\n}",
+    "@keyframes _sway_6nj5f_1 { \n  0% { rotate: -1.1deg; }\n  100% { rotate: 1.1deg; }\n}"
+  ],
+  "activeAnimations": [
+    {
+      "name": "_drift_1g0j2_1",
+      "tag": "DIV",
+      "className": "_mist_1g0j2_54 _mistHigh_1g0j2_65",
+      "duration": 120000,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "replace",
+          "backgroundPositionX": "0%",
+          "backgroundPositionY": "0%",
+          "computedOffset": 0
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "backgroundPositionX": "1400px",
+          "backgroundPositionY": "0px",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "_flicker_1g0j2_1",
+      "tag": "circle",
+      "className": "[object SVGAnimatedString]",
+      "duration": 3400,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "opacity": "1",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.4,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "opacity": "0.55",
+          "computedOffset": 0.4
+        },
+        {
+          "offset": 0.6,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "opacity": "0.9",
+          "computedOffset": 0.6
+        },
+        {
+          "offset": 1,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "opacity": "1",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "_drift_1g0j2_1",
+      "tag": "DIV",
+      "className": "_mist_1g0j2_54 _mistLow_1g0j2_72",
+      "duration": 90000,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "replace",
+          "backgroundPositionX": "0%, 0%",
+          "backgroundPositionY": "0%, 0%",
+          "computedOffset": 0
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "backgroundPositionX": "1400px, calc(0% + 1366.3px)",
+          "backgroundPositionY": "0px, 0%",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "_rise_dbjy9_1",
+      "tag": "SPAN",
+      "className": "_ember_dbjy9_1 _hot_dbjy9_10",
+      "duration": 10522.801017854363,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "0px",
+          "opacity": "0",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.12,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.9",
+          "computedOffset": 0.12
+        },
+        {
+          "offset": 0.55,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.55",
+          "computedOffset": 0.55
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "-33.3788px -630px",
+          "opacity": "0",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "_rise_dbjy9_1",
+      "tag": "SPAN",
+      "className": "_ember_dbjy9_1",
+      "duration": 15195.805927272886,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "0px",
+          "opacity": "0",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.12,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.9",
+          "computedOffset": 0.12
+        },
+        {
+          "offset": 0.55,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.55",
+          "computedOffset": 0.55
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "-13.3427px -630px",
+          "opacity": "0",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "_rise_dbjy9_1",
+      "tag": "SPAN",
+      "className": "_ember_dbjy9_1",
+      "duration": 14650.62012989074,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "0px",
+          "opacity": "0",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.12,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.9",
+          "computedOffset": 0.12
+        },
+        {
+          "offset": 0.55,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.55",
+          "computedOffset": 0.55
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "-59.7922px -630px",
+          "opacity": "0",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "_rise_dbjy9_1",
+      "tag": "SPAN",
+      "className": "_ember_dbjy9_1",
+      "duration": 16651.57750574872,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "0px",
+          "opacity": "0",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.12,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.9",
+          "computedOffset": 0.12
+        },
+        {
+          "offset": 0.55,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.55",
+          "computedOffset": 0.55
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "-26.5806px -630px",
+          "opacity": "0",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "_rise_dbjy9_1",
+      "tag": "SPAN",
+      "className": "_ember_dbjy9_1",
+      "duration": 12011.85158547014,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "0px",
+          "opacity": "0",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.12,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.9",
+          "computedOffset": 0.12
+        },
+        {
+          "offset": 0.55,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.55",
+          "computedOffset": 0.55
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "50.237px -630px",
+          "opacity": "0",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "_rise_dbjy9_1",
+      "tag": "SPAN",
+      "className": "_ember_dbjy9_1 _hot_dbjy9_10",
+      "duration": 12949.072749819607,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "0px",
+          "opacity": "0",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.12,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.9",
+          "computedOffset": 0.12
+        },
+        {
+          "offset": 0.55,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.55",
+          "computedOffset": 0.55
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "56.0803px -630px",
+          "opacity": "0",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "_rise_dbjy9_1",
+      "tag": "SPAN",
+      "className": "_ember_dbjy9_1 _hot_dbjy9_10",
+      "duration": 10823.134501464665,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "0px",
+          "opacity": "0",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.12,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.9",
+          "computedOffset": 0.12
+        },
+        {
+          "offset": 0.55,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.55",
+          "computedOffset": 0.55
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "55.995px -630px",
+          "opacity": "0",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "_rise_dbjy9_1",
+      "tag": "SPAN",
+      "className": "_ember_dbjy9_1 _hot_dbjy9_10",
+      "duration": 15002.11776793003,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "0px",
+          "opacity": "0",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.12,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.9",
+          "computedOffset": 0.12
+        },
+        {
+          "offset": 0.55,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.55",
+          "computedOffset": 0.55
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "44.3653px -630px",
+          "opacity": "0",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "_rise_dbjy9_1",
+      "tag": "SPAN",
+      "className": "_ember_dbjy9_1 _hot_dbjy9_10",
+      "duration": 16677.36166715622,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "0px",
+          "opacity": "0",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.12,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.9",
+          "computedOffset": 0.12
+        },
+        {
+          "offset": 0.55,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.55",
+          "computedOffset": 0.55
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "9.145px -630px",
+          "opacity": "0",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "_rise_dbjy9_1",
+      "tag": "SPAN",
+      "className": "_ember_dbjy9_1 _hot_dbjy9_10",
+      "duration": 9799.178560264409,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "0px",
+          "opacity": "0",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.12,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.9",
+          "computedOffset": 0.12
+        },
+        {
+          "offset": 0.55,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.55",
+          "computedOffset": 0.55
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "54.207px -630px",
+          "opacity": "0",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "_rise_dbjy9_1",
+      "tag": "SPAN",
+      "className": "_ember_dbjy9_1 _hot_dbjy9_10",
+      "duration": 11882.158625870943,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "0px",
+          "opacity": "0",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.12,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.9",
+          "computedOffset": 0.12
+        },
+        {
+          "offset": 0.55,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.55",
+          "computedOffset": 0.55
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "53.768px -630px",
+          "opacity": "0",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "_rise_dbjy9_1",
+      "tag": "SPAN",
+      "className": "_ember_dbjy9_1",
+      "duration": 11339.50580470264,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "0px",
+          "opacity": "0",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.12,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.9",
+          "computedOffset": 0.12
+        },
+        {
+          "offset": 0.55,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.55",
+          "computedOffset": 0.55
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "11.7812px -630px",
+          "opacity": "0",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "_rise_dbjy9_1",
+      "tag": "SPAN",
+      "className": "_ember_dbjy9_1 _hot_dbjy9_10",
+      "duration": 16919.570787344128,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "0px",
+          "opacity": "0",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.12,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.9",
+          "computedOffset": 0.12
+        },
+        {
+          "offset": 0.55,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.55",
+          "computedOffset": 0.55
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "-56.9307px -630px",
+          "opacity": "0",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "_rise_dbjy9_1",
+      "tag": "SPAN",
+      "className": "_ember_dbjy9_1 _hot_dbjy9_10",
+      "duration": 11426.108117215335,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "0px",
+          "opacity": "0",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.12,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.9",
+          "computedOffset": 0.12
+        },
+        {
+          "offset": 0.55,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.55",
+          "computedOffset": 0.55
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "39.3794px -630px",
+          "opacity": "0",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "_rise_dbjy9_1",
+      "tag": "SPAN",
+      "className": "_ember_dbjy9_1",
+      "duration": 18929.571584798396,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "0px",
+          "opacity": "0",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.12,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.9",
+          "computedOffset": 0.12
+        },
+        {
+          "offset": 0.55,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.55",
+          "computedOffset": 0.55
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "41.0601px -630px",
+          "opacity": "0",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "_rise_dbjy9_1",
+      "tag": "SPAN",
+      "className": "_ember_dbjy9_1",
+      "duration": 15021.922251675278,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "0px",
+          "opacity": "0",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.12,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.9",
+          "computedOffset": 0.12
+        },
+        {
+          "offset": 0.55,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.55",
+          "computedOffset": 0.55
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "52.4435px -630px",
+          "opacity": "0",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "_rise_dbjy9_1",
+      "tag": "SPAN",
+      "className": "_ember_dbjy9_1",
+      "duration": 11033.907920122147,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "0px",
+          "opacity": "0",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.12,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.9",
+          "computedOffset": 0.12
+        },
+        {
+          "offset": 0.55,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.55",
+          "computedOffset": 0.55
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "-32.6339px -630px",
+          "opacity": "0",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "_rise_dbjy9_1",
+      "tag": "SPAN",
+      "className": "_ember_dbjy9_1 _hot_dbjy9_10",
+      "duration": 12991.973532829434,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "0px",
+          "opacity": "0",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.12,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.9",
+          "computedOffset": 0.12
+        },
+        {
+          "offset": 0.55,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.55",
+          "computedOffset": 0.55
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "-16.281px -630px",
+          "opacity": "0",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "_rise_dbjy9_1",
+      "tag": "SPAN",
+      "className": "_ember_dbjy9_1",
+      "duration": 11490.648899693042,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "0px",
+          "opacity": "0",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.12,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.9",
+          "computedOffset": 0.12
+        },
+        {
+          "offset": 0.55,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.55",
+          "computedOffset": 0.55
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "-2.97481px -630px",
+          "opacity": "0",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "_rise_dbjy9_1",
+      "tag": "SPAN",
+      "className": "_ember_dbjy9_1",
+      "duration": 17150.045431684703,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "0px",
+          "opacity": "0",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.12,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.9",
+          "computedOffset": 0.12
+        },
+        {
+          "offset": 0.55,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.55",
+          "computedOffset": 0.55
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "58.1206px -630px",
+          "opacity": "0",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "_rise_dbjy9_1",
+      "tag": "SPAN",
+      "className": "_ember_dbjy9_1",
+      "duration": 9879.778992384672,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "0px",
+          "opacity": "0",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.12,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.9",
+          "computedOffset": 0.12
+        },
+        {
+          "offset": 0.55,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.55",
+          "computedOffset": 0.55
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "-26.3571px -630px",
+          "opacity": "0",
+          "computedOffset": 1
+        }
+      ]
+    },
+    {
+      "name": "_rise_dbjy9_1",
+      "tag": "SPAN",
+      "className": "_ember_dbjy9_1 _hot_dbjy9_10",
+      "duration": 14138.375095557421,
+      "easing": "linear",
+      "iterations": null,
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "0px",
+          "opacity": "0",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.12,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.9",
+          "computedOffset": 0.12
+        },
+        {
+          "offset": 0.55,
+          "easing": "linear",
+          "composite": "auto",
+          "opacity": "0.55",
+          "computedOffset": 0.55
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "translate": "9.7053px -630px",
+          "opacity": "0",
+          "computedOffset": 1
+        }
+      ]
+    }
+  ],
+  "visualLayers": {
+    "canvasCount": 0,
+    "svgFilters": [],
+    "stickyCount": 2
+  },
+  "hoverDiffs": [
+    {
+      "tag": "A",
+      "text": "",
+      "transition": "color 0.22s",
+      "changed": {
+        "color": {
+          "before": "rgb(232, 223, 204)",
+          "after": "rgb(201, 164, 86)"
+        },
+        "borderColor": {
+          "before": "rgb(232, 223, 204)",
+          "after": "rgb(201, 164, 86)"
+        }
+      }
+    },
+    {
+      "tag": "A",
+      "text": "私About",
+      "transition": "color 0.22s",
+      "changed": {
+        "color": {
+          "before": "rgb(236, 212, 154)",
+          "after": "rgb(232, 223, 204)"
+        },
+        "borderColor": {
+          "before": "rgb(236, 212, 154)",
+          "after": "rgb(232, 223, 204)"
+        }
+      }
+    },
+    {
+      "tag": "A",
+      "text": "作品Work▾",
+      "transition": "color 0.22s",
+      "changed": {
+        "color": {
+          "before": "rgb(163, 152, 133)",
+          "after": "rgb(232, 223, 204)"
+        },
+        "borderColor": {
+          "before": "rgb(163, 152, 133)",
+          "after": "rgb(232, 223, 204)"
+        }
+      }
+    },
+    {
+      "tag": "A",
+      "text": "案件Projects24",
+      "transition": "color 0.22s, background-color 0.22s",
+      "changed": {
+        "bg": {
+          "before": "rgba(0, 0, 0, 0)",
+          "after": "rgba(194, 49, 31, 0.14)"
+        },
+        "color": {
+          "before": "rgb(163, 152, 133)",
+          "after": "rgb(232, 223, 204)"
+        },
+        "borderColor": {
+          "before": "rgb(163, 152, 133)",
+          "after": "rgb(232, 223, 204)"
+        }
+      }
+    },
+    {
+      "tag": "A",
+      "text": "頁Landing Pages07",
+      "transition": "color 0.22s, background-color 0.22s",
+      "changed": {
+        "bg": {
+          "before": "rgba(0, 0, 0, 0)",
+          "after": "rgba(194, 49, 31, 0.14)"
+        },
+        "color": {
+          "before": "rgb(163, 152, 133)",
+          "after": "rgb(232, 223, 204)"
+        },
+        "borderColor": {
+          "before": "rgba(233, 224, 204, 0.16) rgb(163, 152, 133) rgb(163, 152, 133)",
+          "after": "rgba(233, 224, 204, 0.16) rgb(232, 223, 204) rgb(232, 223, 204)"
+        }
+      }
+    },
+    {
+      "tag": "A",
+      "text": "集Portfolios04",
+      "transition": "color 0.22s, background-color 0.22s",
+      "changed": {
+        "bg": {
+          "before": "rgba(0, 0, 0, 0)",
+          "after": "rgba(194, 49, 31, 0.14)"
+        },
+        "color": {
+          "before": "rgb(163, 152, 133)",
+          "after": "rgb(232, 223, 204)"
+        },
+        "borderColor": {
+          "before": "rgba(233, 224, 204, 0.16) rgb(163, 152, 133) rgb(163, 152, 133)",
+          "after": "rgba(233, 224, 204, 0.16) rgb(232, 223, 204) rgb(232, 223, 204)"
+        }
+      }
+    },
+    {
+      "tag": "A",
+      "text": "寿Wedding Invitations01",
+      "transition": "color 0.22s, background-color 0.22s",
+      "changed": {
+        "bg": {
+          "before": "rgba(0, 0, 0, 0)",
+          "after": "rgba(194, 49, 31, 0.14)"
+        },
+        "color": {
+          "before": "rgb(163, 152, 133)",
+          "after": "rgb(232, 223, 204)"
+        },
+        "borderColor": {
+          "before": "rgba(233, 224, 204, 0.16) rgb(163, 152, 133) rgb(163, 152, 133)",
+          "after": "rgba(233, 224, 204, 0.16) rgb(232, 223, 204) rgb(232, 223, 204)"
+        }
+      }
+    }
+  ],
+  "scrollProbes": [
+    {
+      "scrollY": 0,
+      "animatedInView": [
+        {
+          "tag": "SECTION",
+          "className": "_hero_1isw1_1 _walk_1isw1_9",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_backdrop_1isw1_31",
+          "inlineStyle": "transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_moon_1g0j2_9",
+          "inlineStyle": "transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "path",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: none; transform-origin: 50% 50%; transform-box: fill-box;",
+          "transition": "all"
+        },
+        {
+          "tag": "g",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: none; transform-origin: 50% 50%; transform-box: fill-box;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_torii_1isw1_234",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_enterCue_1isw1_263",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_spark_1isw1_318 _sparkD_1isw1_324",
+          "inlineStyle": "opacity: 0; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "container _stage_1isw1_32",
+          "inlineStyle": "opacity: 0; transform: translateY(60px) scale(0.86);",
+          "transform": "matrix(0.86, 0, 0, 0.86, 0, 60)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_seal_1isw1_100",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_welcome_1isw1_120",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "_line_1isw1_145",
+          "inlineStyle": "opacity: 1; filter: none; transform: none;",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 800,
+      "animatedInView": [
+        {
+          "tag": "SECTION",
+          "className": "_hero_1isw1_1 _walk_1isw1_9",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_backdrop_1isw1_31",
+          "inlineStyle": "transform: scale(1.1297);",
+          "transform": "matrix(1.1297, 0, 0, 1.1297, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_moon_1g0j2_9",
+          "inlineStyle": "transform: translateY(-38.8889px);",
+          "transform": "matrix(1, 0, 0, 1, 0, -38.8889)",
+          "transition": "all"
+        },
+        {
+          "tag": "path",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(30.5556px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 30.5556)",
+          "transition": "all"
+        },
+        {
+          "tag": "g",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(16.6667px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 16.6667)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_torii_1isw1_234",
+          "inlineStyle": "opacity: 1; transform: scale(5.67258);",
+          "transform": "matrix(5.67258, 0, 0, 5.67258, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_enterCue_1isw1_263",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_spark_1isw1_318 _sparkD_1isw1_324",
+          "inlineStyle": "opacity: 0; transform: translateY(48.4848px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 48.4848)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "container _stage_1isw1_32",
+          "inlineStyle": "opacity: 0; transform: translateY(60px) scale(0.86);",
+          "transform": "matrix(0.86, 0, 0, 0.86, 0, 60)",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_seal_1isw1_100",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_welcome_1isw1_120",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "_line_1isw1_145",
+          "inlineStyle": "opacity: 1; filter: none; transform: none;",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 1600,
+      "animatedInView": [
+        {
+          "tag": "SECTION",
+          "className": "_hero_1isw1_1 _walk_1isw1_9",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_backdrop_1isw1_31",
+          "inlineStyle": "transform: scale(1.18);",
+          "transform": "matrix(1.18, 0, 0, 1.18, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_moon_1g0j2_9",
+          "inlineStyle": "transform: translateY(-77.7778px);",
+          "transform": "matrix(1, 0, 0, 1, 0, -77.7778)",
+          "transition": "all"
+        },
+        {
+          "tag": "path",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(61.1111px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 61.1111)",
+          "transition": "all"
+        },
+        {
+          "tag": "g",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(33.3333px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 33.3333)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_torii_1isw1_234",
+          "inlineStyle": "opacity: 1; transform: scale(10);",
+          "transform": "matrix(10, 0, 0, 10, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_enterCue_1isw1_263",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_spark_1isw1_318 _sparkD_1isw1_324",
+          "inlineStyle": "opacity: 1; transform: translateY(96.9697px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 96.9697)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "container _stage_1isw1_32",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_seal_1isw1_100",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_welcome_1isw1_120",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "_line_1isw1_145",
+          "inlineStyle": "opacity: 1; filter: none; transform: none;",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 2400,
+      "animatedInView": [
+        {
+          "tag": "SECTION",
+          "className": "_hero_1isw1_1 _walk_1isw1_9",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_backdrop_1isw1_31",
+          "inlineStyle": "transform: scale(1.18);",
+          "transform": "matrix(1.18, 0, 0, 1.18, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_moon_1g0j2_9",
+          "inlineStyle": "transform: translateY(-116.667px);",
+          "transform": "matrix(1, 0, 0, 1, 0, -116.667)",
+          "transition": "all"
+        },
+        {
+          "tag": "path",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(91.6667px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 91.6667)",
+          "transition": "all"
+        },
+        {
+          "tag": "g",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(50px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 50)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_torii_1isw1_234",
+          "inlineStyle": "opacity: 1; transform: scale(10);",
+          "transform": "matrix(10, 0, 0, 10, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_enterCue_1isw1_263",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_spark_1isw1_318 _sparkD_1isw1_324",
+          "inlineStyle": "opacity: 1; transform: translateY(120px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 120)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "container _stage_1isw1_32",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_seal_1isw1_100",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_welcome_1isw1_120",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "_line_1isw1_145",
+          "inlineStyle": "opacity: 1; filter: none; transform: none;",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 3200,
+      "animatedInView": [
+        {
+          "tag": "SECTION",
+          "className": "_hero_1isw1_1 _walk_1isw1_9",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_backdrop_1isw1_31",
+          "inlineStyle": "transform: scale(1.18);",
+          "transform": "matrix(1.18, 0, 0, 1.18, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_moon_1g0j2_9",
+          "inlineStyle": "transform: translateY(-140px);",
+          "transform": "matrix(1, 0, 0, 1, 0, -140)",
+          "transition": "all"
+        },
+        {
+          "tag": "path",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(110px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 110)",
+          "transition": "all"
+        },
+        {
+          "tag": "g",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(60px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 60)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_torii_1isw1_234",
+          "inlineStyle": "opacity: 1; transform: scale(10);",
+          "transform": "matrix(10, 0, 0, 10, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_enterCue_1isw1_263",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_spark_1isw1_318 _sparkD_1isw1_324",
+          "inlineStyle": "opacity: 1; transform: translateY(120px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 120)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "container _stage_1isw1_32",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_seal_1isw1_100",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_welcome_1isw1_120",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "_line_1isw1_145",
+          "inlineStyle": "opacity: 1; filter: none; transform: none;",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 4000,
+      "animatedInView": [
+        {
+          "tag": "SECTION",
+          "className": "_hero_1isw1_1 _walk_1isw1_9",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_backdrop_1isw1_31",
+          "inlineStyle": "transform: scale(1.18);",
+          "transform": "matrix(1.18, 0, 0, 1.18, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_moon_1g0j2_9",
+          "inlineStyle": "transform: translateY(-140px);",
+          "transform": "matrix(1, 0, 0, 1, 0, -140)",
+          "transition": "all"
+        },
+        {
+          "tag": "path",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(110px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 110)",
+          "transition": "all"
+        },
+        {
+          "tag": "g",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(60px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 60)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_torii_1isw1_234",
+          "inlineStyle": "opacity: 1; transform: scale(10);",
+          "transform": "matrix(10, 0, 0, 10, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_enterCue_1isw1_263",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_spark_1isw1_318 _sparkD_1isw1_324",
+          "inlineStyle": "opacity: 1; transform: translateY(120px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 120)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "container _stage_1isw1_32",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_seal_1isw1_100",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_welcome_1isw1_120",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "_line_1isw1_145",
+          "inlineStyle": "opacity: 1; filter: none; transform: none;",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 4800,
+      "animatedInView": [
+        {
+          "tag": "SECTION",
+          "className": "_hero_1isw1_1 _walk_1isw1_9",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_backdrop_1isw1_31",
+          "inlineStyle": "transform: scale(1.18);",
+          "transform": "matrix(1.18, 0, 0, 1.18, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_moon_1g0j2_9",
+          "inlineStyle": "transform: translateY(-140px);",
+          "transform": "matrix(1, 0, 0, 1, 0, -140)",
+          "transition": "all"
+        },
+        {
+          "tag": "path",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(110px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 110)",
+          "transition": "all"
+        },
+        {
+          "tag": "g",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(60px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 60)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_torii_1isw1_234",
+          "inlineStyle": "opacity: 1; transform: scale(10);",
+          "transform": "matrix(10, 0, 0, 10, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_enterCue_1isw1_263",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_spark_1isw1_318 _sparkD_1isw1_324",
+          "inlineStyle": "opacity: 1; transform: translateY(120px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 120)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "container _stage_1isw1_32",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_seal_1isw1_100",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_welcome_1isw1_120",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "_line_1isw1_145",
+          "inlineStyle": "opacity: 1; filter: none; transform: none;",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 5600,
+      "animatedInView": [
+        {
+          "tag": "SECTION",
+          "className": "_hero_1isw1_1 _walk_1isw1_9",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_backdrop_1isw1_31",
+          "inlineStyle": "transform: scale(1.18);",
+          "transform": "matrix(1.18, 0, 0, 1.18, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_moon_1g0j2_9",
+          "inlineStyle": "transform: translateY(-140px);",
+          "transform": "matrix(1, 0, 0, 1, 0, -140)",
+          "transition": "all"
+        },
+        {
+          "tag": "path",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(110px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 110)",
+          "transition": "all"
+        },
+        {
+          "tag": "g",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(60px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 60)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_torii_1isw1_234",
+          "inlineStyle": "opacity: 1; transform: scale(10);",
+          "transform": "matrix(10, 0, 0, 10, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_enterCue_1isw1_263",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_spark_1isw1_318 _sparkD_1isw1_324",
+          "inlineStyle": "opacity: 1; transform: translateY(120px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 120)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "container _stage_1isw1_32",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_seal_1isw1_100",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_welcome_1isw1_120",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "_line_1isw1_145",
+          "inlineStyle": "opacity: 1; filter: none; transform: none;",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 6400,
+      "animatedInView": [
+        {
+          "tag": "SECTION",
+          "className": "_hero_1isw1_1 _walk_1isw1_9",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_backdrop_1isw1_31",
+          "inlineStyle": "transform: scale(1.18);",
+          "transform": "matrix(1.18, 0, 0, 1.18, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_moon_1g0j2_9",
+          "inlineStyle": "transform: translateY(-140px);",
+          "transform": "matrix(1, 0, 0, 1, 0, -140)",
+          "transition": "all"
+        },
+        {
+          "tag": "path",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(110px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 110)",
+          "transition": "all"
+        },
+        {
+          "tag": "g",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(60px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 60)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_torii_1isw1_234",
+          "inlineStyle": "opacity: 1; transform: scale(10);",
+          "transform": "matrix(10, 0, 0, 10, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_enterCue_1isw1_263",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_spark_1isw1_318 _sparkD_1isw1_324",
+          "inlineStyle": "opacity: 1; transform: translateY(120px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 120)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "container _stage_1isw1_32",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_seal_1isw1_100",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_welcome_1isw1_120",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "_line_1isw1_145",
+          "inlineStyle": "opacity: 1; filter: none; transform: none;",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 7200,
+      "animatedInView": [
+        {
+          "tag": "SECTION",
+          "className": "_hero_1isw1_1 _walk_1isw1_9",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_backdrop_1isw1_31",
+          "inlineStyle": "transform: scale(1.18);",
+          "transform": "matrix(1.18, 0, 0, 1.18, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_moon_1g0j2_9",
+          "inlineStyle": "transform: translateY(-140px);",
+          "transform": "matrix(1, 0, 0, 1, 0, -140)",
+          "transition": "all"
+        },
+        {
+          "tag": "path",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(110px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 110)",
+          "transition": "all"
+        },
+        {
+          "tag": "g",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(60px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 60)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_torii_1isw1_234",
+          "inlineStyle": "opacity: 1; transform: scale(10);",
+          "transform": "matrix(10, 0, 0, 10, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_enterCue_1isw1_263",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_spark_1isw1_318 _sparkD_1isw1_324",
+          "inlineStyle": "opacity: 1; transform: translateY(120px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 120)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "container _stage_1isw1_32",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_seal_1isw1_100",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_welcome_1isw1_120",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "_line_1isw1_145",
+          "inlineStyle": "opacity: 1; filter: none; transform: none;",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 8000,
+      "animatedInView": [
+        {
+          "tag": "SECTION",
+          "className": "_hero_1isw1_1 _walk_1isw1_9",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_backdrop_1isw1_31",
+          "inlineStyle": "transform: scale(1.18);",
+          "transform": "matrix(1.18, 0, 0, 1.18, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_moon_1g0j2_9",
+          "inlineStyle": "transform: translateY(-140px);",
+          "transform": "matrix(1, 0, 0, 1, 0, -140)",
+          "transition": "all"
+        },
+        {
+          "tag": "path",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(110px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 110)",
+          "transition": "all"
+        },
+        {
+          "tag": "g",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(60px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 60)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_torii_1isw1_234",
+          "inlineStyle": "opacity: 1; transform: scale(10);",
+          "transform": "matrix(10, 0, 0, 10, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_enterCue_1isw1_263",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_spark_1isw1_318 _sparkD_1isw1_324",
+          "inlineStyle": "opacity: 1; transform: translateY(120px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 120)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "container _stage_1isw1_32",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_seal_1isw1_100",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_welcome_1isw1_120",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "_line_1isw1_145",
+          "inlineStyle": "opacity: 1; filter: none; transform: none;",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 8800,
+      "animatedInView": [
+        {
+          "tag": "SECTION",
+          "className": "_hero_1isw1_1 _walk_1isw1_9",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_backdrop_1isw1_31",
+          "inlineStyle": "transform: scale(1.18);",
+          "transform": "matrix(1.18, 0, 0, 1.18, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_moon_1g0j2_9",
+          "inlineStyle": "transform: translateY(-140px);",
+          "transform": "matrix(1, 0, 0, 1, 0, -140)",
+          "transition": "all"
+        },
+        {
+          "tag": "path",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(110px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 110)",
+          "transition": "all"
+        },
+        {
+          "tag": "g",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(60px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 60)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_torii_1isw1_234",
+          "inlineStyle": "opacity: 1; transform: scale(10);",
+          "transform": "matrix(10, 0, 0, 10, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_enterCue_1isw1_263",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_spark_1isw1_318 _sparkD_1isw1_324",
+          "inlineStyle": "opacity: 1; transform: translateY(120px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 120)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "container _stage_1isw1_32",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_seal_1isw1_100",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_welcome_1isw1_120",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "_line_1isw1_145",
+          "inlineStyle": "opacity: 1; filter: none; transform: none;",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 9600,
+      "animatedInView": [
+        {
+          "tag": "SECTION",
+          "className": "_hero_1isw1_1 _walk_1isw1_9",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_backdrop_1isw1_31",
+          "inlineStyle": "transform: scale(1.18);",
+          "transform": "matrix(1.18, 0, 0, 1.18, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_moon_1g0j2_9",
+          "inlineStyle": "transform: translateY(-140px);",
+          "transform": "matrix(1, 0, 0, 1, 0, -140)",
+          "transition": "all"
+        },
+        {
+          "tag": "path",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(110px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 110)",
+          "transition": "all"
+        },
+        {
+          "tag": "g",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(60px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 60)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_torii_1isw1_234",
+          "inlineStyle": "opacity: 1; transform: scale(10);",
+          "transform": "matrix(10, 0, 0, 10, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_enterCue_1isw1_263",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_spark_1isw1_318 _sparkD_1isw1_324",
+          "inlineStyle": "opacity: 1; transform: translateY(120px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 120)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "container _stage_1isw1_32",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_seal_1isw1_100",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_welcome_1isw1_120",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "_line_1isw1_145",
+          "inlineStyle": "opacity: 1; filter: none; transform: none;",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 10400,
+      "animatedInView": [
+        {
+          "tag": "SECTION",
+          "className": "_hero_1isw1_1 _walk_1isw1_9",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_backdrop_1isw1_31",
+          "inlineStyle": "transform: scale(1.18);",
+          "transform": "matrix(1.18, 0, 0, 1.18, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_moon_1g0j2_9",
+          "inlineStyle": "transform: translateY(-140px);",
+          "transform": "matrix(1, 0, 0, 1, 0, -140)",
+          "transition": "all"
+        },
+        {
+          "tag": "path",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(110px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 110)",
+          "transition": "all"
+        },
+        {
+          "tag": "g",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(60px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 60)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_torii_1isw1_234",
+          "inlineStyle": "opacity: 1; transform: scale(10);",
+          "transform": "matrix(10, 0, 0, 10, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_enterCue_1isw1_263",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_spark_1isw1_318 _sparkD_1isw1_324",
+          "inlineStyle": "opacity: 1; transform: translateY(120px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 120)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "container _stage_1isw1_32",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_seal_1isw1_100",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_welcome_1isw1_120",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "_line_1isw1_145",
+          "inlineStyle": "opacity: 1; filter: none; transform: none;",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 11200,
+      "animatedInView": [
+        {
+          "tag": "SECTION",
+          "className": "_hero_1isw1_1 _walk_1isw1_9",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_backdrop_1isw1_31",
+          "inlineStyle": "transform: scale(1.18);",
+          "transform": "matrix(1.18, 0, 0, 1.18, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_moon_1g0j2_9",
+          "inlineStyle": "transform: translateY(-140px);",
+          "transform": "matrix(1, 0, 0, 1, 0, -140)",
+          "transition": "all"
+        },
+        {
+          "tag": "path",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(110px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 110)",
+          "transition": "all"
+        },
+        {
+          "tag": "g",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(60px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 60)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_torii_1isw1_234",
+          "inlineStyle": "opacity: 1; transform: scale(10);",
+          "transform": "matrix(10, 0, 0, 10, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_enterCue_1isw1_263",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_spark_1isw1_318 _sparkD_1isw1_324",
+          "inlineStyle": "opacity: 1; transform: translateY(120px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 120)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "container _stage_1isw1_32",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_seal_1isw1_100",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_welcome_1isw1_120",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "_line_1isw1_145",
+          "inlineStyle": "opacity: 1; filter: none; transform: none;",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 12000,
+      "animatedInView": [
+        {
+          "tag": "SECTION",
+          "className": "_hero_1isw1_1 _walk_1isw1_9",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_backdrop_1isw1_31",
+          "inlineStyle": "transform: scale(1.18);",
+          "transform": "matrix(1.18, 0, 0, 1.18, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_moon_1g0j2_9",
+          "inlineStyle": "transform: translateY(-140px);",
+          "transform": "matrix(1, 0, 0, 1, 0, -140)",
+          "transition": "all"
+        },
+        {
+          "tag": "path",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(110px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 110)",
+          "transition": "all"
+        },
+        {
+          "tag": "g",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(60px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 60)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_torii_1isw1_234",
+          "inlineStyle": "opacity: 1; transform: scale(10);",
+          "transform": "matrix(10, 0, 0, 10, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_enterCue_1isw1_263",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_spark_1isw1_318 _sparkD_1isw1_324",
+          "inlineStyle": "opacity: 1; transform: translateY(120px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 120)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "container _stage_1isw1_32",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_seal_1isw1_100",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_welcome_1isw1_120",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "_line_1isw1_145",
+          "inlineStyle": "opacity: 1; filter: none; transform: none;",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 12800,
+      "animatedInView": [
+        {
+          "tag": "SECTION",
+          "className": "_hero_1isw1_1 _walk_1isw1_9",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_backdrop_1isw1_31",
+          "inlineStyle": "transform: scale(1.18);",
+          "transform": "matrix(1.18, 0, 0, 1.18, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_moon_1g0j2_9",
+          "inlineStyle": "transform: translateY(-140px);",
+          "transform": "matrix(1, 0, 0, 1, 0, -140)",
+          "transition": "all"
+        },
+        {
+          "tag": "path",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(110px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 110)",
+          "transition": "all"
+        },
+        {
+          "tag": "g",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(60px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 60)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_torii_1isw1_234",
+          "inlineStyle": "opacity: 1; transform: scale(10);",
+          "transform": "matrix(10, 0, 0, 10, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_enterCue_1isw1_263",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_spark_1isw1_318 _sparkD_1isw1_324",
+          "inlineStyle": "opacity: 1; transform: translateY(120px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 120)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "container _stage_1isw1_32",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_seal_1isw1_100",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_welcome_1isw1_120",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "_line_1isw1_145",
+          "inlineStyle": "opacity: 1; filter: none; transform: none;",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 13600,
+      "animatedInView": [
+        {
+          "tag": "SECTION",
+          "className": "_hero_1isw1_1 _walk_1isw1_9",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_backdrop_1isw1_31",
+          "inlineStyle": "transform: scale(1.18);",
+          "transform": "matrix(1.18, 0, 0, 1.18, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_moon_1g0j2_9",
+          "inlineStyle": "transform: translateY(-140px);",
+          "transform": "matrix(1, 0, 0, 1, 0, -140)",
+          "transition": "all"
+        },
+        {
+          "tag": "path",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(110px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 110)",
+          "transition": "all"
+        },
+        {
+          "tag": "g",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(60px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 60)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_torii_1isw1_234",
+          "inlineStyle": "opacity: 1; transform: scale(10);",
+          "transform": "matrix(10, 0, 0, 10, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_enterCue_1isw1_263",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_spark_1isw1_318 _sparkD_1isw1_324",
+          "inlineStyle": "opacity: 1; transform: translateY(120px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 120)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "container _stage_1isw1_32",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_seal_1isw1_100",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_welcome_1isw1_120",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "_line_1isw1_145",
+          "inlineStyle": "opacity: 1; filter: none; transform: none;",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 14400,
+      "animatedInView": [
+        {
+          "tag": "SECTION",
+          "className": "_hero_1isw1_1 _walk_1isw1_9",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_backdrop_1isw1_31",
+          "inlineStyle": "transform: scale(1.18);",
+          "transform": "matrix(1.18, 0, 0, 1.18, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_moon_1g0j2_9",
+          "inlineStyle": "transform: translateY(-140px);",
+          "transform": "matrix(1, 0, 0, 1, 0, -140)",
+          "transition": "all"
+        },
+        {
+          "tag": "path",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(110px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 110)",
+          "transition": "all"
+        },
+        {
+          "tag": "g",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(60px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 60)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_torii_1isw1_234",
+          "inlineStyle": "opacity: 1; transform: scale(10);",
+          "transform": "matrix(10, 0, 0, 10, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_enterCue_1isw1_263",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_spark_1isw1_318 _sparkD_1isw1_324",
+          "inlineStyle": "opacity: 1; transform: translateY(120px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 120)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "container _stage_1isw1_32",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_seal_1isw1_100",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_welcome_1isw1_120",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "_line_1isw1_145",
+          "inlineStyle": "opacity: 1; filter: none; transform: none;",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 15200,
+      "animatedInView": [
+        {
+          "tag": "SECTION",
+          "className": "_hero_1isw1_1 _walk_1isw1_9",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_backdrop_1isw1_31",
+          "inlineStyle": "transform: scale(1.18);",
+          "transform": "matrix(1.18, 0, 0, 1.18, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_moon_1g0j2_9",
+          "inlineStyle": "transform: translateY(-140px);",
+          "transform": "matrix(1, 0, 0, 1, 0, -140)",
+          "transition": "all"
+        },
+        {
+          "tag": "path",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(110px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 110)",
+          "transition": "all"
+        },
+        {
+          "tag": "g",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(60px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 60)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_torii_1isw1_234",
+          "inlineStyle": "opacity: 1; transform: scale(10);",
+          "transform": "matrix(10, 0, 0, 10, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_enterCue_1isw1_263",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_spark_1isw1_318 _sparkD_1isw1_324",
+          "inlineStyle": "opacity: 1; transform: translateY(120px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 120)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "container _stage_1isw1_32",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_seal_1isw1_100",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_welcome_1isw1_120",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "_line_1isw1_145",
+          "inlineStyle": "opacity: 1; filter: none; transform: none;",
+          "transition": "all"
+        }
+      ]
+    },
+    {
+      "scrollY": 16000,
+      "animatedInView": [
+        {
+          "tag": "SECTION",
+          "className": "_hero_1isw1_1 _walk_1isw1_9",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_backdrop_1isw1_31",
+          "inlineStyle": "transform: scale(1.18);",
+          "transform": "matrix(1.18, 0, 0, 1.18, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_moon_1g0j2_9",
+          "inlineStyle": "transform: translateY(-140px);",
+          "transform": "matrix(1, 0, 0, 1, 0, -140)",
+          "transition": "all"
+        },
+        {
+          "tag": "path",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(110px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 110)",
+          "transition": "all"
+        },
+        {
+          "tag": "g",
+          "className": "[object SVGAnimatedString]",
+          "inlineStyle": "transform: translateY(60px); transform-origin: 50% 50%; transform-box: fill-box;",
+          "transform": "matrix(1, 0, 0, 1, 0, 60)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_torii_1isw1_234",
+          "inlineStyle": "opacity: 1; transform: scale(10);",
+          "transform": "matrix(10, 0, 0, 10, 0, 0)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_enterCue_1isw1_263",
+          "inlineStyle": "opacity: 1;",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "_spark_1isw1_318 _sparkD_1isw1_324",
+          "inlineStyle": "opacity: 1; transform: translateY(120px);",
+          "transform": "matrix(1, 0, 0, 1, 0, 120)",
+          "transition": "all"
+        },
+        {
+          "tag": "DIV",
+          "className": "container _stage_1isw1_32",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_seal_1isw1_100",
+          "inlineStyle": "opacity: 1; transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "P",
+          "className": "_welcome_1isw1_120",
+          "inlineStyle": "opacity: 1; filter: blur(0px); transform: none;",
+          "transition": "all"
+        },
+        {
+          "tag": "SPAN",
+          "className": "_line_1isw1_145",
+          "inlineStyle": "opacity: 1; filter: none; transform: none;",
+          "transition": "all"
+        }
+      ]
+    }
+  ]
+}

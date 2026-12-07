@@ -126,27 +126,12 @@ function DocxFileLink({
 
 function renderProjectFilesBar(project: ProjectItem, theme: ThemeConfig, editable = false) {
   const hasDocx = Boolean(getSafeDocxHref(project.docxUrl));
-  const hasFileName = Boolean(project.sourceDocxFileName?.trim());
   const hasLinks = Boolean(project.links && project.links.length > 0);
 
-  if (!hasDocx && !hasFileName && !hasLinks) return null;
+  if (!hasDocx && !hasLinks) return null;
 
   return (
     <div className="flex flex-wrap items-center gap-1.5" data-testid="project-files-bar">
-      {hasFileName && (
-        <span
-          className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium max-w-[200px] sm:max-w-xs truncate"
-          style={{
-            borderColor: `${theme.primaryColor}30`,
-            color: theme.textColor,
-            backgroundColor: `${theme.primaryColor}0d`,
-          }}
-          title={project.sourceDocxFileName}
-        >
-          <FileText className="h-3 w-3 shrink-0" style={{ color: theme.primaryColor }} />
-          <span className="truncate">{project.sourceDocxFileName}</span>
-        </span>
-      )}
       {hasDocx && (
         <DocxFileLink
           url={project.docxUrl}
@@ -1155,19 +1140,6 @@ export function ProjectsShowcaseBlock({
                           {project.exerciseNumber || `Bài tập ${index + 1}`}
                         </span>
                       )}
-                      {project.sourceDocxFileName && (
-                        <span
-                          className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px]"
-                          style={{
-                            borderColor: "var(--primary, #735340)",
-                            color: "var(--secondary, #5D4037)",
-                            backgroundColor: "var(--surface, #FFF8F0)",
-                          }}
-                        >
-                          <FileText className="h-3 w-3" />
-                          {project.sourceDocxFileName}
-                        </span>
-                      )}
                       <DocxFileLink
                         url={project.docxUrl}
                         label={project.docxLinkLabel}
@@ -1500,17 +1472,6 @@ export function ProjectsShowcaseBlock({
               </span>
             )}
 
-            {project.sourceDocxFileName && (
-              <span
-                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] opacity-75 ${
-                  isTerminal ? "font-mono" : ""
-                }`}
-                style={{ borderColor: tokens.borderSubtle }}
-              >
-                <FileText className="h-3 w-3" />
-                {project.sourceDocxFileName}
-              </span>
-            )}
             <DocxFileLink
               url={project.docxUrl}
               label={project.docxLinkLabel}

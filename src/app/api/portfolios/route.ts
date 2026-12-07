@@ -2,11 +2,17 @@ import { NextRequest, NextResponse } from 'next/server';
 import { privateApiUnavailableResponse } from '@/services/deployment/private-api-guard';
 import { PortfolioDocumentSchema } from '@/schema/portfolio.schema';
 import {
+  deletePortfolioDocument,
   getPortfolioBySlug,
   listSavedPortfolios,
   savePortfolioDocument,
 } from '@/services/export/portfolio-repository';
-import { savePortfolioToCloud, getPortfolioFromCloud } from '@/services/storage/cloud-storage';
+import {
+  deletePortfolioFromCloud,
+  savePortfolioToCloud,
+  getPortfolioFromCloud,
+} from '@/services/storage/cloud-storage';
+import { sanitizeSlug } from '@/utils/slug';
 
 export async function GET(req: NextRequest) {
   const unavailable = privateApiUnavailableResponse('/api/portfolios');
@@ -46,4 +52,19 @@ export async function POST(req: NextRequest) {
       { status: 400 }
     );
   }
+}
+
+export async function DELETE(req: NextRequest) {
+  const unavailable = privateApiUnavailableResponse('/api/portfolios');
+  if (unavailable) return unavailable;
+
+  const slug = sanitizeSlug(req.nextUrl.searchParams.get('slug') || '');
+  if (!slug) {
+    return NextResponse.json({ error: 'Missing portfolio slug' }, { status: 400 });
+  }
+
+  deletePortfolioDocument(slug);
+  await deletePortfolioFromCloud(slug).catch(() => false);
+
+  return NextResponse.json({ ok: true, slug });
 }
