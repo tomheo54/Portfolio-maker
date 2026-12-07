@@ -39,6 +39,7 @@ import { VisualEffectsLayer } from '@/components/visual-primitives/VisualEffects
 import { MotionPreferenceProvider } from '@/components/motion/MotionPreferenceProvider';
 import {
   CONTOUR_EASE,
+  ContourParallax,
   ContourReveal,
   ContourScrollProgress,
   useNearestScrollContainer,
@@ -357,28 +358,41 @@ function ContourTelemetryContent({
   }, [firstSectionIds, sections, visibleSkillCategories.length]);
 
   useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return;
-    const nodes = Array.from(
-      rootRef.current?.querySelectorAll<HTMLElement>('[data-ct-observed-section]') ??
-        [],
-    );
-    if (!nodes.length) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const current = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        const id = current?.target.getAttribute('data-ct-observed-section');
-        if (id) setActiveSectionId(id);
-      },
-      {
-        root: scrollContainer,
-        threshold: [0.12, 0.35, 0.6],
-        rootMargin: '-12% 0px -35% 0px',
-      },
-    );
-    nodes.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
+    const scroller = scrollContainer ?? window;
+    let rafId = 0;
+
+    const updateActiveSection = () => {
+      rafId = 0;
+      const nodes = Array.from(
+        rootRef.current?.querySelectorAll<HTMLElement>('[data-ct-observed-section]') ??
+          [],
+      );
+      if (!nodes.length) return;
+
+      const anchorY = 140;
+      let currentId = nodes[0].getAttribute('data-ct-observed-section') || 'hero';
+      for (const node of nodes) {
+        const rect = node.getBoundingClientRect();
+        if (rect.top <= anchorY) {
+          const id = node.getAttribute('data-ct-observed-section');
+          if (id) currentId = id;
+        }
+      }
+      setActiveSectionId(currentId);
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateActiveSection);
+      }
+    };
+
+    updateActiveSection();
+    scroller.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      scroller.removeEventListener('scroll', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, [scrollContainer, sections.length]);
 
   useEffect(() => {
@@ -392,6 +406,7 @@ function ContourTelemetryContent({
 
   const scrollToSection = (id: string, index?: number) => {
     setMenuOpen(false);
+    setActiveSectionId(id);
     if (editable && typeof index === 'number') onSelectSection?.(index);
     const target = window.document.getElementById(id);
     if (!target) return;
@@ -459,6 +474,8 @@ function ContourTelemetryContent({
           overflow-x: clip;
           overflow-y: visible;
         }
+        body:has(.theme-contour-telemetry)
+          [data-testid='public-portfolio-section-navigation'],
         .public-portfolio-print-root:has(.theme-contour-telemetry)
           [data-testid='public-portfolio-section-navigation'] {
           display: none !important;
@@ -735,16 +752,9 @@ function ContourTelemetryContent({
           z-index: 2;
           width: 100%;
           height: 100%;
-          overflow: hidden;
-          clip-path: polygon(
-            10px 0,
-            100% 0,
-            100% calc(100% - 14px),
-            calc(100% - 14px) 100%,
-            0 100%,
-            0 10px
-          );
-          filter: drop-shadow(0 28px 40px rgba(11, 16, 38, 0.14));
+          display: flex;
+          align-items: center;
+          justify-content: center;
         }
         .ct-portrait .ct-portrait-image > div {
           width: 100%;
@@ -769,16 +779,16 @@ function ContourTelemetryContent({
         }
         .ct-aura {
           position: absolute;
-          inset: 5% -12% 3%;
+          inset: 2% -16% 0%;
           z-index: 0;
-          border: 1px solid color-mix(in srgb, var(--ct-teal) 28%, transparent);
+          border: 1.5px solid color-mix(in srgb, var(--ct-teal) 48%, transparent);
           border-radius: 48% 52% 43% 57%;
           background: radial-gradient(
-            circle at 50% 42%,
-            color-mix(in srgb, var(--ct-teal) 12%, transparent),
-            transparent 70%
+            circle at 50% 45%,
+            color-mix(in srgb, var(--ct-teal) 22%, transparent),
+            transparent 72%
           );
-          filter: blur(0.6px);
+          filter: blur(0.4px);
           transition:
             opacity 0.35s ease,
             transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
@@ -789,7 +799,7 @@ function ContourTelemetryContent({
         .ct-aura::after {
           position: absolute;
           inset: 7%;
-          border: 1px solid color-mix(in srgb, var(--ct-teal) 18%, transparent);
+          border: 1px solid color-mix(in srgb, var(--ct-teal) 32%, transparent);
           border-radius: 52% 48% 58% 42%;
           content: '';
         }
@@ -804,22 +814,22 @@ function ContourTelemetryContent({
         }
         .ct-aura-orbit {
           position: absolute;
-          inset: 2% -17%;
+          inset: -2% -21%;
           z-index: 1;
-          border: 1px dashed color-mix(in srgb, var(--ct-teal) 28%, transparent);
+          border: 1.5px dashed color-mix(in srgb, var(--ct-teal) 46%, transparent);
           border-radius: 50%;
           pointer-events: none;
-          animation: ctAuraOrbit 36s linear infinite;
+          animation: ctAuraOrbit 32s linear infinite;
         }
         .ct-aura-orbit::after {
           position: absolute;
           top: 11%;
           right: 11%;
-          width: 8px;
-          height: 8px;
+          width: 10px;
+          height: 10px;
           border-radius: 50%;
           background: var(--ct-yellow);
-          box-shadow: 0 0 0 3px rgba(255, 212, 59, 0.22);
+          box-shadow: 0 0 0 4px rgba(255, 212, 59, 0.35);
           content: '';
         }
 
@@ -2071,7 +2081,27 @@ function ContourTelemetryContent({
             animation-iteration-count: 1 !important;
             transition-duration: 0.01ms !important;
           }
-          .ct-aura,
+          @keyframes ctBeaconPulse {
+          0%,
+          100% {
+            transform: scale(1);
+            opacity: 0.9;
+          }
+          50% {
+            transform: scale(1.45);
+            opacity: 0.35;
+          }
+        }
+        .ct-beacon-dot {
+          display: inline-block;
+          width: 7px;
+          height: 7px;
+          border-radius: 9999px;
+          background: var(--ct-teal);
+          box-shadow: 0 0 0 3px color-mix(in srgb, var(--ct-teal) 24%, transparent);
+          animation: ctBeaconPulse 2.4s ease-in-out infinite;
+        }
+        .ct-aura,
           .ct-aura-orbit {
             animation: none !important;
           }
@@ -2280,14 +2310,19 @@ function ContourTelemetryContent({
                 className="ct-portrait-wrap"
                 data-inverted={heroMediaLeft ? 'true' : 'false'}
               >
-                <ContourReveal
-                  root={scrollContainer}
-                  immediate
-                  effect="fade"
-                  delay={0.05}
+                <ContourParallax
+                  scrollContainer={scrollContainer}
+                  offset={24}
                   className="flex w-full justify-center"
                 >
-                  <div className="ct-portrait">
+                  <ContourReveal
+                    root={scrollContainer}
+                    immediate
+                    effect="fade"
+                    delay={0.05}
+                    className="flex w-full justify-center"
+                  >
+                    <div className="ct-portrait">
                     <div
                       aria-hidden="true"
                       className={`ct-aura ${auraEnabled ? 'opacity-100' : 'opacity-0'}`}
@@ -2321,6 +2356,7 @@ function ContourTelemetryContent({
                     </figure>
                   </div>
                 </ContourReveal>
+                </ContourParallax>
               </div>
             ) : null}
 
@@ -2336,7 +2372,10 @@ function ContourTelemetryContent({
               >
                 <CornerFrame>
                   <div className="ct-hud-panel">
-                    <p className="ct-hud-label">Hiện tại</p>
+                    <p className="ct-hud-label flex items-center gap-2">
+                      <span aria-hidden="true" className="ct-beacon-dot" />
+                      <span>Hiện tại</span>
+                    </p>
                     <p className="ct-hud-value">{role}</p>
                     <p className="ct-hud-detail">
                       {about?.contactInfo?.location || 'Hồ sơ học phần & thực hành'}
@@ -2990,10 +3029,16 @@ function ContourTelemetryContent({
                           className={!hasMedia ? 'md:col-span-2 w-full' : 'h-full'}
                         >
                           <CornerFrame className="h-full">
-                            <article
+                            <m.article
                               className="ct-project-card"
                               data-project-card="true"
                               data-has-media={hasMedia ? 'true' : 'false'}
+                              whileHover={reduceMotion ? undefined : { y: -5 }}
+                              transition={{
+                                type: 'spring',
+                                stiffness: 280,
+                                damping: 24,
+                              }}
                             >
                               {hasMedia && media && mediaUrl ? (
                                 <div className="ct-project-media-box">
@@ -3116,7 +3161,7 @@ function ContourTelemetryContent({
                                   </div>
                                 </div>
                               </div>
-                            </article>
+                            </m.article>
                           </CornerFrame>
                         </ContourReveal>
                       );

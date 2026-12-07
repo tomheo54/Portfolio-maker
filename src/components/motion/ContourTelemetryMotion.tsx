@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { useReducedMotion, useScroll, useSpring } from 'motion/react';
+import { useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import * as m from 'motion/react-m';
 
 export const CONTOUR_EASE = [0.16, 1, 0.3, 1] as const;
@@ -54,6 +54,40 @@ export function ContourScrollProgress({
       className="ct-scroll-progress"
       style={{ scaleX }}
     />
+  );
+}
+
+export function ContourParallax({
+  children,
+  scrollContainer,
+  offset = 32,
+  className,
+}: {
+  children: ReactNode;
+  scrollContainer: HTMLElement | null;
+  offset?: number;
+  className?: string;
+}) {
+  const reduceMotion = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLElement | null>(scrollContainer);
+  containerRef.current = scrollContainer;
+
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    container: scrollContainer ? containerRef : undefined,
+    offset: ['start end', 'end start'],
+  });
+  const y = useTransform(scrollYProgress, [0, 1], [-offset, offset]);
+
+  if (reduceMotion) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <m.div ref={ref} style={{ y }} className={className}>
+      {children}
+    </m.div>
   );
 }
 
