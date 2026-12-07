@@ -40,6 +40,7 @@ import { MotionPreferenceProvider } from '@/components/motion/MotionPreferencePr
 import {
   CONTOUR_EASE,
   ContourReveal,
+  ContourScrollProgress,
   useNearestScrollContainer,
 } from '@/components/motion/ContourTelemetryMotion';
 import { AssignmentDetailModal } from '@/templates/blocks/AssignmentDetailModal';
@@ -450,9 +451,28 @@ function ContourTelemetryContent({
       data-effect-sparkles={theme.effects?.enableSparkles ? 'enabled' : 'disabled'}
     >
       <style jsx global>{`
+        body:has(.public-portfolio-print-root .theme-contour-telemetry) {
+          overflow-x: clip;
+          overflow-y: visible;
+        }
+        .public-portfolio-print-root:has(.theme-contour-telemetry) {
+          overflow-x: clip;
+          overflow-y: visible;
+        }
         .public-portfolio-print-root:has(.theme-contour-telemetry)
           [data-testid='public-portfolio-section-navigation'] {
           display: none !important;
+        }
+        .ct-scroll-progress {
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          z-index: 60;
+          height: 3px;
+          transform-origin: 0% 50%;
+          background: linear-gradient(90deg, #0a7a8c 0%, #ffd43b 100%);
+          pointer-events: none;
         }
         .ct-root {
           color: var(--ct-ink);
@@ -484,8 +504,8 @@ function ContourTelemetryContent({
         .ct-display {
           font-family: var(--ct-heading-font);
           font-weight: 800;
-          letter-spacing: -0.01em;
-          line-height: 0.84;
+          letter-spacing: -0.015em;
+          line-height: 1.08;
           text-transform: uppercase;
         }
         .ct-eyebrow {
@@ -511,11 +531,17 @@ function ContourTelemetryContent({
         .ct-nav-wrap {
           position: sticky;
           top: 1rem;
-          z-index: 40;
+          z-index: 50;
           display: flex;
           justify-content: center;
           padding: 0 1rem;
           pointer-events: none;
+        }
+        .ct-nav-wrap[data-fixed='true'] {
+          position: fixed;
+          top: 1rem;
+          left: 0;
+          right: 0;
         }
         .ct-nav {
           position: relative;
@@ -615,8 +641,8 @@ function ContourTelemetryContent({
           position: relative;
           display: grid;
           align-items: center;
-          min-height: calc(100svh - 4.5rem);
-          padding: clamp(2.5rem, 5vw, 4.25rem) 0 clamp(2.5rem, 4vw, 3.5rem);
+          min-height: calc(100svh - 2rem);
+          padding: clamp(5.5rem, 8vw, 6.75rem) 0 clamp(2.5rem, 4vw, 3.5rem);
         }
         .ct-hero-grid {
           display: grid;
@@ -657,14 +683,14 @@ function ContourTelemetryContent({
           margin: 0;
           color: var(--ct-ink);
           font-size: clamp(3.3rem, 8.2vw, 7.56rem);
-          line-height: 1.02;
+          line-height: 1.12;
           letter-spacing: -0.015em;
           overflow-wrap: break-word;
           word-break: break-word;
         }
         .ct-hero-name[data-long-name='true'] {
           font-size: clamp(2.65rem, 5.2vw, 5.25rem);
-          line-height: 1.05;
+          line-height: 1.14;
         }
         .ct-hero-meta {
           display: grid;
@@ -858,6 +884,13 @@ function ContourTelemetryContent({
           padding: 1.05rem;
           background: rgba(238, 243, 244, 0.55);
           backdrop-filter: blur(8px);
+          transition:
+            transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+            background-color 0.24s ease;
+        }
+        .ct-hud-panel:hover {
+          transform: translateY(-2px);
+          background: rgba(255, 255, 255, 0.72);
         }
         .ct-hud-label {
           margin: 0;
@@ -1071,7 +1104,7 @@ function ContourTelemetryContent({
           font-size: clamp(2.9rem, 7.2vw, 6.8rem);
           font-weight: 800;
           letter-spacing: -0.015em;
-          line-height: 1.04;
+          line-height: 1.12;
           text-transform: uppercase;
           overflow-wrap: break-word;
         }
@@ -1169,7 +1202,7 @@ function ContourTelemetryContent({
           font-size: clamp(2rem, 4.2vw, 3.35rem);
           font-weight: 800;
           letter-spacing: -0.01em;
-          line-height: 0.94;
+          line-height: 1.1;
           text-transform: uppercase;
           overflow-wrap: anywhere;
         }
@@ -1327,7 +1360,8 @@ function ContourTelemetryContent({
         }
         .ct-skill-panel:hover {
           border-top-color: var(--ct-teal);
-          background: rgba(255, 255, 255, 0.78);
+          background: rgba(255, 255, 255, 0.82);
+          transform: translateY(-3px);
         }
         .ct-skill-panel-head {
           display: flex;
@@ -1733,28 +1767,51 @@ function ContourTelemetryContent({
           border-color: var(--ct-teal);
         }
 
-        /* Compact 2-Col Gallery for additional projects (view_05.png) */
         .ct-project-gallery {
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: clamp(2rem, 4vw, 3.25rem) 1.75rem;
-          margin-top: clamp(2.5rem, 5vw, 4rem);
-          padding-top: clamp(2rem, 4vw, 3rem);
-          border-top: 1px solid var(--ct-rule);
+          gap: 1.75rem;
         }
         .ct-project-card {
           display: flex;
           flex-direction: column;
+          height: 100%;
           min-width: 0;
+          padding: 1.35rem;
+          border: 1px solid var(--ct-rule);
+          border-top: 2px solid var(--ct-ink);
+          background: rgba(255, 255, 255, 0.58);
+          backdrop-filter: blur(10px);
+          transition:
+            transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+            border-top-color 0.25s ease,
+            background-color 0.25s ease,
+            box-shadow 0.3s ease;
+        }
+        .ct-project-card:hover {
+          transform: translateY(-4px);
+          border-top-color: var(--ct-teal);
+          background: rgba(255, 255, 255, 0.85);
+          box-shadow: 0 18px 36px rgba(11, 16, 38, 0.08);
+        }
+        .ct-project-card .ct-project-media-box {
+          aspect-ratio: 16 / 10;
+          margin-bottom: 1.1rem;
+        }
+        .ct-project-card:hover .ct-project-media-box img {
+          transform: scale(1.03);
+        }
+        .ct-project-media-box img {
+          transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .ct-project-card h3 {
           margin: 0.45rem 0 0;
           color: var(--ct-ink);
           font-family: var(--ct-heading-font);
-          font-size: clamp(1.7rem, 3vw, 2.75rem);
+          font-size: clamp(1.55rem, 2.5vw, 2.25rem);
           font-weight: 800;
           letter-spacing: -0.015em;
-          line-height: 0.96;
+          line-height: 1.12;
           text-transform: uppercase;
           overflow-wrap: anywhere;
         }
@@ -1774,7 +1831,7 @@ function ContourTelemetryContent({
           font-size: clamp(3.5rem, 9.2vw, 7.6rem) !important;
           font-weight: 800;
           letter-spacing: -0.015em;
-          line-height: 1.02;
+          line-height: 1.12;
           text-transform: uppercase;
           overflow-wrap: break-word;
         }
@@ -2031,9 +2088,10 @@ function ContourTelemetryContent({
         secondaryColor={REF03_PALETTE.yellow}
       />
       <TerrainLines />
+      <ContourScrollProgress scrollContainer={scrollContainer} />
 
       {/* Top Floating Glass Pill Chrome */}
-      <div className="ct-nav-wrap">
+      <div className="ct-nav-wrap" data-fixed={!editable ? 'true' : 'false'}>
         <nav className="ct-nav" aria-label="Điều hướng portfolio">
           <button
             type="button"
@@ -2307,11 +2365,18 @@ function ContourTelemetryContent({
                       viewBox="0 0 180 34"
                       aria-hidden="true"
                     >
-                      <path
+                      <m.path
                         d="M2 28 C24 22, 42 24, 68 13 C92 4, 118 14, 142 10 C158 7, 170 11, 178 14"
                         fill="none"
-                        stroke="var(--ct-ink)"
-                        strokeWidth="1.6"
+                        stroke="var(--ct-teal)"
+                        strokeWidth="2"
+                        initial={reduceMotion ? false : { pathLength: 0, opacity: 0.2 }}
+                        animate={{ pathLength: 1, opacity: 1 }}
+                        transition={{
+                          duration: reduceMotion ? 0 : 1.25,
+                          delay: reduceMotion ? 0 : 0.25,
+                          ease: CONTOUR_EASE,
+                        }}
                       />
                     </svg>
                   </div>
@@ -2887,9 +2952,6 @@ function ContourTelemetryContent({
           }
 
           if (section.type === 'projects') {
-            const leadProjects = projectItems.slice(0, 2);
-            const galleryProjects = projectItems.slice(2);
-
             return (
               <section {...commonProps}>
                 <TerrainLines />
@@ -2906,52 +2968,34 @@ function ContourTelemetryContent({
                     />
                   </ContourReveal>
 
-                  {/* Lead Alternating Feature Spreads (view_08.png) */}
-                  <div className="ct-project-stack">
-                    {leadProjects.map((project, projectIndex) => {
+                  <div className="ct-project-gallery">
+                    {projectItems.map((project, projectIndex) => {
                       const media = project.media?.[0];
                       const mediaUrl = safeImageUrl(media?.url);
                       const hasMedia = Boolean(media && mediaUrl);
-                      const explicitPos = project.mediaPosition;
-                      const defaultInverted =
-                        typeof project.layoutInverted === 'boolean'
-                          ? project.layoutInverted
-                          : projectIndex % 2 === 1;
-                      const mediaSecond = explicitPos
-                        ? explicitPos === 'right' || explicitPos === 'bottom'
-                        : defaultInverted;
                       const docxHref = safeHref(project.docxUrl);
                       const safeLinks = (project.links ?? []).filter((link) =>
                         safeHref(link.url),
                       );
                       const takeaways = (project.keyTakeaways ?? [])
                         .filter(Boolean)
-                        .slice(0, 3);
+                        .slice(0, 2);
 
                       return (
                         <ContourReveal
                           key={project.id}
                           root={scrollContainer}
-                          effect="coverflow"
-                          direction={mediaSecond ? 'right' : 'left'}
-                          delay={0.05}
+                          effect="pop"
+                          delay={(projectIndex % 2) * 0.08}
+                          className={!hasMedia ? 'md:col-span-2 w-full' : 'h-full'}
                         >
-                          <article
-                            className="ct-project-spread"
-                            data-project-card="true"
-                            data-has-media={hasMedia ? 'true' : 'false'}
-                            data-media-pos={explicitPos || 'side'}
-                          >
-                            {hasMedia && media && mediaUrl ? (
-                              <div
-                                className="ct-project-media-col"
-                                data-order={mediaSecond ? 'second' : 'first'}
-                              >
-                                {project.chapterTitle ? (
-                                  <span className="ct-project-status-pill">
-                                    {project.chapterTitle}
-                                  </span>
-                                ) : null}
+                          <CornerFrame className="h-full">
+                            <article
+                              className="ct-project-card"
+                              data-project-card="true"
+                              data-has-media={hasMedia ? 'true' : 'false'}
+                            >
+                              {hasMedia && media && mediaUrl ? (
                                 <div className="ct-project-media-box">
                                   <MediaFrame
                                     media={{ ...media, url: mediaUrl }}
@@ -2988,174 +3032,16 @@ function ContourTelemetryContent({
                                     {String(projectIndex + 1).padStart(2, '0')}
                                   </span>
                                 </div>
-                              </div>
-                            ) : null}
-
-                            <div
-                              className="ct-project-details-col"
-                              data-project-content="details"
-                              data-order={mediaSecond ? 'first' : 'second'}
-                            >
-                              <p className="ct-project-meta">
-                                {[
-                                  project.exerciseNumber ||
-                                    `Bài ${String(projectIndex + 1).padStart(2, '0')}`,
-                                  project.category || 'Bài tập thực hành',
-                                ]
-                                  .filter(Boolean)
-                                  .join(' · ')}
-                              </p>
-                              <h3 className="ct-project-title">
-                                {project.title}
-                              </h3>
-                              {project.assignmentBrief ? (
-                                <p className="ct-project-brief">
-                                  {project.assignmentBrief}
-                                </p>
-                              ) : null}
-                              <p className="ct-project-summary">
-                                {project.summary}
-                              </p>
-
-                              {takeaways.length > 0 ? (
-                                <ul className="ct-project-takeaways">
-                                  {takeaways.map((point, ptIdx) => (
-                                    <li key={`${project.id}-pt-${ptIdx}`}>
-                                      <Check size={15} strokeWidth={1.5} />
-                                      <span>{point}</span>
-                                    </li>
-                                  ))}
-                                </ul>
                               ) : null}
 
-                              {project.tags?.length ? (
-                                <div className="ct-project-tags">
-                                  {project.tags.slice(0, 4).map((tag) => (
-                                    <span key={tag}>{tag}</span>
-                                  ))}
-                                </div>
-                              ) : null}
-
-                              <div className="ct-project-actions">
-                                <div className="ct-project-text-links">
-                                  {docxHref ? (
-                                    <a
-                                      className="ct-project-text-link"
-                                      href={docxHref}
-                                      target="_blank"
-                                      rel="noreferrer"
-                                    >
-                                      <FileText size={13} strokeWidth={1.5} />
-                                      <span>
-                                        {project.docxLinkLabel || 'Tải DOCX'}
-                                      </span>
-                                    </a>
-                                  ) : null}
-                                  {safeLinks.slice(0, 2).map((link) => (
-                                    <a
-                                      key={link.url}
-                                      className="ct-project-text-link"
-                                      href={safeHref(link.url)}
-                                      target="_blank"
-                                      rel="noreferrer"
-                                    >
-                                      <span>{link.label || 'Liên kết'}</span>
-                                      <ExternalLink
-                                        size={12}
-                                        strokeWidth={1.5}
-                                      />
-                                    </a>
-                                  ))}
-                                </div>
-
-                                <button
-                                  type="button"
-                                  className="ct-solid-cta ct-sheen-btn"
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    openProject(project);
-                                  }}
-                                >
-                                  <span>Xem chi tiết</span>
-                                  <ArrowUpRight size={15} strokeWidth={1.5} />
-                                </button>
-                              </div>
-                            </div>
-                          </article>
-                        </ContourReveal>
-                      );
-                    })}
-                  </div>
-
-                  {/* Additional Projects in 2-Column Gallery (view_05.png) */}
-                  {galleryProjects.length > 0 ? (
-                    <div className="ct-project-gallery">
-                      {galleryProjects.map((project, gIndex) => {
-                        const actualIndex = gIndex + leadProjects.length;
-                        const media = project.media?.[0];
-                        const mediaUrl = safeImageUrl(media?.url);
-                        const hasMedia = Boolean(media && mediaUrl);
-                        const docxHref = safeHref(project.docxUrl);
-                        const safeLinks = (project.links ?? []).filter((link) =>
-                          safeHref(link.url),
-                        );
-
-                        return (
-                          <ContourReveal
-                            key={project.id}
-                            root={scrollContainer}
-                            effect="pop"
-                            delay={(gIndex % 2) * 0.08}
-                            className={!hasMedia ? 'md:col-span-2 w-full' : ''}
-                          >
-                            <article
-                              className="ct-project-card"
-                              data-project-card="true"
-                            >
-                              {hasMedia && media && mediaUrl ? (
-                                <div className="ct-project-media-box mb-4">
-                                  <MediaFrame
-                                    media={{ ...media, url: mediaUrl }}
-                                    variant="rounded-card"
-                                    aspectClass="h-full w-full"
-                                    radiusClass="rounded-none"
-                                    primaryColor={REF03_PALETTE.teal}
-                                    secondaryColor={REF03_PALETTE.ink}
-                                    surfaceColor={REF03_PALETTE.paper}
-                                    editable={editable}
-                                    isGenerating={
-                                      generatingProjectId === project.id
-                                    }
-                                    compactBadge
-                                    className="h-full border-0 shadow-none"
-                                    onClick={() => openProject(project)}
-                                    onRegenerateAiImage={
-                                      onRegenerateProjectImage
-                                        ? () =>
-                                            onRegenerateProjectImage(project.id)
-                                        : undefined
-                                    }
-                                    onSwitchToDocx={
-                                      onSwitchProjectImageSource
-                                        ? () =>
-                                            onSwitchProjectImageSource(
-                                              project.id,
-                                              'docx',
-                                            )
-                                        : undefined
-                                    }
-                                  />
-                                  <span className="ct-project-index">
-                                    {String(actualIndex + 1).padStart(2, '0')}
-                                  </span>
-                                </div>
-                              ) : null}
-
-                              <div data-project-content="details">
+                              <div
+                                data-project-content="details"
+                                className="flex flex-1 flex-col"
+                              >
                                 <p className="ct-project-meta">
                                   {[
                                     project.exerciseNumber ||
-                                      `Bài ${String(actualIndex + 1).padStart(2, '0')}`,
+                                      `Bài ${String(projectIndex + 1).padStart(2, '0')}`,
                                     project.category || 'Bài tập',
                                   ]
                                     .filter(Boolean)
@@ -3165,6 +3051,18 @@ function ContourTelemetryContent({
                                 <p className="ct-project-summary">
                                   {project.summary || project.assignmentBrief}
                                 </p>
+
+                                {takeaways.length > 0 ? (
+                                  <ul className="ct-project-takeaways">
+                                    {takeaways.map((point, ptIdx) => (
+                                      <li key={`${project.id}-pt-${ptIdx}`}>
+                                        <Check size={15} strokeWidth={1.5} />
+                                        <span>{point}</span>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                ) : null}
+
                                 {project.tags?.length ? (
                                   <div className="ct-project-tags">
                                     {project.tags.slice(0, 3).map((tag) => (
@@ -3173,7 +3071,7 @@ function ContourTelemetryContent({
                                   </div>
                                 ) : null}
 
-                                <div className="mt-4 flex flex-wrap items-center gap-3">
+                                <div className="ct-project-actions mt-auto">
                                   <button
                                     type="button"
                                     className="ct-solid-cta ct-sheen-btn"
@@ -3186,43 +3084,44 @@ function ContourTelemetryContent({
                                     <ArrowUpRight size={15} strokeWidth={1.5} />
                                   </button>
 
-                                  {docxHref ? (
-                                    <a
-                                      className="ct-outline-cta"
-                                      href={docxHref}
-                                      target="_blank"
-                                      rel="noreferrer"
-                                    >
-                                      <span>
-                                        {project.docxLinkLabel || 'DOCX'}
-                                      </span>
-                                      <FileText size={14} strokeWidth={1.5} />
-                                    </a>
-                                  ) : (
-                                    safeLinks.slice(0, 1).map((link) => (
+                                  <div className="ct-project-text-links">
+                                    {docxHref ? (
+                                      <a
+                                        className="ct-project-text-link"
+                                        href={docxHref}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                      >
+                                        <FileText size={13} strokeWidth={1.5} />
+                                        <span>
+                                          {project.docxLinkLabel || 'Tải DOCX'}
+                                        </span>
+                                      </a>
+                                    ) : null}
+                                    {safeLinks.slice(0, 1).map((link) => (
                                       <a
                                         key={link.url}
-                                        className="ct-outline-cta"
+                                        className="ct-project-text-link"
                                         href={safeHref(link.url)}
                                         target="_blank"
                                         rel="noreferrer"
                                       >
                                         <span>{link.label || 'Liên kết'}</span>
-                                        <ArrowUpRight
-                                          size={14}
+                                        <ExternalLink
+                                          size={12}
                                           strokeWidth={1.5}
                                         />
                                       </a>
-                                    ))
-                                  )}
+                                    ))}
+                                  </div>
                                 </div>
                               </div>
                             </article>
-                          </ContourReveal>
-                        );
-                      })}
-                    </div>
-                  ) : null}
+                          </CornerFrame>
+                        </ContourReveal>
+                      );
+                    })}
+                  </div>
                 </div>
               </section>
             );

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { useReducedMotion } from 'motion/react';
+import { useReducedMotion, useScroll, useSpring } from 'motion/react';
 import * as m from 'motion/react-m';
 
 export const CONTOUR_EASE = [0.16, 1, 0.3, 1] as const;
@@ -28,13 +28,42 @@ export function useNearestScrollContainer(
   return scrollContainer;
 }
 
+export function ContourScrollProgress({
+  scrollContainer,
+}: {
+  scrollContainer: HTMLElement | null;
+}) {
+  const reduceMotion = useReducedMotion();
+  const containerRef = useRef<HTMLElement | null>(scrollContainer);
+  containerRef.current = scrollContainer;
+
+  const { scrollYProgress } = useScroll(
+    scrollContainer ? { container: containerRef } : undefined,
+  );
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 240,
+    damping: 30,
+    restDelta: 0.001,
+  });
+
+  if (reduceMotion) return null;
+
+  return (
+    <m.div
+      aria-hidden="true"
+      className="ct-scroll-progress"
+      style={{ scaleX }}
+    />
+  );
+}
+
 export function ContourReveal({
   children,
   root,
   className,
   delay = 0,
   direction = 'up',
-  amount = 0.12,
+  amount = 0.01,
   effect = 'reveal',
   once = true,
   immediate = false,
@@ -73,7 +102,7 @@ export function ContourReveal({
           setVisible(false);
         }
       },
-      { root, threshold: amount, rootMargin: '0px 0px -4% 0px' },
+      { root, threshold: amount, rootMargin: '0px 0px 40px 0px' },
     );
     observer.observe(node);
     return () => observer.disconnect();
@@ -81,13 +110,13 @@ export function ContourReveal({
 
   const offset =
     direction === 'left' ? { x: 24 } : direction === 'right' ? { x: -24 } : { y: 28 };
-  const coverflowOffset = direction === 'left' ? 38 : -38;
+  const coverflowOffset = direction === 'left' ? 28 : -28;
 
   const hiddenState =
     effect === 'coverflow'
-      ? { opacity: 0.6, scale: 0.88, rotateY: coverflowOffset }
+      ? { opacity: 0, scale: 0.92, rotateY: coverflowOffset }
       : effect === 'pop'
-        ? { opacity: 0, scale: 0.94 }
+        ? { opacity: 0, scale: 0.94, y: 14 }
         : effect === 'fade'
           ? { opacity: 0 }
           : { opacity: 0, ...offset };
@@ -96,13 +125,13 @@ export function ContourReveal({
     effect === 'coverflow'
       ? { opacity: 1, scale: 1, rotateY: 0 }
       : effect === 'pop'
-        ? { opacity: 1, scale: 1 }
+        ? { opacity: 1, scale: 1, y: 0 }
         : effect === 'fade'
           ? { opacity: 1 }
           : { opacity: 1, x: 0, y: 0 };
 
   const duration =
-    reduceMotion ? 0 : effect === 'fade' ? 0.95 : effect === 'pop' ? 0.72 : 0.88;
+    reduceMotion ? 0 : effect === 'fade' ? 0.9 : effect === 'pop' ? 0.72 : 0.85;
 
   return (
     <m.div

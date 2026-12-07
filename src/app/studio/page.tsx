@@ -424,11 +424,27 @@ export default function StudioPage() {
 
   const handlePublish = async () => {
     setActionError(null);
+    const heroSection = document.sections.find((s) => s.type === 'hero');
+    const creatorName =
+      (heroSection?.type === 'hero' ? heroSection.fullName?.trim() : '') ||
+      document.profileOwner?.fullName?.trim();
+    if (creatorName) {
+      usePortfolioStore.setState((state) => ({
+        document: {
+          ...state.document,
+          seo: {
+            ...state.document.seo,
+            title: `${creatorName} | Digital Portfolio`,
+          },
+        },
+      }));
+    }
     const result = await savePortfolioToServer();
     if (result.ok) {
       try {
+        const latestDoc = usePortfolioStore.getState().document;
         await writePortfolioDraft(
-          document,
+          latestDoc,
           history,
           future,
           draftIdRef.current ?? result.slug,
