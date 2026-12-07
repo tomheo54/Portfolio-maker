@@ -231,16 +231,17 @@ invoke_subagent({
 - **File sửa:** `src/templates/archetypes/StudioAtelierTemplate.tsx`, `src/components/motion/AtelierMotionPrimitives.tsx`, `tests/v1-template-design.spec.ts`, `Rule/08_b_n_giao_c_ng_vi_c_cho_ai_handover.md`.
 - **Bước tiếp theo:** tiếp tục Giai đoạn 14 với `ContourTelemetryTemplate`; không restart cổng người dùng hoặc chỉnh `data/portfolios/`.
 
-## Contour Telemetry — Lượt 1/2 (Chrome, Hero, About, Skills) — 07/12/2026
+## Contour Telemetry — Hoàn tất Lượt 1/2 & Lượt 2/2 (07/12/2026)
 
 | Hạng mục | Trạng thái |
 |---|---|
-| Bảng màu & Font | Áp dụng Override Rule từ `refs/ref-03/spec.md` (`#EEF3F4`, `#0B1026`, `#0A7A8C`, `#4B5575`, `#FFD43B`, `rgba(11,16,38,0.14)`). `Bricolage_Grotesque` (`latin`, `vietnamese`) và `Onest` (`latin`, `latin-ext` + fallback `Be Vietnam Pro` vì Next 14 không có subset `vietnamese` cho `Onest`) đã nạp sẵn trong `src/app/layout.tsx`; bổ sung `case 'Onest'` vào `getFontStack` ở `archetypeStyles.ts`. |
-| Chrome & Nền | Nền lưới hairline `96px` kết hợp SVG `TerrainLines`; thanh điều hướng glass pill dính đầu trang (`blur(18px) saturate(1.7)`), active indicator `layoutId="ct-nav-active-pill"`, nút `Liên hệ` tối màu và menu mobile; ẩn TOC chung trên trang public. |
-| Hero | Lưới 3 cột (Identity + Portrait/Aura/Orbit + 3 HUD L-bracket panels), scale chữ H1 tới `120.96px` với fallback thu gọn cho tên tiếng Việt dài để tránh chồng ảnh; ẩn `headline` khi rỗng; giữ `contour-hero-aura`, `contour-hero-orbit`, nút `HIDE AURA`/`SHOW AURA`, `showAvatar` và `layoutInverted`. |
-| About & Skills | About dựng trong `CornerFrame` theo cấu trúc `view_02.png` (hỗ trợ `showAvatar`, `mediaPosition`, mục tiêu INF2501, highlights row, contact chips); Skills dùng lưới L-bracket hairline với `SkillTelemetryBar` `motion/react` và lọc nhóm công cụ ở chế độ xem công khai. Chừa sẵn anchor hài hòa cho Projects / Education / Contact cho Lượt 2. |
-| Motion & Scroll | `useNearestScrollContainer` bỏ qua wrapper `overflow-y: auto` không cuộn (`scrollHeight <= clientHeight`); `ContourReveal` hỗ trợ `reveal`/`pop`/`fade` bằng `motion/react-m` và tôn trọng `prefers-reduced-motion`. |
-| Xác minh | `npm.cmd run typecheck` — pass (exit 0). Chưa chạy Playwright/build/kiểm tra visual runtime ở Lượt 1. |
+| Bảng màu & Font | Áp dụng Override Rule từ `refs/ref-03/spec.md` (`#EEF3F4`, `#0B1026`, `#0A7A8C`, `#4B5575`, `#FFD43B`, `rgba(11,16,38,0.14)`). `Bricolage_Grotesque` (`latin`, `vietnamese`) và `Onest` (`latin`, `latin-ext` + fallback `Be Vietnam Pro`) từ `layout.tsx`; thêm `case 'Onest'` trong `archetypeStyles.ts`. |
+| Chrome & Hero | Nền lưới hairline `96px` + `TerrainLines`; nav glass pill dính đầu trang (`layoutId="ct-nav-active-pill"`) + menu mobile; Hero 3 cột (H1 đến `120.96px` tự co cho tên dài, ẩn `headline` khi rỗng, giữ `contour-hero-aura`/`contour-hero-orbit`, nút `HIDE AURA`/`SHOW AURA`, `showAvatar`, `layoutInverted`). |
+| About & Skills | About trong `CornerFrame` (`view_02.png`, hỗ trợ `mediaPosition`, mục tiêu INF2501, highlights); Skills L-bracket với `SkillTelemetryBar` dùng `IntersectionObserver` theo `scrollContainer` và ẩn nhóm công cụ ở chế độ công khai. |
+| Projects | Bộ lọc danh mục `layoutId="ct-proj-filter-pill"`; 2 bài đầu dạng spread xen kẽ (`view_08.png`) + các bài tiếp theo dạng gallery 2 cột (`view_05.png`); dùng `MediaFrame`, ẩn placeholder khi thiếu ảnh (tràn 100%), mở `AssignmentDetailModal`, hỗ trợ link ngoài/DOCX. |
+| Education & Contact | Education/Experience tự ẩn khi `items` rỗng (cả nav link); Contact (`view_10.png`) nền `#0B1026` + `TerrainLines dark`, tiêu đề lớn, thẻ liên hệ 4 góc L-bracket, `conclusion.cards` (không lộ AI tools), footer `courseInfo`. |
+| Motion & Scroll | `useNearestScrollContainer` dò scroll container `overflow-y-auto` thực sự cuộn hoặc `window`; `MotionPreferenceProvider` + `prefers-reduced-motion`; `overflow-x: clip` chống tràn `390x844`. |
+| Xác minh | `npm.cmd run typecheck` — **pass** (exit 0); `git diff --check` — pass (chỉ cảnh báo LF/CRLF). Chưa chạy Playwright / build / kiểm tra visual runtime. |
 
-- **File đã sửa:** `src/templates/archetypes/ContourTelemetryTemplate.tsx`, `src/components/motion/ContourTelemetryMotion.tsx`, `src/templates/archetypes/archetypeStyles.ts`, `Rule/08_b_n_giao_c_ng_vi_c_cho_ai_handover.md`.
-- **Bước tiếp theo:** Thực hiện **Lượt 2/2** cho `ContourTelemetryTemplate.tsx` (hoàn thiện chi tiết Projects / Education / Experience / Contact theo `view_05.png`, `view_08.png`, `view_10.png` và kiểm thử trên `portfolio-mau-hoan-chinh.json` + Playwright mục tiêu).
+- **File sửa:** `src/templates/archetypes/ContourTelemetryTemplate.tsx`, `src/components/motion/ContourTelemetryMotion.tsx`, `src/templates/archetypes/archetypeStyles.ts`, `Rule/08_b_n_giao_c_ng_vi_c_cho_ai_handover.md`.
+- **Bước tiếp theo:** Tiếp tục Giai đoạn 14 với `CyberLanyardTemplate` (hoặc kiểm thử visual/Playwright tập trung cho `contour-telemetry` khi sẵn sàng). Không restart cổng 3000 hay sửa `data/portfolios/`.

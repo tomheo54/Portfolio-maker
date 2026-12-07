@@ -3,9 +3,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpRight,
+  BookOpen,
   Check,
   Code2,
   ExternalLink,
+  FileText,
   Globe,
   GraduationCap,
   Link2,
@@ -15,7 +17,6 @@ import {
   Phone,
   Sparkles,
   Target,
-  BookOpen,
   X,
 } from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
@@ -139,11 +140,25 @@ function TerrainLines({ dark = false }: { dark?: boolean }) {
 function CornerFrame({
   children,
   className = '',
+  allFour = false,
 }: {
   children: React.ReactNode;
   className?: string;
+  allFour?: boolean;
 }) {
-  return <div className={`ct-corners ${className}`}>{children}</div>;
+  return (
+    <div
+      className={`ct-corners ${allFour ? 'ct-corners-4' : ''} ${className}`}
+    >
+      {allFour ? (
+        <>
+          <span aria-hidden="true" className="ct-corner-tr" />
+          <span aria-hidden="true" className="ct-corner-bl" />
+        </>
+      ) : null}
+      {children}
+    </div>
+  );
 }
 
 function SectionTitle({
@@ -174,19 +189,42 @@ function SectionTitle({
 
 function SkillTelemetryBar({
   level,
+  root,
   reduceMotion,
 }: {
   level: number;
+  root: Element | null;
   reduceMotion: boolean | null;
 }) {
+  const barRef = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
   const clamped = Math.max(0, Math.min(100, level));
+
+  useEffect(() => {
+    const node = barRef.current;
+    if (!node || reduceMotion || typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.unobserve(node);
+        }
+      },
+      { root, threshold: 0.2 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [reduceMotion, root]);
+
   return (
-    <div className="ct-skill-meter" aria-hidden="true">
+    <div ref={barRef} className="ct-skill-meter" aria-hidden="true">
       <m.div
         className="ct-skill-meter-fill"
         initial={reduceMotion ? false : { scaleX: 0 }}
-        whileInView={{ scaleX: clamped / 100 }}
-        viewport={{ once: true, amount: 0.3 }}
+        animate={reduceMotion || visible ? { scaleX: clamped / 100 } : { scaleX: 0 }}
         transition={{
           duration: reduceMotion ? 0 : 0.85,
           ease: CONTOUR_EASE,
@@ -211,6 +249,7 @@ function ContourTelemetryContent({
   const [activeSectionId, setActiveSectionId] = useState('hero');
   const [menuOpen, setMenuOpen] = useState(false);
   const [auraEnabled, setAuraEnabled] = useState(true);
+  const [selectedCategory, setSelectedCategory] = useState<string>('Tất cả');
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
 
   const { theme, sections, profileOwner } = doc;
@@ -229,6 +268,26 @@ function ContourTelemetryContent({
     hero?.layoutInverted === true || hero?.mediaPosition === 'left';
 
   const projectItems = projects?.projects ?? [];
+  const projectCategories = useMemo(() => {
+    const unique = Array.from(
+      new Set(
+        projectItems
+          .map((item) => item.category?.trim())
+          .filter((cat): cat is string => Boolean(cat)),
+      ),
+    );
+    return unique.length > 1 ? ['Tất cả', ...unique] : [];
+  }, [projectItems]);
+
+  const filteredProjects = useMemo(() => {
+    if (selectedCategory === 'Tất cả' || !projectCategories.includes(selectedCategory)) {
+      return projectItems;
+    }
+    return projectItems.filter(
+      (item) => item.category?.trim() === selectedCategory,
+    );
+  }, [projectCategories, projectItems, selectedCategory]);
+
   const visibleSkillCategories = useMemo(() => {
     const categories = skills ? getVisibleSkillCategories(skills) : [];
     return editable
@@ -301,12 +360,21 @@ function ContourTelemetryContent({
     const seen = new Set<string>();
     return sections.flatMap((section, index) => {
       if (section.type === 'hero' || section.type === 'contact') return [];
+      if (
+        (section.type === 'education' || section.type === 'experience') &&
+        !section.items?.length
+      ) {
+        return [];
+      }
+      if (section.type === 'skills' && visibleSkillCategories.length === 0) {
+        return [];
+      }
       const label = SECTION_LABELS[section.type];
       if (seen.has(label)) return [];
       seen.add(label);
       return [{ id: firstSectionIds[index], label, index }];
     });
-  }, [firstSectionIds, sections]);
+  }, [firstSectionIds, sections, visibleSkillCategories.length]);
 
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return;
@@ -381,7 +449,6 @@ function ContourTelemetryContent({
     onSelectSection?.(index);
   };
 
-  // Break display name cleanly for staggered Hero H1 rise reveal
   const nameWords = useMemo(() => {
     const tokens = name.trim().split(/\s+/).filter(Boolean);
     if (tokens.length <= 1) return [name];
@@ -759,20 +826,7 @@ function ContourTelemetryContent({
           content: '';
         }
 
-        /* HUD Telemetry Panels with L-brackets */
-        .ct-hud {
-          position: relative;
-          z-index: 2;
-          display: grid;
-          gap: 1.1rem;
-          min-width: 0;
-        }
-        .ct-hud-panel {
-          position: relative;
-          padding: 1.05rem 1.05rem;
-          background: rgba(238, 243, 244, 0.55);
-          backdrop-filter: blur(8px);
-        }
+        /* Corner L-Brackets (2-corner & 4-corner) */
         .ct-corners {
           position: relative;
         }
@@ -781,10 +835,11 @@ function ContourTelemetryContent({
           position: absolute;
           top: 0;
           left: 0;
+          z-index: 2;
           width: 12px;
           height: 12px;
-          border-top: 1px solid var(--ct-ink);
-          border-left: 1px solid var(--ct-ink);
+          border-top: 1px solid currentColor;
+          border-left: 1px solid currentColor;
           content: '';
           pointer-events: none;
         }
@@ -795,8 +850,43 @@ function ContourTelemetryContent({
           left: auto;
           border-top: 0;
           border-left: 0;
-          border-right: 1px solid var(--ct-ink);
-          border-bottom: 1px solid var(--ct-ink);
+          border-right: 1px solid currentColor;
+          border-bottom: 1px solid currentColor;
+        }
+        .ct-corner-tr,
+        .ct-corner-bl {
+          position: absolute;
+          z-index: 2;
+          width: 12px;
+          height: 12px;
+          pointer-events: none;
+        }
+        .ct-corner-tr {
+          top: 0;
+          right: 0;
+          border-top: 1px solid currentColor;
+          border-right: 1px solid currentColor;
+        }
+        .ct-corner-bl {
+          bottom: 0;
+          left: 0;
+          border-bottom: 1px solid currentColor;
+          border-left: 1px solid currentColor;
+        }
+
+        /* HUD Telemetry Panels */
+        .ct-hud {
+          position: relative;
+          z-index: 2;
+          display: grid;
+          gap: 1.1rem;
+          min-width: 0;
+        }
+        .ct-hud-panel {
+          position: relative;
+          padding: 1.05rem;
+          background: rgba(238, 243, 244, 0.55);
+          backdrop-filter: blur(8px);
         }
         .ct-hud-label {
           margin: 0;
@@ -1027,7 +1117,7 @@ function ContourTelemetryContent({
           color: #aeb8d0;
         }
 
-        /* About Dossier Stage (view_02.png geometry) */
+        /* About Dossier Stage (view_02.png) */
         .ct-about-stage {
           padding: clamp(1.5rem, 3.2vw, 2.75rem);
           border: 1px solid var(--ct-rule);
@@ -1040,9 +1130,7 @@ function ContourTelemetryContent({
           gap: clamp(1.75rem, 4vw, 3.75rem);
           align-items: center;
         }
-        .ct-about-grid[data-no-media='true'] {
-          grid-template-columns: minmax(0, 1fr);
-        }
+        .ct-about-grid[data-no-media='true'],
         .ct-about-grid[data-media-pos='top'],
         .ct-about-grid[data-media-pos='bottom'] {
           grid-template-columns: minmax(0, 1fr);
@@ -1361,7 +1449,7 @@ function ContourTelemetryContent({
           transform-origin: left center;
         }
 
-        /* Harmonized Lượt 1 anchors for Education / Projects / Contact */
+        /* Education & Experience Timeline */
         .ct-timeline {
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1369,10 +1457,19 @@ function ContourTelemetryContent({
         }
         .ct-timeline-card {
           min-width: 0;
-          border-top: 1px solid var(--ct-rule);
-          padding: 1.25rem 1rem 1.5rem 0;
+          height: 100%;
+          padding: 1.5rem 1.4rem;
+          border: 1px solid var(--ct-rule);
+          border-top: 2px solid var(--ct-ink);
+          background: rgba(255, 255, 255, 0.52);
+          backdrop-filter: blur(8px);
+          transition: border-top-color 0.22s ease;
+        }
+        .ct-timeline-card:hover {
+          border-top-color: var(--ct-teal);
         }
         .ct-timeline-period {
+          display: inline-block;
           color: var(--ct-teal);
           font-size: 12px;
           font-weight: 600;
@@ -1380,144 +1477,415 @@ function ContourTelemetryContent({
           text-transform: uppercase;
         }
         .ct-timeline-card h3 {
-          margin: 0.65rem 0 0.25rem;
+          margin: 0.65rem 0 0.3rem;
+          color: var(--ct-ink);
           font-family: var(--ct-heading-font);
-          font-size: clamp(1.5rem, 2.8vw, 2.25rem);
+          font-size: clamp(1.5rem, 2.7vw, 2.2rem);
           font-weight: 800;
           line-height: 1.04;
           text-transform: uppercase;
           overflow-wrap: anywhere;
         }
         .ct-timeline-org {
+          display: block;
           color: var(--ct-muted);
-          font-size: 14px;
+          font-size: 15px;
           font-weight: 500;
         }
         .ct-timeline-card p {
-          margin: 0.6rem 0 0;
+          margin: 0.7rem 0 0;
           color: var(--ct-muted);
           font-size: 15px;
           line-height: 1.6;
         }
-        .ct-project-grid {
+        .ct-timeline-list {
           display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: clamp(2rem, 4vw, 3.5rem) 1.5rem;
+          gap: 0.45rem;
+          margin: 0.85rem 0 0;
+          padding: 0;
+          list-style: none;
         }
-        .ct-project {
+        .ct-timeline-list li {
+          display: flex;
+          align-items: flex-start;
+          gap: 0.5rem;
+          color: var(--ct-ink);
+          font-size: 14.5px;
+          line-height: 1.5;
+        }
+        .ct-timeline-list svg {
+          flex: 0 0 auto;
+          margin-top: 0.22rem;
+          color: var(--ct-teal);
+        }
+
+        /* Projects Showcase (view_05.png + view_08.png + Spec §6) */
+        .ct-project-filter-bar {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 0.45rem;
+          margin-bottom: clamp(2rem, 3.5vw, 3rem);
+          padding: 0.45rem;
+          border: 1px solid var(--ct-rule);
+          background: rgba(255, 255, 255, 0.5);
+          backdrop-filter: blur(10px);
+          width: fit-content;
+          max-width: 100%;
+        }
+        .ct-project-filter-btn {
+          position: relative;
+          z-index: 1;
+          padding: 0.48rem 0.9rem;
+          border: 0;
+          background: transparent;
+          color: var(--ct-muted);
+          cursor: pointer;
+          font-family: var(--ct-body-font);
+          font-size: 13px;
+          font-weight: 500;
+          letter-spacing: 0.05em;
+          text-transform: uppercase;
+          transition: color 0.2s ease;
+        }
+        .ct-project-filter-btn[data-active='true'] {
+          color: #ffffff;
+        }
+        .ct-project-filter-pill {
+          position: absolute;
+          inset: 0;
+          z-index: -1;
+          background: var(--ct-ink);
+          clip-path: polygon(
+            6px 0,
+            100% 0,
+            100% calc(100% - 6px),
+            calc(100% - 6px) 100%,
+            0 100%,
+            0 6px
+          );
+        }
+
+        /* Alternating Telemetry Feature Spreads (view_08.png) + Gallery Rhythm (view_05.png) */
+        .ct-project-stack {
+          display: grid;
+          gap: clamp(2.5rem, 5vw, 4.5rem);
+        }
+        .ct-project-spread {
+          display: grid;
+          grid-template-columns: minmax(280px, 1.02fr) minmax(0, 1fr);
+          gap: clamp(1.75rem, 4.5vw, 4rem);
+          align-items: center;
+          padding-top: clamp(2rem, 4vw, 3rem);
+          border-top: 1px solid var(--ct-rule);
+        }
+        .ct-project-spread:first-child {
+          padding-top: 0;
+          border-top: 0;
+        }
+        .ct-project-spread[data-has-media='false'],
+        .ct-project-spread[data-media-pos='top'],
+        .ct-project-spread[data-media-pos='bottom'] {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .ct-project-media-col {
+          position: relative;
           min-width: 0;
         }
-        .ct-project-media {
+        .ct-project-media-col[data-order='second'] {
+          order: 2;
+        }
+        .ct-project-details-col {
+          min-width: 0;
+        }
+        .ct-project-details-col[data-order='first'] {
+          order: 1;
+        }
+        .ct-project-media-box {
           position: relative;
-          aspect-ratio: 1.35;
+          aspect-ratio: 16 / 11;
           overflow: hidden;
           background: rgba(10, 122, 140, 0.08);
           clip-path: polygon(
-            10px 0,
+            12px 0,
             100% 0,
             100% calc(100% - 14px),
             calc(100% - 14px) 100%,
             0 100%,
-            0 10px
+            0 12px
           );
+          transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
         }
-        .ct-project-media > div,
-        .ct-project-media img {
+        .ct-project-spread:hover .ct-project-media-box {
+          transform: translateY(-4px);
+        }
+        .ct-project-media-box > div,
+        .ct-project-media-box img {
           width: 100%;
           height: 100%;
         }
-        .ct-project-media img {
+        .ct-project-media-box img {
           object-fit: cover;
+        }
+        .ct-project-status-pill {
+          position: relative;
+          display: inline-flex;
+          align-items: center;
+          gap: 0.4rem;
+          margin-bottom: 0.75rem;
+          padding: 0.34rem 0.78rem;
+          border-radius: 9999px;
+          background: var(--ct-ink);
+          color: #ffffff;
+          font-family: var(--ct-body-font);
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
         }
         .ct-project-index {
           position: absolute;
           top: 0;
           right: 0;
-          padding: 0.45rem 0.78rem;
+          z-index: 3;
+          padding: 0.45rem 0.8rem;
           background: var(--ct-yellow);
           color: var(--ct-ink);
           font-family: var(--ct-heading-font);
-          font-size: 12px;
+          font-size: 12.5px;
           font-weight: 800;
+          letter-spacing: 0.04em;
         }
         .ct-project-meta {
-          margin: 0.9rem 0 0;
+          margin: 0;
           color: var(--ct-teal);
-          font-size: 12px;
+          font-size: 12.5px;
           font-weight: 600;
           letter-spacing: 0.1em;
           text-transform: uppercase;
         }
-        .ct-project h3 {
-          margin: 0.4rem 0;
+        .ct-project-title {
+          margin: 0.45rem 0 0;
+          color: var(--ct-ink);
           font-family: var(--ct-heading-font);
-          font-size: clamp(1.7rem, 3vw, 2.7rem);
+          font-size: clamp(2.1rem, 4.4vw, 4rem);
           font-weight: 800;
-          letter-spacing: -0.02em;
-          line-height: 0.98;
+          letter-spacing: -0.015em;
+          line-height: 0.92;
           text-transform: uppercase;
           overflow-wrap: anywhere;
         }
+        .ct-project-brief {
+          margin: 0.55rem 0 0;
+          color: var(--ct-teal);
+          font-family: var(--ct-body-font);
+          font-size: 16px;
+          font-weight: 500;
+          line-height: 1.5;
+        }
         .ct-project-summary {
-          margin: 0;
+          margin: 0.85rem 0 0;
           color: var(--ct-muted);
-          font-size: 15px;
+          font-size: 17px;
           line-height: 1.65;
+        }
+        .ct-project-takeaways {
+          display: grid;
+          gap: 0.42rem;
+          margin: 1rem 0 0;
+          padding: 0;
+          list-style: none;
+        }
+        .ct-project-takeaways li {
+          display: flex;
+          align-items: flex-start;
+          gap: 0.55rem;
+          color: var(--ct-ink);
+          font-size: 15px;
+          line-height: 1.5;
+        }
+        .ct-project-takeaways svg {
+          flex: 0 0 auto;
+          margin-top: 0.22rem;
+          color: var(--ct-teal);
+        }
+        .ct-project-tags {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.45rem;
+          margin-top: 1.1rem;
+        }
+        .ct-project-tags span {
+          border: 1px solid var(--ct-rule);
+          padding: 0.34rem 0.65rem;
+          background: rgba(255, 255, 255, 0.52);
+          color: var(--ct-muted);
+          font-size: 11.5px;
+          font-weight: 500;
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
         }
         .ct-project-actions {
           display: flex;
           flex-wrap: wrap;
           align-items: center;
-          gap: 0.85rem;
-          margin-top: 1rem;
+          justify-content: space-between;
+          gap: 1rem;
+          margin-top: 1.35rem;
+          padding-top: 1rem;
+          border-top: 1px solid var(--ct-rule);
         }
+        .ct-project-text-links {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 1rem;
+        }
+        .ct-project-text-link {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.35rem;
+          padding-bottom: 0.15rem;
+          border-bottom: 1px solid var(--ct-rule);
+          color: var(--ct-muted);
+          font-size: 13px;
+          font-weight: 500;
+          letter-spacing: 0.06em;
+          text-decoration: none;
+          text-transform: uppercase;
+          transition:
+            color 0.2s ease,
+            border-color 0.2s ease;
+        }
+        .ct-project-text-link:hover {
+          color: var(--ct-teal);
+          border-color: var(--ct-teal);
+        }
+
+        /* Compact 2-Col Gallery for additional projects (view_05.png) */
+        .ct-project-gallery {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: clamp(2rem, 4vw, 3.25rem) 1.75rem;
+          margin-top: clamp(2.5rem, 5vw, 4rem);
+          padding-top: clamp(2rem, 4vw, 3rem);
+          border-top: 1px solid var(--ct-rule);
+        }
+        .ct-project-card {
+          display: flex;
+          flex-direction: column;
+          min-width: 0;
+        }
+        .ct-project-card h3 {
+          margin: 0.45rem 0 0;
+          color: var(--ct-ink);
+          font-family: var(--ct-heading-font);
+          font-size: clamp(1.7rem, 3vw, 2.75rem);
+          font-weight: 800;
+          letter-spacing: -0.015em;
+          line-height: 0.96;
+          text-transform: uppercase;
+          overflow-wrap: anywhere;
+        }
+
+        /* Contact & Footer (view_10.png) */
         .ct-contact-layout {
           display: grid;
-          grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-          gap: clamp(2rem, 7vw, 6rem);
-          align-items: start;
+          grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+          gap: clamp(2.5rem, 7vw, 6.5rem);
+          align-items: center;
         }
         .ct-contact-title {
           max-width: 8ch !important;
+          margin: 0;
           color: #eef3f4;
-          font-size: clamp(3.4rem, 9vw, 7.2rem) !important;
+          font-family: var(--ct-heading-font);
+          font-size: clamp(3.5rem, 9.2vw, 7.6rem) !important;
+          font-weight: 800;
+          letter-spacing: -0.015em;
+          line-height: 0.85;
+          text-transform: uppercase;
+          overflow-wrap: break-word;
         }
         .ct-contact-copy {
           max-width: 32rem;
-          margin-top: 1rem;
+          margin: 1.35rem 0 0;
           color: #aeb8d0;
-          font-size: 16px;
-          line-height: 1.65;
+          font-size: 17px;
+          line-height: 1.6;
+        }
+        .ct-reflection-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+          gap: 1rem;
+          margin-top: 3rem;
+        }
+        .ct-reflection-card {
+          padding: 1.15rem 1.2rem;
+          border: 1px solid rgba(238, 243, 244, 0.14);
+          background: rgba(255, 255, 255, 0.03);
+        }
+        .ct-reflection-card span {
+          color: var(--ct-yellow);
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+        }
+        .ct-reflection-card h3 {
+          margin: 0.35rem 0 0.4rem;
+          color: #eef3f4;
+          font-family: var(--ct-heading-font);
+          font-size: 1.25rem;
+          font-weight: 700;
+          text-transform: uppercase;
+        }
+        .ct-reflection-card p {
+          margin: 0;
+          color: #aeb8d0;
+          font-size: 14.5px;
+          line-height: 1.55;
         }
         .ct-social-list {
           display: grid;
+          gap: 0.9rem;
+        }
+        .ct-social-box {
+          color: rgba(238, 243, 244, 0.72);
         }
         .ct-social-link {
           display: grid;
-          grid-template-columns: minmax(5.5rem, 0.35fr) minmax(0, 1fr) auto;
+          grid-template-columns: minmax(5.75rem, 0.32fr) minmax(0, 1fr) auto;
           align-items: center;
           gap: 1rem;
           min-width: 0;
-          border-bottom: 1px solid rgba(238, 243, 244, 0.18);
-          padding: 1.05rem 0.4rem;
+          padding: 1.2rem 1.35rem;
+          border: 1px solid rgba(238, 243, 244, 0.1);
+          background: rgba(255, 255, 255, 0.02);
           color: #eef3f4;
           text-decoration: none;
           transition:
-            background-color 0.2s ease,
-            padding 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .ct-social-link:first-child {
-          border-top: 1px solid rgba(238, 243, 244, 0.18);
+            background-color 0.22s ease,
+            border-color 0.22s ease;
         }
         .ct-social-link:hover {
-          padding-inline: 0.9rem;
-          background: rgba(255, 255, 255, 0.05);
+          background: rgba(255, 255, 255, 0.06);
+          border-color: rgba(255, 212, 59, 0.45);
+        }
+        .ct-social-link svg {
+          transition:
+            transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+            color 0.24s ease;
+        }
+        .ct-social-link:hover svg {
+          transform: translate(2px, -2px);
+          color: var(--ct-yellow);
         }
         .ct-social-name {
           color: var(--ct-yellow);
           font-size: 12px;
           font-weight: 700;
-          letter-spacing: 0.1em;
+          letter-spacing: 0.12em;
           text-transform: uppercase;
         }
         .ct-social-value {
@@ -1528,19 +1896,23 @@ function ContourTelemetryContent({
         .ct-footer {
           display: flex;
           flex-wrap: wrap;
+          align-items: center;
           justify-content: space-between;
           gap: 1rem;
-          margin-top: 4rem;
-          padding-top: 1.25rem;
-          border-top: 1px solid rgba(238, 243, 244, 0.2);
-          color: #aeb8d0;
-          font-size: 13px;
+          margin-top: clamp(3.5rem, 6vw, 5.5rem);
+          padding-top: 1.5rem;
+          border-top: 1px solid rgba(238, 243, 244, 0.16);
+          color: #8f9bb8;
+          font-size: 12.5px;
+          letter-spacing: 0.07em;
+          text-transform: uppercase;
         }
         .ct-footer strong {
           color: #eef3f4;
           font-family: var(--ct-heading-font);
-          font-size: 1rem;
+          font-size: 17px;
           font-weight: 800;
+          letter-spacing: 0.01em;
           text-transform: uppercase;
         }
 
@@ -1557,11 +1929,14 @@ function ContourTelemetryContent({
             grid-column: 1 / -1;
             grid-template-columns: repeat(3, minmax(0, 1fr));
           }
-          .ct-about-grid {
+          .ct-about-grid,
+          .ct-project-spread {
             grid-template-columns: minmax(0, 1fr);
           }
           .ct-about-media-col[data-order='second'],
-          .ct-about-copy-col[data-order='first'] {
+          .ct-about-copy-col[data-order='first'],
+          .ct-project-media-col[data-order='second'],
+          .ct-project-details-col[data-order='first'] {
             order: initial;
           }
         }
@@ -1645,13 +2020,18 @@ function ContourTelemetryContent({
           }
           .ct-inf-goals,
           .ct-timeline,
-          .ct-project-grid,
+          .ct-project-gallery,
           .ct-contact-layout {
             grid-template-columns: minmax(0, 1fr);
           }
           .ct-social-link {
             grid-template-columns: 5rem minmax(0, 1fr) auto;
             gap: 0.6rem;
+            padding: 1rem;
+          }
+          .ct-footer {
+            flex-direction: column;
+            align-items: flex-start;
           }
         }
         @media (prefers-reduced-motion: reduce) {
@@ -1821,7 +2201,6 @@ function ContourTelemetryContent({
             className="ct-hero-grid"
             data-no-avatar={!showHeroAvatar ? 'true' : 'false'}
           >
-            {/* Column 1: Identity & Meta */}
             <div
               className="ct-hero-copy"
               data-inverted={heroMediaLeft ? 'true' : 'false'}
@@ -1872,7 +2251,6 @@ function ContourTelemetryContent({
               </ContourReveal>
             </div>
 
-            {/* Column 2: Portrait + Aura + Orbit */}
             {showHeroAvatar ? (
               <div
                 className="ct-portrait-wrap"
@@ -1886,41 +2264,42 @@ function ContourTelemetryContent({
                   className="flex w-full justify-center"
                 >
                   <div className="ct-portrait">
-                  <div
-                    aria-hidden="true"
-                    className={`ct-aura ${auraEnabled ? 'opacity-100' : 'opacity-0'}`}
-                    data-testid="contour-hero-aura"
-                    data-enabled={auraEnabled}
-                  />
-                  <div
-                    className="ct-aura-orbit"
-                    data-testid="contour-hero-orbit"
-                    aria-hidden="true"
-                  />
-                  <figure className="ct-portrait-image">
-                    <AvatarFrame
-                      avatar={{
-                        ...hero?.avatar,
-                        url: avatarUrl,
-                        frameStyle: 'clean-card',
-                        aspectRatio: '3/4',
-                      }}
-                      alt={name}
-                      fullName={name}
-                      primaryColor={REF03_PALETTE.teal}
-                      secondaryColor={REF03_PALETTE.ink}
-                      surfaceColor={REF03_PALETTE.paper}
-                      enableTilt={Boolean(theme.effects?.enableTilt)}
-                      enableGlow={Boolean(theme.effects?.enableGlow && auraEnabled)}
-                      className="h-full w-full"
+                    <div
+                      aria-hidden="true"
+                      className={`ct-aura ${auraEnabled ? 'opacity-100' : 'opacity-0'}`}
+                      data-testid="contour-hero-aura"
+                      data-enabled={auraEnabled}
                     />
-                  </figure>
-                </div>
+                    <div
+                      className="ct-aura-orbit"
+                      data-testid="contour-hero-orbit"
+                      aria-hidden="true"
+                    />
+                    <figure className="ct-portrait-image">
+                      <AvatarFrame
+                        avatar={{
+                          ...hero?.avatar,
+                          url: avatarUrl,
+                          frameStyle: 'clean-card',
+                          aspectRatio: '3/4',
+                        }}
+                        alt={name}
+                        fullName={name}
+                        primaryColor={REF03_PALETTE.teal}
+                        secondaryColor={REF03_PALETTE.ink}
+                        surfaceColor={REF03_PALETTE.paper}
+                        enableTilt={Boolean(theme.effects?.enableTilt)}
+                        enableGlow={Boolean(
+                          theme.effects?.enableGlow && auraEnabled,
+                        )}
+                        className="h-full w-full"
+                      />
+                    </figure>
+                  </div>
                 </ContourReveal>
               </div>
             ) : null}
 
-            {/* Column 3: Telemetry HUD Panels */}
             <div
               className="ct-hud"
               data-inverted={heroMediaLeft ? 'true' : 'false'}
@@ -2063,6 +2442,19 @@ function ContourTelemetryContent({
       <main>
         {sections.map((section, index) => {
           if (section.type === 'hero') return null;
+
+          // Requirement 2: Auto-hide Education / Experience cleanly if empty
+          if (
+            (section.type === 'education' || section.type === 'experience') &&
+            !section.items?.length
+          ) {
+            return null;
+          }
+
+          if (section.type === 'skills' && visibleSkillCategories.length === 0) {
+            return null;
+          }
+
           const id = firstSectionIds[index];
           const selected = editable && activeSectionIndex === index;
           const sectionStyle: React.CSSProperties = {
@@ -2313,7 +2705,11 @@ function ContourTelemetryContent({
           if (section.type === 'skills') {
             const cols = Math.max(
               1,
-              Math.min(4, section.cardColumns ?? (visibleSkillCategories.length >= 3 ? 3 : 2)),
+              Math.min(
+                4,
+                section.cardColumns ??
+                  (visibleSkillCategories.length >= 3 ? 3 : 2),
+              ),
             );
             const gridColsClass =
               cols === 1
@@ -2356,8 +2752,12 @@ function ContourTelemetryContent({
                           <article
                             className="ct-skill-panel"
                             style={{
-                              maxWidth: category.width || section.cardWidth || undefined,
-                              minHeight: category.height || section.cardHeight || undefined,
+                              maxWidth:
+                                category.width || section.cardWidth || undefined,
+                              minHeight:
+                                category.height ||
+                                section.cardHeight ||
+                                undefined,
                             }}
                           >
                             <div className="ct-skill-panel-head">
@@ -2391,6 +2791,7 @@ function ContourTelemetryContent({
                                   {typeof skill.level === 'number' ? (
                                     <SkillTelemetryBar
                                       level={skill.level}
+                                      root={scrollContainer}
                                       reduceMotion={reduceMotion}
                                     />
                                   ) : null}
@@ -2407,7 +2808,6 @@ function ContourTelemetryContent({
             );
           }
 
-          /* Harmonized Lượt 1 Anchors for Education / Experience / Projects / Contact (chi tiết nâng cấp ở Lượt 2) */
           if (section.type === 'experience' || section.type === 'education') {
             const isExperience = section.type === 'experience';
             const entries = section.items;
@@ -2418,8 +2818,15 @@ function ContourTelemetryContent({
                   <ContourReveal root={scrollContainer}>
                     <SectionTitle
                       index={index + 1}
-                      eyebrow={isExperience ? 'Kinh nghiệm' : 'Học vấn'}
+                      eyebrow={
+                        isExperience ? 'Quá trình thực hành' : 'Nền tảng học vấn'
+                      }
                       title={title}
+                      note={
+                        isExperience
+                          ? 'Hoạt động học thuật và dự án đã tham gia'
+                          : 'Quá trình đào tạo, học phần và thành tích'
+                      }
                     />
                   </ContourReveal>
                   <div className="ct-timeline">
@@ -2427,55 +2834,84 @@ function ContourTelemetryContent({
                       <ContourReveal
                         root={scrollContainer}
                         key={`${item.period}-${entryIndex}`}
+                        effect="pop"
                         delay={entryIndex * 0.06}
+                        className="h-full"
                       >
-                        <article className="ct-timeline-card">
-                          <span className="ct-timeline-period">{item.period}</span>
-                          <h3>
-                            {isExperience
-                              ? (item as ExperienceSection['items'][number]).role
-                              : (item as EducationSection['items'][number]).degree}
-                          </h3>
-                          <span className="ct-timeline-org">
-                            {isExperience
-                              ? (item as ExperienceSection['items'][number])
-                                  .organization
-                              : (item as EducationSection['items'][number])
-                                  .school}
-                          </span>
-                          {isExperience ? (
-                            (item as ExperienceSection['items'][number])
-                              .description ? (
-                              <p>
-                                {
-                                  (item as ExperienceSection['items'][number])
-                                    .description
-                                }
-                              </p>
-                            ) : null
-                          ) : (
-                            <>
-                              {(item as EducationSection['items'][number])
-                                .gpaOrHonors ? (
-                                <p>
-                                  {
-                                    (item as EducationSection['items'][number])
-                                      .gpaOrHonors
-                                  }
-                                </p>
-                              ) : null}
-                              {(item as EducationSection['items'][number])
-                                .details ? (
-                                <p>
-                                  {
-                                    (item as EducationSection['items'][number])
-                                      .details
-                                  }
-                                </p>
-                              ) : null}
-                            </>
-                          )}
-                        </article>
+                        <CornerFrame className="h-full">
+                          <article className="ct-timeline-card">
+                            <span className="ct-timeline-period">
+                              {item.period}
+                            </span>
+                            <h3>
+                              {isExperience
+                                ? (item as ExperienceSection['items'][number])
+                                    .role
+                                : (item as EducationSection['items'][number])
+                                    .degree}
+                            </h3>
+                            <span className="ct-timeline-org">
+                              {isExperience
+                                ? (item as ExperienceSection['items'][number])
+                                    .organization
+                                : (item as EducationSection['items'][number])
+                                    .school}
+                            </span>
+                            {isExperience ? (
+                              <>
+                                {(item as ExperienceSection['items'][number])
+                                  .description ? (
+                                  <p>
+                                    {
+                                      (
+                                        item as ExperienceSection['items'][number]
+                                      ).description
+                                    }
+                                  </p>
+                                ) : null}
+                                {(item as ExperienceSection['items'][number])
+                                  .achievements?.length ? (
+                                  <ul className="ct-timeline-list">
+                                    {(
+                                      item as ExperienceSection['items'][number]
+                                    ).achievements.map((ach) => (
+                                      <li key={ach}>
+                                        <ArrowUpRight
+                                          size={14}
+                                          strokeWidth={1.5}
+                                        />
+                                        <span>{ach}</span>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                ) : null}
+                              </>
+                            ) : (
+                              <>
+                                {(item as EducationSection['items'][number])
+                                  .gpaOrHonors ? (
+                                  <p>
+                                    {
+                                      (
+                                        item as EducationSection['items'][number]
+                                      ).gpaOrHonors
+                                    }
+                                  </p>
+                                ) : null}
+                                {(item as EducationSection['items'][number])
+                                  .details ? (
+                                  <p>
+                                    {
+                                      (
+                                        item as EducationSection['items'][number]
+                                      ).details
+                                    }
+                                  </p>
+                                ) : null}
+                              </>
+                            )}
+                          </article>
+                        </CornerFrame>
                       </ContourReveal>
                     ))}
                   </div>
@@ -2485,6 +2921,9 @@ function ContourTelemetryContent({
           }
 
           if (section.type === 'projects') {
+            const leadProjects = filteredProjects.slice(0, 2);
+            const galleryProjects = filteredProjects.slice(2);
+
             return (
               <section {...commonProps}>
                 <TerrainLines />
@@ -2494,113 +2933,431 @@ function ContourTelemetryContent({
                       index={index + 1}
                       eyebrow="Sản phẩm thực hành"
                       title={title}
-                      note={section.subtitle}
+                      note={
+                        section.subtitle ||
+                        'Danh mục bài tập, minh chứng quá trình thực hiện và sản phẩm hoàn thiện'
+                      }
                     />
                   </ContourReveal>
-                  <div className="ct-project-grid">
-                    {section.projects.map((project, projectIndex) => {
+
+                  {projectCategories.length > 0 ? (
+                    <div
+                      className="ct-project-filter-bar"
+                      role="tablist"
+                      aria-label="Lọc bài tập theo danh mục"
+                    >
+                      {projectCategories.map((category) => {
+                        const isActive = selectedCategory === category;
+                        return (
+                          <button
+                            key={category}
+                            type="button"
+                            role="tab"
+                            aria-selected={isActive}
+                            data-active={isActive}
+                            className="ct-project-filter-btn"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              setSelectedCategory(category);
+                            }}
+                          >
+                            {isActive ? (
+                              <m.span
+                                layoutId="ct-proj-filter-pill"
+                                className="ct-project-filter-pill"
+                                transition={
+                                  reduceMotion
+                                    ? { duration: 0 }
+                                    : {
+                                        type: 'spring',
+                                        stiffness: 320,
+                                        damping: 28,
+                                      }
+                                }
+                              />
+                            ) : null}
+                            <span>{category}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : null}
+
+                  {/* Lead Alternating Feature Spreads (view_08.png) */}
+                  <div className="ct-project-stack">
+                    {leadProjects.map((project, projectIndex) => {
                       const media = project.media?.[0];
                       const mediaUrl = safeImageUrl(media?.url);
+                      const hasMedia = Boolean(media && mediaUrl);
+                      const explicitPos = project.mediaPosition;
+                      const defaultInverted =
+                        typeof project.layoutInverted === 'boolean'
+                          ? project.layoutInverted
+                          : projectIndex % 2 === 1;
+                      const mediaSecond = explicitPos
+                        ? explicitPos === 'right' || explicitPos === 'bottom'
+                        : defaultInverted;
+                      const docxHref = safeHref(project.docxUrl);
+                      const safeLinks = (project.links ?? []).filter((link) =>
+                        safeHref(link.url),
+                      );
+                      const takeaways = (project.keyTakeaways ?? [])
+                        .filter(Boolean)
+                        .slice(0, 3);
+
                       return (
                         <ContourReveal
-                          root={scrollContainer}
                           key={project.id}
-                          delay={(projectIndex % 2) * 0.08}
-                          effect="pop"
+                          root={scrollContainer}
+                          effect="coverflow"
+                          direction={mediaSecond ? 'right' : 'left'}
+                          delay={0.05}
                         >
                           <article
-                            className="ct-project"
+                            className="ct-project-spread"
                             data-project-card="true"
+                            data-has-media={hasMedia ? 'true' : 'false'}
+                            data-media-pos={explicitPos || 'side'}
                           >
-                            {media && mediaUrl ? (
-                              <div className="ct-project-media">
-                                <MediaFrame
-                                  media={{ ...media, url: mediaUrl }}
-                                  variant="rounded-card"
-                                  aspectClass="h-full w-full"
-                                  radiusClass="rounded-none"
-                                  primaryColor={REF03_PALETTE.teal}
-                                  secondaryColor={REF03_PALETTE.ink}
-                                  surfaceColor={REF03_PALETTE.paper}
-                                  editable={editable}
-                                  isGenerating={generatingProjectId === project.id}
-                                  compactBadge
-                                  className="h-full border-0 shadow-none"
-                                  onClick={() => openProject(project)}
-                                  onRegenerateAiImage={
-                                    onRegenerateProjectImage
-                                      ? () => onRegenerateProjectImage(project.id)
-                                      : undefined
-                                  }
-                                  onSwitchToDocx={
-                                    onSwitchProjectImageSource
-                                      ? () =>
-                                          onSwitchProjectImageSource(
-                                            project.id,
-                                            'docx',
-                                          )
-                                      : undefined
-                                  }
-                                />
-                                <span className="ct-project-index">
-                                  {String(projectIndex + 1).padStart(2, '0')}
-                                </span>
+                            {hasMedia && media && mediaUrl ? (
+                              <div
+                                className="ct-project-media-col"
+                                data-order={mediaSecond ? 'second' : 'first'}
+                              >
+                                {project.chapterTitle ? (
+                                  <span className="ct-project-status-pill">
+                                    {project.chapterTitle}
+                                  </span>
+                                ) : null}
+                                <div className="ct-project-media-box">
+                                  <MediaFrame
+                                    media={{ ...media, url: mediaUrl }}
+                                    variant="rounded-card"
+                                    aspectClass="h-full w-full"
+                                    radiusClass="rounded-none"
+                                    primaryColor={REF03_PALETTE.teal}
+                                    secondaryColor={REF03_PALETTE.ink}
+                                    surfaceColor={REF03_PALETTE.paper}
+                                    editable={editable}
+                                    isGenerating={
+                                      generatingProjectId === project.id
+                                    }
+                                    compactBadge
+                                    className="h-full border-0 shadow-none"
+                                    onClick={() => openProject(project)}
+                                    onRegenerateAiImage={
+                                      onRegenerateProjectImage
+                                        ? () =>
+                                            onRegenerateProjectImage(project.id)
+                                        : undefined
+                                    }
+                                    onSwitchToDocx={
+                                      onSwitchProjectImageSource
+                                        ? () =>
+                                            onSwitchProjectImageSource(
+                                              project.id,
+                                              'docx',
+                                            )
+                                        : undefined
+                                    }
+                                  />
+                                  <span className="ct-project-index">
+                                    {String(projectIndex + 1).padStart(2, '0')}
+                                  </span>
+                                </div>
                               </div>
                             ) : null}
 
-                            <p className="ct-project-meta">
-                              {project.category || 'Bài tập'} ·{' '}
-                              {project.tags?.[0] || 'Thực hành'}
-                            </p>
-                            <h3>{project.title}</h3>
-                            <p className="ct-project-summary">
-                              {project.summary || project.assignmentBrief}
-                            </p>
-                            <div className="ct-project-actions">
-                              <button
-                                type="button"
-                                className="ct-solid-cta ct-sheen-btn"
-                                onClick={(event) => {
-                                  event.stopPropagation();
-                                  openProject(project);
-                                }}
-                              >
-                                <span>Xem chi tiết</span>
-                                <ArrowUpRight size={15} strokeWidth={1.5} />
-                              </button>
-                              {project.links
-                                ?.filter((link) => safeHref(link.url))
-                                .slice(0, 1)
-                                .map((link) => (
-                                  <a
-                                    key={link.url}
-                                    className="ct-contact-chip"
-                                    href={safeHref(link.url)}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                  >
-                                    <span>{link.label || 'Mở liên kết'}</span>
-                                    <ExternalLink size={13} strokeWidth={1.5} />
-                                  </a>
-                                ))}
+                            <div
+                              className="ct-project-details-col"
+                              data-project-content="details"
+                              data-order={mediaSecond ? 'first' : 'second'}
+                            >
+                              <p className="ct-project-meta">
+                                {[
+                                  project.exerciseNumber ||
+                                    `Bài ${String(projectIndex + 1).padStart(2, '0')}`,
+                                  project.category || 'Bài tập thực hành',
+                                ]
+                                  .filter(Boolean)
+                                  .join(' · ')}
+                              </p>
+                              <h3 className="ct-project-title">
+                                {project.title}
+                              </h3>
+                              {project.assignmentBrief ? (
+                                <p className="ct-project-brief">
+                                  {project.assignmentBrief}
+                                </p>
+                              ) : null}
+                              <p className="ct-project-summary">
+                                {project.summary}
+                              </p>
+
+                              {takeaways.length > 0 ? (
+                                <ul className="ct-project-takeaways">
+                                  {takeaways.map((point, ptIdx) => (
+                                    <li key={`${project.id}-pt-${ptIdx}`}>
+                                      <Check size={15} strokeWidth={1.5} />
+                                      <span>{point}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              ) : null}
+
+                              {project.tags?.length ? (
+                                <div className="ct-project-tags">
+                                  {project.tags.slice(0, 4).map((tag) => (
+                                    <span key={tag}>{tag}</span>
+                                  ))}
+                                </div>
+                              ) : null}
+
+                              <div className="ct-project-actions">
+                                <div className="ct-project-text-links">
+                                  {docxHref ? (
+                                    <a
+                                      className="ct-project-text-link"
+                                      href={docxHref}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                    >
+                                      <FileText size={13} strokeWidth={1.5} />
+                                      <span>
+                                        {project.docxLinkLabel || 'Tải DOCX'}
+                                      </span>
+                                    </a>
+                                  ) : null}
+                                  {safeLinks.slice(0, 2).map((link) => (
+                                    <a
+                                      key={link.url}
+                                      className="ct-project-text-link"
+                                      href={safeHref(link.url)}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                    >
+                                      <span>{link.label || 'Liên kết'}</span>
+                                      <ExternalLink
+                                        size={12}
+                                        strokeWidth={1.5}
+                                      />
+                                    </a>
+                                  ))}
+                                </div>
+
+                                <button
+                                  type="button"
+                                  className="ct-solid-cta ct-sheen-btn"
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    openProject(project);
+                                  }}
+                                >
+                                  <span>Xem chi tiết</span>
+                                  <ArrowUpRight size={15} strokeWidth={1.5} />
+                                </button>
+                              </div>
                             </div>
                           </article>
                         </ContourReveal>
                       );
                     })}
                   </div>
+
+                  {/* Additional Projects in 2-Column Gallery (view_05.png) */}
+                  {galleryProjects.length > 0 ? (
+                    <div className="ct-project-gallery">
+                      {galleryProjects.map((project, gIndex) => {
+                        const actualIndex = gIndex + leadProjects.length;
+                        const media = project.media?.[0];
+                        const mediaUrl = safeImageUrl(media?.url);
+                        const hasMedia = Boolean(media && mediaUrl);
+                        const docxHref = safeHref(project.docxUrl);
+                        const safeLinks = (project.links ?? []).filter((link) =>
+                          safeHref(link.url),
+                        );
+
+                        return (
+                          <ContourReveal
+                            key={project.id}
+                            root={scrollContainer}
+                            effect="pop"
+                            delay={(gIndex % 2) * 0.08}
+                            className={!hasMedia ? 'md:col-span-2 w-full' : ''}
+                          >
+                            <article
+                              className="ct-project-card"
+                              data-project-card="true"
+                            >
+                              {hasMedia && media && mediaUrl ? (
+                                <div className="ct-project-media-box mb-4">
+                                  <MediaFrame
+                                    media={{ ...media, url: mediaUrl }}
+                                    variant="rounded-card"
+                                    aspectClass="h-full w-full"
+                                    radiusClass="rounded-none"
+                                    primaryColor={REF03_PALETTE.teal}
+                                    secondaryColor={REF03_PALETTE.ink}
+                                    surfaceColor={REF03_PALETTE.paper}
+                                    editable={editable}
+                                    isGenerating={
+                                      generatingProjectId === project.id
+                                    }
+                                    compactBadge
+                                    className="h-full border-0 shadow-none"
+                                    onClick={() => openProject(project)}
+                                    onRegenerateAiImage={
+                                      onRegenerateProjectImage
+                                        ? () =>
+                                            onRegenerateProjectImage(project.id)
+                                        : undefined
+                                    }
+                                    onSwitchToDocx={
+                                      onSwitchProjectImageSource
+                                        ? () =>
+                                            onSwitchProjectImageSource(
+                                              project.id,
+                                              'docx',
+                                            )
+                                        : undefined
+                                    }
+                                  />
+                                  <span className="ct-project-index">
+                                    {String(actualIndex + 1).padStart(2, '0')}
+                                  </span>
+                                </div>
+                              ) : null}
+
+                              <div data-project-content="details">
+                                <p className="ct-project-meta">
+                                  {[
+                                    project.exerciseNumber ||
+                                      `Bài ${String(actualIndex + 1).padStart(2, '0')}`,
+                                    project.category || 'Bài tập',
+                                  ]
+                                    .filter(Boolean)
+                                    .join(' · ')}
+                                </p>
+                                <h3>{project.title}</h3>
+                                <p className="ct-project-summary">
+                                  {project.summary || project.assignmentBrief}
+                                </p>
+                                {project.tags?.length ? (
+                                  <div className="ct-project-tags">
+                                    {project.tags.slice(0, 3).map((tag) => (
+                                      <span key={tag}>{tag}</span>
+                                    ))}
+                                  </div>
+                                ) : null}
+
+                                <div className="mt-4 flex flex-wrap items-center gap-3">
+                                  <button
+                                    type="button"
+                                    className="ct-solid-cta ct-sheen-btn"
+                                    onClick={(event) => {
+                                      event.stopPropagation();
+                                      openProject(project);
+                                    }}
+                                  >
+                                    <span>Xem chi tiết</span>
+                                    <ArrowUpRight size={15} strokeWidth={1.5} />
+                                  </button>
+
+                                  {docxHref ? (
+                                    <a
+                                      className="ct-outline-cta"
+                                      href={docxHref}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                    >
+                                      <span>
+                                        {project.docxLinkLabel || 'DOCX'}
+                                      </span>
+                                      <FileText size={14} strokeWidth={1.5} />
+                                    </a>
+                                  ) : (
+                                    safeLinks.slice(0, 1).map((link) => (
+                                      <a
+                                        key={link.url}
+                                        className="ct-outline-cta"
+                                        href={safeHref(link.url)}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                      >
+                                        <span>{link.label || 'Liên kết'}</span>
+                                        <ArrowUpRight
+                                          size={14}
+                                          strokeWidth={1.5}
+                                        />
+                                      </a>
+                                    ))
+                                  )}
+                                </div>
+                              </div>
+                            </article>
+                          </ContourReveal>
+                        );
+                      })}
+                    </div>
+                  ) : null}
                 </div>
               </section>
             );
           }
 
           if (section.type === 'contact') {
+            const hiddenFields = new Set(
+              about?.contactInfo?.hiddenFields ?? [],
+            );
+            const email = !hiddenFields.has('email')
+              ? about?.contactInfo?.email?.trim()
+              : undefined;
+            const phone = !hiddenFields.has('phone')
+              ? about?.contactInfo?.phone?.trim()
+              : undefined;
+            const website = !hiddenFields.has('website')
+              ? about?.contactInfo?.website?.trim()
+              : undefined;
             const socialLinks = about?.contactInfo?.socials ?? [];
-            const email = about?.contactInfo?.email;
-            const links = [
-              ...(email ? [{ label: 'Email', url: `mailto:${email}` }] : []),
-              ...socialLinks,
-            ].filter((link) => safeHref(link.url));
+
+            const contactRows = [
+              ...(email
+                ? [{ label: 'Email', url: `mailto:${email}`, display: email }]
+                : []),
+              ...(phone
+                ? [{ label: 'Điện thoại', url: `tel:${phone}`, display: phone }]
+                : []),
+              ...(website
+                ? [
+                    {
+                      label: 'Website',
+                      url: website,
+                      display: website.replace(/^https?:\/\//, ''),
+                    },
+                  ]
+                : []),
+              ...socialLinks.map((link) => ({
+                label: link.platform,
+                url: link.url,
+                display: link.url.replace(/^https?:\/\//, ''),
+              })),
+            ].filter((row) => safeHref(row.url));
+
+            const reflectionCards = section.conclusion?.cards ?? [];
+            const courseInfo = section.courseInfo;
+            const footerMeta = [
+              courseInfo?.studentId ? `MSSV: ${courseInfo.studentId}` : null,
+              courseInfo?.studentClass ? `Lớp: ${courseInfo.studentClass}` : null,
+              courseInfo?.instructorName
+                ? `GVHD: ${courseInfo.instructorName}`
+                : null,
+              [courseInfo?.courseCode, courseInfo?.courseName]
+                .filter(Boolean)
+                .join(' · ') || null,
+              courseInfo?.institution || null,
+            ]
+              .filter(Boolean)
+              .join(' · ');
 
             return (
               <section {...commonProps}>
@@ -2609,72 +3366,85 @@ function ContourTelemetryContent({
                   <ContourReveal root={scrollContainer}>
                     <div className="ct-contact-layout">
                       <div>
-                        <p className="ct-eyebrow">
+                        <p className="ct-eyebrow" style={{ color: '#FFD43B' }}>
                           <span>{String(index + 1).padStart(2, '0')}</span>
                           <span aria-hidden="true" className="ct-eyebrow-line" />
                           <span>Kết nối</span>
                         </p>
-                        <h2 className="ct-display ct-contact-title mt-3">
-                          {section.thankYouMessage || title}
+                        <h2 className="ct-contact-title mt-3">
+                          {section.thankYouTitle ||
+                            section.thankYouMessage ||
+                            title}
                         </h2>
                         <p className="ct-contact-copy">
-                          {section.subtitle ||
+                          {section.thankYouSubtitle ||
+                            section.subtitle ||
                             'Cảm ơn bạn đã xem qua hồ sơ học tập và các bài tập thực hành.'}
                         </p>
                       </div>
 
                       <div className="ct-social-list">
-                        {links.map((link, linkIndex) => (
-                          <a
-                            className="ct-social-link"
-                            href={safeHref(link.url)}
-                            target={
-                              link.url?.startsWith('mailto:') ? undefined : '_blank'
-                            }
-                            rel="noreferrer"
-                            key={`${link.url}-${linkIndex}`}
+                        {contactRows.map((row, rowIndex) => (
+                          <CornerFrame
+                            key={`${row.url}-${rowIndex}`}
+                            allFour
+                            className="ct-social-box"
                           >
-                            <span className="ct-social-name">
-                              {'label' in link ? link.label : link.platform}
-                            </span>
-                            <span className="ct-social-value">
-                              {link.url?.replace(/^https?:\/\//, '')}
-                            </span>
-                            <ArrowUpRight size={18} strokeWidth={1.5} />
-                          </a>
+                            <a
+                              className="ct-social-link"
+                              href={safeHref(row.url)}
+                              target={
+                                row.url.startsWith('mailto:') ||
+                                row.url.startsWith('tel:')
+                                  ? undefined
+                                  : '_blank'
+                              }
+                              rel="noreferrer"
+                            >
+                              <span className="ct-social-name">{row.label}</span>
+                              <span className="ct-social-value">
+                                {row.display}
+                              </span>
+                              <ArrowUpRight size={18} strokeWidth={1.5} />
+                            </a>
+                          </CornerFrame>
                         ))}
-                        {!links.length ? (
-                          <a
-                            className="ct-social-link"
-                            href={
-                              safeHref(
-                                hero?.ctaButtons?.find((b) => safeHref(b.href))
-                                  ?.href,
-                              ) || '#hero'
-                            }
-                          >
-                            <span className="ct-social-name">Kết nối</span>
-                            <span className="ct-social-value">
-                              {hero?.ctaButtons?.[0]?.label || 'Quay lại đầu trang'}
-                            </span>
-                            <ArrowUpRight size={18} strokeWidth={1.5} />
-                          </a>
+                        {!contactRows.length ? (
+                          <CornerFrame allFour className="ct-social-box">
+                            <a className="ct-social-link" href="#hero">
+                              <span className="ct-social-name">Hồ sơ</span>
+                              <span className="ct-social-value">
+                                Quay lại phần mở đầu
+                              </span>
+                              <ArrowUpRight size={18} strokeWidth={1.5} />
+                            </a>
+                          </CornerFrame>
                         ) : null}
                       </div>
                     </div>
                   </ContourReveal>
 
+                  {reflectionCards.length > 0 ? (
+                    <ContourReveal root={scrollContainer} delay={0.1}>
+                      <div className="ct-reflection-grid">
+                        {reflectionCards.map((card) => (
+                          <article
+                            key={card.id}
+                            className="ct-reflection-card"
+                            data-conclusion-card-id={card.id}
+                          >
+                            <span>{card.number}</span>
+                            <h3>{card.title}</h3>
+                            <p>{card.body}</p>
+                          </article>
+                        ))}
+                      </div>
+                    </ContourReveal>
+                  ) : null}
+
                   <footer className="ct-footer">
-                    <strong>{name}</strong>
-                    <span>
-                      {[
-                        section.courseInfo?.studentName,
-                        section.courseInfo?.courseCode,
-                        section.courseInfo?.institution,
-                      ]
-                        .filter(Boolean)
-                        .join(' · ') || role}
-                    </span>
+                    <strong>{courseInfo?.studentName || name}</strong>
+                    <span>{footerMeta || role}</span>
                   </footer>
                 </div>
               </section>
