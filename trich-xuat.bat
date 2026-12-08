@@ -2,21 +2,23 @@
 
 chcp 65001 >nul
 
-setlocal EnableDelayedExpansion
+setlocal DisableDelayedExpansion
 
 cd /d "%~dp0"
 
+set "NPM_CMD=npx.cmd"
 
 
-title Portfolio Factory - Deep Reference Extractor v2
+
+title Portfolio Factory - Full Visual Motion Extractor v3
 
 
 
 echo ========================================================
 
-echo   PORTFOLIO FACTORY - DEEP EXTRACT ^& AI PROMPT v2
+echo   PORTFOLIO FACTORY - FULL VISUAL MOTION EXTRACTOR v3
 
-echo   (Boc anh + CSS Tokens + Keyframes + Scroll + Hover)
+echo   (Screenshots + CSS/WAAPI + Hover/Focus/Active + Scroll Timeline)
 
 echo ========================================================
 
@@ -28,7 +30,7 @@ echo.
 
 echo Chon thao tac:
 
-echo    [1] Trich xuat web mau MOI (chup anh + boc CSS/Motion + tao Prompt 2 luot)
+echo    [1] Trich xuat web mau FULL (anh + CSS + keyframes + WAAPI + hover/focus/active + scroll timeline)
 
 echo    [2] Chi COPY nhanh Prompt Luot 2 (hoac Luot 1 / Full) tu thu muc refs\ co san
 
@@ -46,9 +48,27 @@ if "%RUN_MODE%"=="2" goto :quick_copy_menu
 
 
 
-:: 2. Tim script extract (uu tien extract-deep-ref.ts)
+if not exist "node_modules\.bin\tsx.cmd" (
 
-set "SCRIPT_PATH="
+    echo [LOI] Chua co tsx trong node_modules. Hay chay npm.cmd install truoc.
+
+    pause
+
+    exit /b 1
+
+)
+
+if not exist "node_modules\.bin\playwright.cmd" (
+
+    echo [LOI] Chua co Playwright trong node_modules. Hay chay npm.cmd install truoc.
+
+    pause
+
+    exit /b 1
+
+)
+
+
 
 set "IS_DEEP=0"
 
@@ -240,7 +260,9 @@ echo  Script   : %SCRIPT_PATH%
 
 echo --------------------------------------------------------
 
-echo [1/2] Dang chay Playwright boc sau CSS, Motion, Scroll, Hover va Anh...
+echo [1/2] Dang chay Playwright FULL: CSS, WAAPI, keyframes, media queries, hover/focus/active, scroll container, timeline va anh...
+
+echo      Quy uoc: viewport 1440x900, cuon 800px, cho 600ms moi moc; mobile 390x844.
 
 echo.
 
@@ -248,11 +270,19 @@ echo.
 
 if "%IS_DEEP%"=="1" (
 
-    call npx tsx "%SCRIPT_PATH%" "%TARGET_URL%" "%OUT_DIR%" "%TEMPLATE_FILE%"
+    call %NPM_CMD% tsx "%SCRIPT_PATH%" "%TARGET_URL%" "%OUT_DIR%" "%TEMPLATE_FILE%"
+
+    if not errorlevel 1 (
+
+        echo [1.5/2] Dang chay Interaction Crawler: menu, tab, accordion, modal, keyboard, resize va DOM mutation...
+
+        call %NPM_CMD% tsx "src\scripts\extract-interactions.ts" "%TARGET_URL%" "%OUT_DIR%"
+
+    )
 
 ) else (
 
-    call npx tsx "%SCRIPT_PATH%" "%TARGET_URL%" "%OUT_DIR%"
+    call %NPM_CMD% tsx "%SCRIPT_PATH%" "%TARGET_URL%" "%OUT_DIR%"
 
     if not errorlevel 1 (
 
@@ -262,11 +292,15 @@ if "%IS_DEEP%"=="1" (
 
                 echo [1.5/2] Dang chay write-spec.ts bo sung spec.md...
 
-                call npx tsx "src\scripts\write-spec.ts" "%TARGET_URL%" "%OUT_DIR%"
+                call %NPM_CMD% tsx "src\scripts\write-spec.ts" "%TARGET_URL%" "%OUT_DIR%"
 
             )
 
         )
+
+        echo [1.8/2] Dang chay Interaction Crawler bo sung...
+
+        call %NPM_CMD% tsx "src\scripts\extract-interactions.ts" "%TARGET_URL%" "%OUT_DIR%"
 
     )
 
@@ -391,6 +425,14 @@ echo  [XONG] Da COPY %PROMPT_LABEL% vao Clipboard!
 echo  - File prompt : %PROMPT_FILE%
 
 echo  - Spec chi tiet: %WIN_OUT_DIR%\spec.md
+
+echo  - Du lieu motion: %WIN_OUT_DIR%\motion-data.json
+
+echo  - Du lieu interaction: %WIN_OUT_DIR%\interaction-data.json
+
+echo  - Anh desktop:   %WIN_OUT_DIR%\view_00.png ... view_10.png
+
+echo  - Anh mobile:    %WIN_OUT_DIR%\mobile_01.png, mobile_02.png
 
 echo  - Buoc tiep   : Mo New Chat (+) trong Antigravity -> Ctrl + V
 

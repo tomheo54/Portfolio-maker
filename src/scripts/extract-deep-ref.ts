@@ -47,6 +47,44 @@ interface ActiveAnimationInfo {
   easing: string;
   iterations: string;
   delay: string;
+  playState?: string;
+  currentTime?: string;
+  keyframes?: string[];
+}
+
+interface TransitionSample {
+  target: string;
+  properties: string[];
+  duration: string;
+  easing: string;
+}
+
+interface InteractionProbe {
+  role: string;
+  selector: string;
+  text: string;
+  states: Array<"hover" | "focus" | "active">;
+  before: Record<string, string>;
+  after: Record<string, string>;
+  eventEffects: string[];
+}
+
+interface ScrollElementSample {
+  target: string;
+  position: string;
+  transform: string;
+  opacity: string;
+  backgroundColor: string;
+  className: string;
+}
+
+interface ScrollStateSample {
+  percent: number;
+  scrollY: number;
+  scrollTop: number;
+  scrollContainer: string;
+  elements: ScrollElementSample[];
+  activeAnimations: ActiveAnimationInfo[];
 }
 
 interface FixedChromeInfo {
@@ -108,6 +146,10 @@ interface ExtractedSpec {
   sections: SectionBlueprint[];
   keyframes: KeyframeInfo[];
   activeAnimations: ActiveAnimationInfo[];
+  transitions: TransitionSample[];
+  interactionProbes: InteractionProbe[];
+  scrollStates: ScrollStateSample[];
+  mediaQueries: string[];
   scrollChoreography: ScrollDeltaPoint[];
   hoverDiffs: HoverDiffInfo[];
   specialLayers: {
@@ -360,20 +402,47 @@ async function extractStaticAndMotion(page: Page) {
       }
     }
 
-    // 6. CSS @keyframes
+    // 6. CSS @keyframes, transitions and media-query rules. Walk nested rules so
+    // CSS-in-JS and responsive layers are not silently omitted.
     const keyframes: KeyframeInfo[] = [];
-    for (const sheet of Array.from(document.styleSheets)) {
-      try {
-        for (const rule of Array.from(sheet.cssRules || [])) {
+    const mediaQueries: string[] = [];
+    const transitions: TransitionSample[] = [];
+    const visitRules = (rules: CSSRuleList) => {
+      for (const rule of Array.from(rules)) {
+        try {
           if (rule instanceof CSSKeyframesRule) {
             const subRules = Array.from(rule.cssRules)
-              .slice(0, 6)
+              .slice(0, 20)
               .map((kr) => kr.cssText.replace(/\s+/g, " ").trim());
             keyframes.push({ name: rule.name, rules: subRules });
+          } else if (rule instanceof CSSMediaRule) {
+            mediaQueries.push(rule.conditionText);
+            visitRules(rule.cssRules);
+          } else if (rule instanceof CSSGroupingRule) {
+            visitRules(rule.cssRules);
           }
+        } catch {
+          // Cross-origin or browser-protected stylesheet rule.
         }
+      }
+    };
+    for (const sheet of Array.from(document.styleSheets)) {
+      try {
+        visitRules(sheet.cssRules);
       } catch {
-        // Cross-origin stylesheet
+        // Cross-origin stylesheet.
+      }
+    }
+
+    for (const el of allEls) {
+      const st = getComputedStyle(el);
+      if (st.transitionProperty !== "all" && st.transitionProperty !== "none") {
+        transitions.push({
+          target: `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}`,
+          properties: st.transitionProperty.split(",").map((v) => v.trim()).slice(0, 12),
+          duration: st.transitionDuration,
+          easing: st.transitionTimingFunction,
+        });
       }
     }
 
@@ -404,6 +473,15 @@ async function extractStaticAndMotion(page: Page) {
               ? "infinite"
               : String(timing?.iterations ?? 1),
           delay: timing?.delay ? `${timing.delay}ms` : "0ms",
+          playState: anim.playState,
+          currentTime:
+            typeof anim.currentTime === "number" ? `${Math.round(anim.currentTime)}ms` : undefined,
+          keyframes: eff?.getKeyframes().slice(0, 12).map((frame) =>
+            Object.entries(frame)
+              .filter(([key]) => key !== "offset" && key !== "computedOffset")
+              .map(([key, value]) => `${key}:${String(value)}`)
+              .join(";")
+          ),
         });
       }
     }
@@ -486,8 +564,10 @@ async function extractStaticAndMotion(page: Page) {
       typography,
       fixedChrome: fixedChrome.slice(0, 10),
       sections,
-      keyframes: keyframes.slice(0, 20),
+      keyframes: keyframes.slice(0, 40),
       activeAnimations,
+      transitions: transitions.slice(0, 80),
+      mediaQueries: Array.from(new Set(mediaQueries)).slice(0, 80),
       specialLayers: {
         canvasCount: document.querySelectorAll("canvas").length,
         svgCount: document.querySelectorAll("svg").length,
@@ -572,9 +652,161 @@ async function sampleHoverInteractions(page: Page): Promise<HoverDiffInfo[]> {
   return results;
 }
 
+async function sampleInteractionProbes(page: Page): Promise<InteractionProbe[]> {
+  const results: InteractionProbe[] = [];
+  const targets: Array<{ role: string; selector: string }> = [
+    { role: "Navigation", selector: "header a, nav a" },
+    { role: "Button", selector: "button, [role='button'], a[class*='btn'], a[class*='button']" },
+    { role: "Card", selector: "article, [class*='project'], [class*='card'], li" },
+    { role: "Form Control", selector: "input, textarea, select" },
+  ];
+  const props = [
+    "transform", "color", "backgroundColor", "borderColor", "opacity",
+    "boxShadow", "filter", "outlineColor", "textDecorationLine",
+  ] as const;
+
+  for (const target of targets) {
+    const locator = page.locator(target.selector);
+    const count = Math.min(await locator.count(), 3);
+    for (let index = 0; index < count; index += 1) {
+      const item = locator.nth(index);
+      try {
+        if (!(await item.isVisible())) continue;
+        const before = await item.evaluate((el, pList) => {
+          const st = getComputedStyle(el);
+          const styles: Record<string, string> = {};
+          for (const property of pList) styles[property] = st[property as keyof CSSStyleDeclaration] as string;
+          return {
+            styles,
+            text: (el.textContent || (el as HTMLInputElement).value || "").replace(/\s+/g, " ").trim().slice(0, 60),
+          };
+        }, props);
+        const states: Array<"hover" | "focus" | "active"> = [];
+        const eventEffects: string[] = [];
+        let after = before.styles;
+
+        await item.hover({ force: true, timeout: 1500 });
+        await page.waitForTimeout(250);
+        after = await item.evaluate((el, pList) => {
+          const st = getComputedStyle(el);
+          const styles: Record<string, string> = {};
+          for (const property of pList) styles[property] = st[property as keyof CSSStyleDeclaration] as string;
+          return styles;
+        }, props);
+        if (JSON.stringify(after) !== JSON.stringify(before.styles)) states.push("hover");
+
+        await item.focus();
+        await page.waitForTimeout(150);
+        const focused = await item.evaluate((el, pList) => {
+          const st = getComputedStyle(el);
+          const styles: Record<string, string> = {};
+          for (const property of pList) styles[property] = st[property as keyof CSSStyleDeclaration] as string;
+          return styles;
+        }, props);
+        if (JSON.stringify(focused) !== JSON.stringify(before.styles)) states.push("focus");
+        after = focused;
+
+        await page.mouse.down();
+        await page.waitForTimeout(120);
+        const pressed = await item.evaluate((el, pList) => {
+          const st = getComputedStyle(el);
+          const styles: Record<string, string> = {};
+          for (const property of pList) styles[property] = st[property as keyof CSSStyleDeclaration] as string;
+          return styles;
+        }, props);
+        await page.mouse.up();
+        if (JSON.stringify(pressed) !== JSON.stringify(before.styles)) states.push("active");
+        after = pressed;
+
+        if (states.length > 0) {
+          eventEffects.push(...Array.from(new Set(states.map((state) => `${state}:computed-style-change`))));
+          results.push({
+            role: `${target.role} #${index + 1}`,
+            selector: target.selector,
+            text: before.text || target.selector,
+            states: Array.from(new Set(states)),
+            before: before.styles,
+            after,
+            eventEffects,
+          });
+        }
+        await page.mouse.move(0, 0);
+      } catch {
+        // Ignore inaccessible, covered, or navigation-triggering controls.
+      }
+    }
+  }
+  return results;
+}
+async function sampleScrollStates(page: Page): Promise<ScrollStateSample[]> {
+  return page.evaluate(async () => {
+    const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    const candidates = [
+      document.scrollingElement,
+      ...Array.from(document.querySelectorAll<HTMLElement>("body *")),
+    ].filter((el): el is HTMLElement => {
+      if (!el) return false;
+      const st = getComputedStyle(el);
+      return (st.overflowY === "auto" || st.overflowY === "scroll") && el.scrollHeight > el.clientHeight + 80;
+    });
+    const container = candidates.sort((a, b) => b.scrollHeight - a.scrollHeight)[0] || document.documentElement;
+    const maxScroll = Math.max(container.scrollHeight - container.clientHeight, 0);
+    const watched = Array.from(document.querySelectorAll<HTMLElement>("header, nav, main h1, main h2, [class*='hero'], [class*='project'], [class*='card']"))
+      .filter((el) => el.getBoundingClientRect().width > 20)
+      .slice(0, 40);
+    const descriptor = (el: HTMLElement): ScrollElementSample => {
+      const st = getComputedStyle(el);
+      return {
+        target: `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}`,
+        position: st.position,
+        transform: st.transform,
+        opacity: st.opacity,
+        backgroundColor: st.backgroundColor,
+        className: typeof el.className === "string" ? el.className.slice(0, 120) : "",
+      };
+    };
+    const samples: ScrollStateSample[] = [];
+    const positions = Array.from({ length: Math.floor(maxScroll / 800) + 1 }, (_, index) => Math.min(index * 800, maxScroll));
+    if (positions[positions.length - 1] !== maxScroll) positions.push(maxScroll);
+    for (const y of positions) {
+      const ratio = maxScroll > 0 ? y / maxScroll : 0;
+      container.scrollTop = y;
+      window.scrollTo(0, y);
+      await sleep(600);
+      const activeAnimations: ActiveAnimationInfo[] = typeof document.getAnimations === "function"
+        ? document.getAnimations().slice(0, 40).map((anim) => {
+            const effect = anim.effect as KeyframeEffect | null;
+            const timing = effect?.getComputedTiming();
+            const target = effect?.target as HTMLElement | null;
+            return {
+              name: (anim as CSSAnimation).animationName || anim.id || "waapi-anim",
+              target: target ? `${target.tagName.toLowerCase()}${target.id ? `#${target.id}` : ""}` : "unknown",
+              duration: timing?.duration ? `${timing.duration}ms` : "auto",
+              easing: timing?.easing || "linear",
+              iterations: timing?.iterations === Infinity ? "infinite" : String(timing?.iterations ?? 1),
+              delay: timing?.delay ? `${timing.delay}ms` : "0ms",
+              playState: anim.playState,
+              currentTime: typeof anim.currentTime === "number" ? `${Math.round(anim.currentTime)}ms` : undefined,
+            };
+          })
+        : [];
+      samples.push({
+        percent: Math.round(ratio * 100),
+        scrollY: y,
+        scrollTop: container.scrollTop,
+        scrollContainer: container === document.documentElement ? "document" : `${container.tagName.toLowerCase()}${container.id ? `#${container.id}` : ""}`,
+        elements: watched.map(descriptor),
+        activeAnimations,
+      });
+    }
+    container.scrollTop = 0;
+    window.scrollTo(0, 0);
+    return samples;
+  });
+}
+
 function buildSpecMarkdown(spec: ExtractedSpec): string {
   const lines: string[] = [];
-  lines.push(`# Reference Design & Motion Spec`);
   lines.push(`- **URL:** ${spec.url}`);
   lines.push(`- **Title:** ${spec.title}`);
   lines.push(
@@ -666,6 +898,24 @@ function buildSpecMarkdown(spec: ExtractedSpec): string {
       );
     }
   }
+  if (spec.activeAnimations.length > 0) {
+    lines.push(`### Active Running Animations (WAAPI)`);
+    for (const a of spec.activeAnimations.slice(0, 12)) {
+      lines.push(
+        `- \`${a.name}\` on \`${a.target}\` — duration: ${a.duration}, easing: ${a.easing}, iterations: ${a.iterations}, delay: ${a.delay}, state: ${a.playState || "unknown"}`
+      );
+    }
+  }
+  if (spec.transitions.length > 0) {
+    lines.push(`### CSS Transitions`);
+    for (const transition of spec.transitions.slice(0, 24)) {
+      lines.push(`- \`${transition.target}\`: ${transition.properties.join(", ")} — ${transition.duration}, ${transition.easing}`);
+    }
+  }
+  if (spec.mediaQueries.length > 0) {
+    lines.push(`### Responsive Media Queries`);
+    for (const query of spec.mediaQueries.slice(0, 30)) lines.push(`- \`${query}\``);
+  }
   lines.push(`### Scroll Checkpoints (Color Shifts & Sticky Triggers)`);
   for (const sc of spec.scrollChoreography) {
     const stickyNote = sc.stickyActive.length
@@ -677,7 +927,29 @@ function buildSpecMarkdown(spec: ExtractedSpec): string {
   }
   lines.push("");
 
-  lines.push(`## 7. Hover Micro-Interactions`);
+  lines.push(`## 7. Hover, Focus & Active Interactions`);
+  if (spec.interactionProbes.length === 0) {
+    lines.push(`- No computed state changes captured on sampled controls.`);
+  } else {
+    for (const probe of spec.interactionProbes.slice(0, 30)) {
+      const changed = Object.entries(probe.after)
+        .filter(([key, value]) => value !== probe.before[key])
+        .map(([key, value]) => `${key}: \`${probe.before[key]}\` -> \`${value}\``)
+        .join("; ");
+      lines.push(`- **${probe.role}** (${probe.states.join(" + ")}) "${probe.text}": ${changed || "event detected"}`);
+    }
+  }
+  lines.push(`### Scroll-linked element samples`);
+  for (const state of spec.scrollStates.slice(0, 11)) {
+    const changedCount = state.elements.filter((element, index) => {
+      const first = spec.scrollStates[0]?.elements[index];
+      return first && (first.transform !== element.transform || first.opacity !== element.opacity || first.backgroundColor !== element.backgroundColor);
+    }).length;
+    lines.push(`- **${state.percent}%** (${state.scrollContainer}, top=${state.scrollTop}px): ${changedCount} watched element changes, ${state.activeAnimations.length} active animations`);
+  }
+  lines.push("");
+
+  lines.push(`## 8. Hover Micro-Interactions (Legacy Diff)`);
   if (spec.hoverDiffs.length === 0) {
     lines.push(`- No computed hover diffs captured on sampled elements.`);
   } else {
@@ -690,9 +962,11 @@ function buildSpecMarkdown(spec: ExtractedSpec): string {
   }
   lines.push("");
 
-  lines.push(`## 8. Key Screenshots`);
-  lines.push(`- Desktop (5 key frames): ${spec.screenshots.keyDesktop.join(", ")}`);
-  lines.push(`- Mobile (390x844): ${spec.screenshots.mobile.join(", ")}`);
+  lines.push(`## 9. Key Screenshots`);
+  lines.push(`- Desktop frames (${spec.screenshots.allDesktop.length}, every 800px): ${spec.screenshots.allDesktop.join(", ")}`);
+  lines.push(`- Desktop key frames: ${spec.screenshots.keyDesktop.join(", ")}`);
+  lines.push(`- Mobile frames (${spec.screenshots.mobile.length}): ${spec.screenshots.mobile.join(", ")}`);
+  lines.push(`- Interaction crawler (when present): interaction-*-baseline.png and matching *-before.png / *-after.png; see interaction-data.json for scenario index.`);
 
   return lines.join("\n");
 }
@@ -728,13 +1002,25 @@ function buildPrompts(
   if (spec.hoverDiffs.length > 0) {
     motionHints.push(`Hover micro-interactions (${spec.hoverDiffs.length} mẫu đã bóc trong spec.md)`);
   }
+  if (spec.interactionProbes.length > 0) {
+    motionHints.push(`Hover/focus/active states (${spec.interactionProbes.length} probe)`);
+  }
+  if (spec.scrollStates.length > 0) {
+    motionHints.push(`Scroll-linked timeline (${spec.scrollStates.length} checkpoints, 800px)`);
+  }
+  if (spec.transitions.length > 0) {
+    motionHints.push(`CSS transitions (${spec.transitions.length} targets)`);
+  }
 
   const keyImgs = spec.screenshots.keyDesktop;
-  const turn1Imgs = keyImgs.slice(0, 3).join(", ");
-  const turn2Imgs = keyImgs.slice(2).join(", ");
+  const allVisualImgs = [...spec.screenshots.allDesktop, ...spec.screenshots.mobile];
+  const allVisualList = allVisualImgs.join(", ");
+  const interactionImages = "interaction-desktop-baseline.png, interaction-tablet-baseline.png, interaction-mobile-baseline.png, plus matching interaction-* before/after screenshots listed by scenario in interaction-data.json";
+  const turn1Imgs = allVisualList;
+  const turn2Imgs = allVisualList;
 
   const headerContext = [
-    `Đọc AGENTS.md, ${outDir}/spec.md và CHỈ xem các ảnh đại diện được chỉ định bên dưới (không đọc thêm docs/ hay các template thừa để tiết kiệm token).`,
+    `Đọc AGENTS.md, ${outDir}/spec.md và nếu có thì đọc thêm ${outDir}/interaction-data.json. Xem TOÀN BỘ các ảnh desktop/mobile được liệt kê trong prompt; sau đó xem baseline và các cặp before/after của interaction scenario liên quan (danh sách trong interaction-data.json), không chỉ xem 3 ảnh đại diện.`,
     `Dùng src/templates/archetypes/FolioFlowTemplate.tsx làm khuôn mẫu tích hợp duy nhất (props theo portfolio.schema.ts, theme.schema.ts, visual-primitives, AssignmentDetailModal, MotionPreferenceProvider, không làm gãy beta/templates/TempArchetypeBridge.tsx).`,
     ``,
     `### THÔNG SỐ ĐÃ BÓC TÁCH TỪ WEB MẪU (${spec.url}):`,
@@ -753,7 +1039,7 @@ function buildPrompts(
     headerContext,
     ``,
     `### NHIỆM VỤ LƯỢT 1/2 — KHUNG CHROME + HERO + ABOUT + SKILLS:`,
-    `- **Ảnh cần xem ở lượt này:** ${turn1Imgs} (trong \`${outDir}/\`).`,
+    `- **Toàn bộ ảnh cần xem ở lượt này (${allVisualImgs.length} ảnh desktop/mobile):** ${turn1Imgs}. Xem baseline: ${interactionImages}. Với interaction, dùng cặp before/after của các scenario liên quan theo interaction-data.json; không giới hạn ở 3 ảnh.`,
     `- Đập đi xây lại \`src/templates/archetypes/${templateFile}\` cho phần nửa trên:`,
     `  1. Nạp/kiểm tra Google Fonts trong \`src/app/layout.tsx\` (có \`"vietnamese"\`).`,
     `  2. Dựng hệ thống màu/texture nền/grid và Chrome điều hướng (Navbar hoặc Corner Chrome đúng như Mục 4 của \`spec.md\`).`,
@@ -764,7 +1050,7 @@ function buildPrompts(
   ].join("\n");
 
   const promptTurn2 = [
-    `Tiếp tục hoàn thiện LƯỢT 2/2 cho \`src/templates/archetypes/${templateFile}\` dựa trên \`${outDir}/spec.md\` và chỉ xem thêm ảnh: ${turn2Imgs} (trong \`${outDir}/\`).`,
+    `Tiếp tục hoàn thiện LƯỢT 2/2 cho src/templates/archetypes/${templateFile} dựa trên ${outDir}/spec.md và ${outDir}/interaction-data.json. Xem TOÀN BỘ ${allVisualImgs.length} ảnh desktop/mobile: ${turn2Imgs}; đối chiếu baseline và cặp interaction before/after liên quan, không chỉ xem 3 ảnh.`,
     ``,
     `### NHIỆM VỤ LƯỢT 2/2 — PROJECTS + EDUCATION + CONTACT + MOTION POLISH:`,
     `1. **Section Bài tập / Dự án (Projects):** Dựng đúng kiểu hiển thị của web mẫu (bảng mục lục, sân khấu sticky, hoặc gallery xen kẽ theo Mục 5 & 6 của \`spec.md\`), dùng \`MediaFrame\`, có bộ lọc mượt bằng \`motion/react\` (\`layoutId\`) nếu phù hợp, dựng đúng hiệu ứng hover ở Mục 7, click mở \`AssignmentDetailModal\`.`,
@@ -778,7 +1064,7 @@ function buildPrompts(
     headerContext,
     ``,
     `### NHIỆM VỤ (BẢN GỘP 1 LƯỢT):`,
-    `- **Ảnh cần xem:** ${keyImgs.join(", ")} (trong \`${outDir}/\`).`,
+    `- **Toàn bộ ảnh cần xem (${allVisualImgs.length} ảnh desktop/mobile):** ${allVisualList} (trong ${outDir}/). Xem thêm interaction baseline: ${interactionImages}; chọn các cặp before/after có hiệu ứng theo interaction-data.json.`,
     `- Đập đi xây lại hoàn toàn \`src/templates/archetypes/${templateFile}\` từ đầu đến cuối (Chrome/Navbar -> Hero -> About -> Skills -> Projects + \`AssignmentDetailModal\` -> Education -> Contact), bám sát 95% \`${outDir}/spec.md\`.`,
     `- **Kiểm tra gọn nhẹ:** Chạy \`npm run typecheck\` và cập nhật bảng trạng thái ngắn gọn (<40 dòng) vào \`Rule/08_b_n_giao_c_ng_vi_c_cho_ai_handover.md\`. Không chạy chụp ảnh Playwright.`,
   ].join("\n");
@@ -808,21 +1094,51 @@ async function main() {
     console.log("[DeepExtract] Extracting CSS tokens, typography, DOM & animations...");
     const baseData = await extractStaticAndMotion(page);
 
-    console.log("[DeepExtract] Sampling hover micro-interactions...");
+    console.log("[DeepExtract] Sampling hover, focus and active interaction states...");
     const hoverDiffs = await sampleHoverInteractions(page);
+    const interactionProbes = await sampleInteractionProbes(page);
+
+    // Capture scroll-linked visual states from the real scroll container, including
+    // sticky/transform/opacity changes and animation timelines at each checkpoint.
+    console.log("[DeepExtract] Sampling scroll-linked animation states...");
+    const scrollStates = await sampleScrollStates(page);
 
     // 2. Scroll choreography & 11 desktop screenshots (0% -> 100%)
     console.log("[DeepExtract] Capturing scroll choreography & desktop frames...");
-    const totalScroll = Math.max(baseData.scrollHeight - 900, 0);
-    const steps = 10;
+    const scrollMetrics = await page.evaluate(() => {
+      const candidates = [document.scrollingElement, ...Array.from(document.querySelectorAll<HTMLElement>("body *"))]
+        .filter((el): el is HTMLElement => {
+          if (!el) return false;
+          const st = getComputedStyle(el);
+          return (st.overflowY === "auto" || st.overflowY === "scroll") && el.scrollHeight > el.clientHeight + 80;
+        });
+      const container = candidates.sort((a, b) => b.scrollHeight - a.scrollHeight)[0] || document.documentElement;
+      return { maxScroll: Math.max(container.scrollHeight - container.clientHeight, 0), isDocument: container === document.documentElement };
+    });
+    const totalScroll = scrollMetrics.maxScroll;
     const allDesktop: string[] = [];
     const scrollChoreography: ScrollDeltaPoint[] = [];
+    const scrollPoints = Array.from(
+      { length: Math.floor(totalScroll / 800) + 1 },
+      (_, index) => Math.min(index * 800, totalScroll)
+    );
+    if (scrollPoints[scrollPoints.length - 1] !== totalScroll) scrollPoints.push(totalScroll);
 
-    for (let i = 0; i <= steps; i++) {
-      const ratio = i / steps;
-      const y = Math.round(totalScroll * ratio);
-      await page.evaluate((scrollY) => window.scrollTo(0, scrollY), y);
-      await page.waitForTimeout(450);
+    for (let i = 0; i < scrollPoints.length; i += 1) {
+      const y = scrollPoints[i];
+      const ratio = totalScroll > 0 ? y / totalScroll : 0;
+      await page.evaluate(({ scrollY, isDocument }) => {
+        const candidates = [document.scrollingElement, ...Array.from(document.querySelectorAll<HTMLElement>("body *"))]
+          .filter((el): el is HTMLElement => {
+            if (!el) return false;
+            const st = getComputedStyle(el);
+            return (st.overflowY === "auto" || st.overflowY === "scroll") && el.scrollHeight > el.clientHeight + 80;
+          });
+        const container = candidates.sort((a, b) => b.scrollHeight - a.scrollHeight)[0] || document.documentElement;
+        container.scrollTop = scrollY;
+        if (isDocument) window.scrollTo(0, scrollY);
+      }, { scrollY: y, isDocument: scrollMetrics.isDocument });
+      await page.waitForTimeout(600);
 
       const fileName = `view_${String(i).padStart(2, "0")}.png`;
       await page.screenshot({ path: path.join(outDir, fileName) });
@@ -892,10 +1208,12 @@ async function main() {
     await mobileCtx.close();
 
     // 4. Pick 5 representative desktop frames (0%, 20%, 50%, 80%, 100%)
-    const keyIndices = [0, 2, 5, 8, 10];
+    const keyIndices = [0, 0.2, 0.5, 0.8, 1].map((ratio) =>
+      Math.round(ratio * Math.max(allDesktop.length - 1, 0))
+    );
     const keyDesktop = keyIndices
       .map((i) => allDesktop[Math.min(i, allDesktop.length - 1)])
-      .filter((v, i, a) => a.indexOf(v) === i);
+      .filter((v, i, a) => Boolean(v) && a.indexOf(v) === i);
 
     const fullSpec: ExtractedSpec = {
       url,
@@ -914,6 +1232,10 @@ async function main() {
       sections: baseData.sections,
       keyframes: baseData.keyframes,
       activeAnimations: baseData.activeAnimations,
+      transitions: baseData.transitions,
+      mediaQueries: baseData.mediaQueries,
+      interactionProbes,
+      scrollStates,
       scrollChoreography,
       hoverDiffs,
       specialLayers: baseData.specialLayers,

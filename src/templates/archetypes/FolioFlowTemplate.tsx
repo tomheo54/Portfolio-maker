@@ -3,25 +3,14 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpRight,
-  BookOpen,
-  Compass,
   ExternalLink,
-  GraduationCap,
   List,
-  Mail,
-  MapPin,
   Pause,
-  Phone,
   Play,
-  Sparkles,
-  Target,
   X,
 } from 'lucide-react';
 import type {
   AboutSection,
-  ContactSection,
-  EducationSection,
-  ExperienceSection,
   HeroSection,
   PortfolioSection,
   ProjectItem,
@@ -37,15 +26,75 @@ import { VisualEffectsLayer } from '@/components/visual-primitives/VisualEffects
 import { AvatarFrame } from '@/components/visual-primitives/AvatarFrame';
 import { MediaFrame } from '@/components/visual-primitives/MediaFrame';
 import { DecorationLayer } from '@/components/visual-primitives/DecorationLayer';
-import { PortfolioReveal } from '@/components/motion/PortfolioMotionPrimitives';
+import { PortfolioReveal, PortfolioStagger, PortfolioStaggerItem } from '@/components/motion/PortfolioMotionPrimitives';
 import { MotionPreferenceProvider } from '@/components/motion/MotionPreferenceProvider';
 import * as m from 'motion/react-m';
+import { useReducedMotion } from 'motion/react';
 import { AssignmentDetailModal } from '@/templates/blocks/AssignmentDetailModal';
 import { FolioFlowScrollStage } from './FolioFlowScrollStage';
 import { getVisibleSkillCategories } from '@/templates/blocks/skills-visibility';
 import { DEFAULT_CONCLUSION_CONFIG } from '@/templates/blocks/conclusion-defaults';
 import { getFontStack, getThemeTokens } from './archetypeStyles';
 import type { ArchetypeTemplateProps } from './TemplateShell';
+import { usePortfolioStore } from '@/store/usePortfolioStore';
+
+type FolioFlowInlineEditProps = {
+  value: string;
+  editable: boolean;
+  as?: 'h1' | 'h2' | 'h3' | 'p' | 'span' | 'strong' | 'div';
+  className?: string;
+  ariaLabel: string;
+  placeholder?: string;
+  multiline?: boolean;
+  onActivate?: () => void;
+  onSave: (value: string) => void;
+};
+
+function FolioFlowInlineEdit({
+  value,
+  editable,
+  as = 'span',
+  className,
+  ariaLabel,
+  placeholder = 'Nhấp để chỉnh sửa',
+  multiline = false,
+  onActivate,
+  onSave,
+}: FolioFlowInlineEditProps) {
+  const Element = as;
+  const headingLevel = as === 'h1' ? 1 : as === 'h2' ? 2 : as === 'h3' ? 3 : undefined;
+  if (!editable) return <Element className={className}>{value || placeholder}</Element>;
+
+  return (
+    <Element
+      className={`ff-inline-edit ${className ?? ''}`}
+      contentEditable
+      suppressContentEditableWarning
+      role={headingLevel ? 'heading' : 'textbox'}
+      aria-level={headingLevel}
+      aria-label={headingLevel ? undefined : ariaLabel}
+      tabIndex={0}
+      onFocus={onActivate}
+      onBlur={(event) => {
+        const nextValue = event.currentTarget.textContent?.trim() ?? '';
+        if (nextValue !== value) onSave(nextValue);
+      }}
+      onKeyDown={(event) => {
+        if (!multiline && event.key === 'Enter') {
+          event.preventDefault();
+          event.currentTarget.blur();
+        }
+        if (event.key === 'Escape') {
+          event.currentTarget.textContent = value;
+          event.currentTarget.blur();
+        }
+      }}
+      title="Nhấp để chỉnh sửa trực tiếp trong Studio"
+    >
+      {value || placeholder}
+    </Element>
+  );
+}
 
 const SECTION_NAV_TITLES: Record<PortfolioSection['type'], string> = {
   hero: 'Mở đầu',
@@ -96,6 +145,34 @@ function mixAlpha(color: string, percent: number, fallback = '#FEF1D0'): string 
   return `color-mix(in srgb, ${safe} ${percent}%, transparent)`;
 }
 
+function getNearestScrollContainer(element: HTMLElement | null): HTMLElement | null {
+  let parent = element?.parentElement ?? null;
+  while (parent) {
+    const overflowY = window.getComputedStyle(parent).overflowY;
+    if (/(auto|scroll)/.test(overflowY) && parent.scrollHeight > parent.clientHeight) {
+      return parent;
+    }
+    parent = parent.parentElement;
+  }
+  return null;
+}
+
+function scrollToElement(element: HTMLElement, motionPaused: boolean): void {
+  const scrollContainer = getNearestScrollContainer(element);
+  const behavior: ScrollBehavior = motionPaused ? 'auto' : 'smooth';
+  if (scrollContainer) {
+    const targetTop =
+      element.getBoundingClientRect().top -
+      scrollContainer.getBoundingClientRect().top +
+      scrollContainer.scrollTop -
+      72;
+    scrollContainer.scrollTo({ top: Math.max(0, targetTop), behavior });
+    return;
+  }
+  const targetTop = window.scrollY + element.getBoundingClientRect().top - 72;
+  window.scrollTo({ top: Math.max(0, targetTop), behavior });
+}
+
 function getSectionNavTitle(section: PortfolioSection): string {
   if ('title' in section && section.title?.trim()) {
     return section.title.trim();
@@ -112,21 +189,29 @@ export function FolioFlowTemplate({
   onSwitchProjectImageSource,
   generatingProjectId,
 }: ArchetypeTemplateProps) {
+  const prefersReducedMotion = useReducedMotion();
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [modalProjects, setModalProjects] = useState<ProjectItem[]>([]);
   const [selectedProjectIndex, setSelectedProjectIndex] = useState<number>(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [motionPaused, setMotionPaused] = useState(false);
+  const [motionStarted, setMotionStarted] = useState(false);
+  const [marqueePaused, setMarqueePaused] = useState(false);
   const [visibleSectionIdx, setVisibleSectionIdx] = useState(0);
   const [activeProjectIndex, setActiveProjectIndex] = useState(0);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [scrollThumbHeight, setScrollThumbHeight] = useState(12);
+  const [viewportHeight, setViewportHeight] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
+  const updateSection = usePortfolioStore((state) => state.updateSection);
+  const updateProject = usePortfolioStore((state) => state.updateProject);
 
   const { theme, sections, profileOwner } = doc;
   const tokens = getThemeTokens(theme);
 
-  // Core alternating Royal Cobalt <-> Warm Cream polarity
-  const cobalt = theme.backgroundColor || '#0042AF';
-  const cream = theme.textColor || '#FEF1D0';
+  // Core Royal Cobalt and Warm Cream palette from the reference specification
+  const cobalt = '#0042AF';
+  const cream = '#FEF1D0';
   const cobaltSurface =
     theme.surfaceColor && theme.surfaceColor !== cobalt
       ? theme.surfaceColor
@@ -139,11 +224,14 @@ export function FolioFlowTemplate({
 
   const heroSec = sections.find((s): s is HeroSection => s.type === 'hero');
   const aboutSec = sections.find((s): s is AboutSection => s.type === 'about');
+  const aboutSectionIndex = sections.findIndex((section) => section.type === 'about');
   const projSec = sections.find((s): s is ProjectsSection => s.type === 'projects');
 
   const email = aboutSec?.contactInfo?.email?.trim();
   const safeEmailHref = email ? sanitizeHref(`mailto:${email}`) : undefined;
-  const socials = aboutSec?.contactInfo?.socials ?? [];
+  const socials = (aboutSec?.contactInfo?.socials ?? []).filter(
+    (link) => link.platform.trim().toLowerCase() !== 'canva portfolio',
+  );
   const avatarSrc = sanitizeImageUrl(heroSec?.avatar?.url || profileOwner?.avatarUrl);
 
   const displayName =
@@ -165,37 +253,86 @@ export function FolioFlowTemplate({
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (mq.matches) {
-      setMotionPaused(true);
-    }
+    const syncMotionPreference = () => {
+      const reduced = mq.matches;
+      setMotionPaused(reduced);
+      setMarqueePaused(reduced);
+      setMotionStarted(!reduced);
+    };
+    syncMotionPreference();
+    mq.addEventListener('change', syncMotionPreference);
+    return () => mq.removeEventListener('change', syncMotionPreference);
   }, []);
 
-  // Track visible section index for live 01 / 0N HUD counter
+  // Track the section crossing the viewport midpoint so fixed chrome switches
+  // contrast exactly when the page moves between cobalt and cream sections.
   useEffect(() => {
     const root = rootRef.current;
-    if (!root || typeof IntersectionObserver === 'undefined') return;
+    if (!root) return;
     const sectionEls = Array.from(
-      root.querySelectorAll<HTMLElement>('[data-ff-section-idx]')
+      root.querySelectorAll<HTMLElement>('[data-ff-section-idx]'),
     );
     if (sectionEls.length === 0) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const rawIdx = entry.target.getAttribute('data-ff-section-idx');
-            const parsed = rawIdx ? Number.parseInt(rawIdx, 10) : NaN;
-            if (!Number.isNaN(parsed)) {
-              setVisibleSectionIdx(parsed);
-            }
-          }
-        }
-      },
-      { threshold: 0.25 }
-    );
+    const scrollRoot = getNearestScrollContainer(root);
+    const scrollTarget: HTMLElement | Window = scrollRoot ?? window;
+    setViewportHeight(scrollRoot?.clientHeight ?? window.innerHeight);
+    const syncVisibleSection = () => {
+      const clientHeight = scrollRoot?.clientHeight ?? window.innerHeight;
+      setViewportHeight(clientHeight);
+      const scrollTop = scrollRoot?.scrollTop ?? window.scrollY;
+      const scrollHeight = scrollRoot?.scrollHeight ?? document.documentElement.scrollHeight;
+      const maxScroll = Math.max(1, scrollHeight - clientHeight);
+      setScrollProgress(Math.min(1, Math.max(0, scrollTop / maxScroll)));
+      setScrollThumbHeight(Math.max(4, Math.min(100, (clientHeight / Math.max(scrollHeight, 1)) * 100)));
 
-    sectionEls.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+      const centerElement = document.elementFromPoint(
+        Math.floor(window.innerWidth / 2),
+        Math.floor(window.innerHeight / 2),
+      );
+      const centeredSection = centerElement?.closest<HTMLElement>('[data-ff-section-idx]');
+      const centeredIndex = centeredSection?.dataset.ffSectionIdx;
+      if (centeredIndex !== undefined) {
+        const parsedCenterIndex = Number.parseInt(centeredIndex, 10);
+        if (!Number.isNaN(parsedCenterIndex)) {
+          setVisibleSectionIdx(parsedCenterIndex);
+          return;
+        }
+      }
+
+      const viewportTop = scrollRoot?.getBoundingClientRect().top ?? 0;
+      const viewportHeight = scrollRoot?.clientHeight ?? window.innerHeight;
+      const midpoint = viewportTop + viewportHeight / 2;
+      let closest: { index: number; distance: number } | undefined;
+
+      for (const element of sectionEls) {
+        const rect = element.getBoundingClientRect();
+        const rawIndex = element.dataset.ffSectionIdx;
+        const index = rawIndex ? Number.parseInt(rawIndex, 10) : NaN;
+        if (Number.isNaN(index)) continue;
+        if (rect.top <= midpoint && rect.bottom >= midpoint) {
+          setVisibleSectionIdx(index);
+          return;
+        }
+        const distance = Math.min(Math.abs(rect.top - midpoint), Math.abs(rect.bottom - midpoint));
+        if (!closest || distance < closest.distance) closest = { index, distance };
+      }
+      if (closest) setVisibleSectionIdx(closest.index);
+    };
+
+    const syncTimer = window.setInterval(syncVisibleSection, 180);
+    syncVisibleSection();
+    scrollTarget.addEventListener('scroll', syncVisibleSection, { passive: true });
+    window.addEventListener('scroll', syncVisibleSection, { passive: true });
+    document.addEventListener('scroll', syncVisibleSection, { capture: true, passive: true });
+    window.addEventListener('resize', syncVisibleSection);
+    return () => {
+      window.clearInterval(syncTimer);
+      scrollTarget.removeEventListener('scroll', syncVisibleSection);
+      window.removeEventListener('scroll', syncVisibleSection);
+      document.removeEventListener('scroll', syncVisibleSection, true);
+      window.removeEventListener('resize', syncVisibleSection);
+    };
   }, [sections.length]);
 
   useEffect(() => {
@@ -206,6 +343,7 @@ export function FolioFlowTemplate({
     );
     if (projectSpreads.length === 0) return;
 
+    const scrollRoot = getNearestScrollContainer(root);
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries
@@ -215,7 +353,7 @@ export function FolioFlowTemplate({
         const parsedIndex = rawIndex ? Number.parseInt(rawIndex, 10) : NaN;
         if (!Number.isNaN(parsedIndex)) setActiveProjectIndex(parsedIndex);
       },
-      { threshold: [0.2, 0.45, 0.7] },
+      { root: scrollRoot, threshold: [0.2, 0.45, 0.7] },
     );
 
     projectSpreads.forEach((spread) => observer.observe(spread));
@@ -232,10 +370,19 @@ export function FolioFlowTemplate({
     return () => window.removeEventListener('keydown', onKey);
   }, [drawerOpen]);
 
+  const isCreamPolarity = (type: PortfolioSection['type']) =>
+    type === 'about' ||
+    type === 'skills' ||
+    type === 'experience' ||
+    type === 'education';
+
   const currentCounterIdx =
-    editable && typeof activeSectionIndex === 'number' && activeSectionIndex >= 0
-      ? activeSectionIndex
-      : visibleSectionIdx;
+    visibleSectionIdx >= 0 && visibleSectionIdx < sections.length
+      ? visibleSectionIdx
+      : 0;
+  const activeSectionType = sections[currentCounterIdx]?.type;
+  const isOnCreamSurface = isCreamPolarity(activeSectionType);
+  const chromeColor = isOnCreamSurface ? cobalt : cream;
   const projectCount = projSec?.projects.length ?? 0;
   const currentProjectNumber = projectCount
     ? Math.min(activeProjectIndex + 1, projectCount)
@@ -246,33 +393,41 @@ export function FolioFlowTemplate({
 
   const navItems = useMemo(() => {
     const seen = new Set<string>();
-    return sections
-      .map((sec, idx) => {
-        const isFirst = !seen.has(sec.type);
-        seen.add(sec.type);
-        return {
-          idx,
-          type: sec.type,
-          anchorId: isFirst ? sec.type : `ff-sec-${idx}`,
-          label: getSectionNavTitle(sec),
-        };
-      });
+    return sections.flatMap((sec, idx) => {
+      if (
+        (sec.type === 'education' || sec.type === 'experience') &&
+        sec.items.length === 0
+      ) {
+        return [];
+      }
+      const isFirst = !seen.has(sec.type);
+      seen.add(sec.type);
+      return [{
+        idx,
+        type: sec.type,
+        anchorId: isFirst ? sec.type : `ff-sec-${idx}`,
+        label: getSectionNavTitle(sec),
+      }];
+    });
   }, [sections]);
 
-  const jumpToAnchor = (anchorId: string, idx: number) => {
+  const jumpToAnchor = (anchorId: string) => {
     setDrawerOpen(false);
-    if (editable && onSelectSection) {
-      onSelectSection(idx);
-    }
     const el = window.document.getElementById(anchorId);
-    if (el) {
-      const rect = el.getBoundingClientRect();
-      const targetY = window.scrollY + rect.top - 72;
-      window.scrollTo({
-        top: Math.max(0, targetY),
-        behavior: motionPaused ? 'auto' : 'smooth',
-      });
+    if (!el) return;
+
+    const sectionEl = el.closest<HTMLElement>('[data-ff-section-idx]');
+    const sectionIndex = Number(sectionEl?.dataset.ffSectionIdx);
+    if (
+      editable &&
+      onSelectSection &&
+      Number.isInteger(sectionIndex) &&
+      sectionIndex >= 0 &&
+      sectionIndex < sections.length
+    ) {
+      onSelectSection(sectionIndex);
     }
+    scrollToElement(el, motionPaused);
   };
 
   const openProjectModal = (projects: ProjectItem[], index: number) => {
@@ -283,16 +438,19 @@ export function FolioFlowTemplate({
     setSelectedProject(item);
   };
 
-  const isCreamPolarity = (type: PortfolioSection['type']) =>
-    type === 'about' ||
-    type === 'skills' ||
-    type === 'experience' ||
-    type === 'education';
+  const saveContactEmail = (value: string) => {
+    if (!aboutSec || aboutSectionIndex < 0) return;
+    updateSection(aboutSectionIndex, {
+      ...aboutSec,
+      contactInfo: { ...aboutSec.contactInfo, email: value },
+    });
+  };
 
   const seenSectionTypes = new Set<PortfolioSection['type']>();
 
   const rootClasses = [
     'theme-folio-flow relative min-h-screen w-full overflow-x-clip antialiased',
+    editable ? 'ff-edit-mode' : '',
     !editable ? 'pb-20 lg:pb-24' : '',
   ]
     .filter(Boolean)
@@ -301,6 +459,7 @@ export function FolioFlowTemplate({
   return (
     <div
       ref={rootRef}
+      data-ff-editable={editable ? 'true' : 'false'}
       data-effect-tilt={theme.effects?.enableTilt ? 'enabled' : 'disabled'}
       data-effect-glow={theme.effects?.enableGlow ? 'enabled' : 'disabled'}
       data-effect-parallax={theme.effects?.enableParallax ? 'enabled' : 'disabled'}
@@ -327,8 +486,46 @@ export function FolioFlowTemplate({
         .public-portfolio-print-root:has(.theme-folio-flow) [data-testid="public-portfolio-section-navigation"] {
           display: none !important;
         }
+        .ff-custom-scrollbar {
+          position: fixed;
+          z-index: 60;
+          top: 0;
+          right: 0;
+          width: 10px;
+          height: 100dvh;
+          pointer-events: none;
+          background: ${cobalt};
+          transition: background-color .45s cubic-bezier(.22, 1, .36, 1);
+        }
+        .ff-custom-scrollbar[data-ff-surface="cobalt"] { background: ${cream}; }
+        .ff-custom-scrollbar-thumb {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          min-height: 36px;
+          border: 2px solid ${cobalt};
+          border-radius: 999px;
+          background: ${cream};
+          transition: background-color .45s cubic-bezier(.22, 1, .36, 1), border-color .45s cubic-bezier(.22, 1, .36, 1);
+        }
+        .ff-custom-scrollbar[data-ff-surface="cobalt"] .ff-custom-scrollbar-thumb {
+          border-color: ${cream};
+          background: ${cobalt};
+        }
+        .ff-custom-scrollbar-thumb::after {
+          position: absolute;
+          inset: 3px 1px;
+          border-radius: inherit;
+          background: color-mix(in srgb, currentColor 12%, transparent);
+          content: '';
+        }
+        @media (max-width: 767px) { .ff-custom-scrollbar { display: none; } }
+        html:has(.theme-folio-flow) { scrollbar-width: none; }
+        html:has(.theme-folio-flow)::-webkit-scrollbar { display: none; }
         @keyframes ffSpin { to { transform: rotate(360deg); } }
-        @keyframes ffMarquee { to { transform: translateX(-50%); } }
+        .ff-ticker-content { display: flex; flex: 0 0 max-content; min-width: max-content; align-items: center; gap: 48px; padding-right: 48px; white-space: nowrap; }
+        @media (prefers-reduced-motion: reduce) { .ff-marquee { animation: none !important; transform: none !important; } }
         @keyframes ffSettle {
           from { opacity: 0; transform: translateY(18px) scale(.98); }
           to { opacity: 1; transform: translateY(0) scale(1); }
@@ -339,8 +536,146 @@ export function FolioFlowTemplate({
           line-height: 0.98;
           letter-spacing: -0.025em;
         }
+        .ff-hero-section { min-height: max(100vh, 900px); }
+        .ff-hero-inner {
+          display: flex;
+          width: min(100%, 1440px);
+          min-height: max(130vh, 1172px);
+          flex-direction: column;
+          justify-content: center;
+          gap: clamp(24px, 4vw, 58px);
+          padding: 112px 32px 88px;
+        }
+        .ff-hero-eyebrow, .ff-kicker {
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+          font-family: var(--font-jakarta), sans-serif;
+          font-size: 11px;
+          font-weight: 600;
+          letter-spacing: .22em;
+          line-height: 1.5;
+          text-transform: uppercase;
+        }
+        .ff-hero-eyebrow { border: 1px solid currentColor; padding: 8px 14px; }
+        .ff-hero-title {
+          width: 100%;
+          max-width: 100%;
+          margin: 0;
+          font-size: clamp(56px, var(--ff-hero-title-size, 15vw), 216px);
+          font-weight: 500;
+          letter-spacing: -.055em;
+          line-height: .9;
+          overflow-wrap: anywhere;
+          text-align: center;
+          text-transform: uppercase;
+        }
+        .ff-hero-lower {
+          display: grid;
+          width: 100%;
+          grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr);
+          align-items: center;
+          gap: clamp(28px, 7vw, 112px);
+          border-top: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+          padding-top: clamp(28px, 4vw, 58px);
+        }
+        .ff-hero-portrait { width: min(100%, 280px); }
+        .ff-hero-portrait > * { max-width: none; }
+        .ff-hero-lower.is-avatar-right .ff-hero-portrait { grid-column: 2; }
+        .ff-hero-lower.is-avatar-right .ff-hero-orbit-field { grid-column: 1; grid-row: 1; }
+        .ff-hero-orbit-field {
+          position: relative;
+          display: grid;
+          min-height: clamp(220px, 31vw, 430px);
+          place-items: center;
+          border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+          border-radius: 50%;
+        }
+        .ff-hero-orbit-field::before, .ff-hero-orbit-field::after {
+          position: absolute;
+          inset: 12% 25%;
+          border: 1px dashed color-mix(in srgb, currentColor 38%, transparent);
+          border-radius: 50%;
+          content: '';
+          pointer-events: none;
+        }
+        .ff-hero-orbit-field::after { transform: rotate(62deg); }
+        .ff-hero-orbit-copy { position: relative; z-index: 1; width: min(100% - 32px, 560px); text-align: center; }
+        .ff-hero-name { margin: 10px 0 0; font-size: clamp(36px, 5vw, 72px); font-weight: 600; }
+        .ff-hero-role { margin: 18px 0 0; font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+        .ff-hero-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 28px; }
+        .ff-hero-link { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; border-bottom: 1px solid currentColor; padding: 8px 0; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; transition: opacity .35s cubic-bezier(.22, 1, .36, 1), transform .35s cubic-bezier(.22, 1, .36, 1); }
+        .ff-hero-link:hover { opacity: .7; transform: translateY(-2px); }
+        .ff-inline-edit { outline: none; cursor: text; }
+        [data-ff-editable="true"] .ff-inline-edit:hover { background: color-mix(in srgb, currentColor 8%, transparent); outline: 1px dashed color-mix(in srgb, currentColor 48%, transparent); outline-offset: 3px; }
+        [data-ff-editable="true"] .ff-inline-edit:focus { background: color-mix(in srgb, currentColor 7%, transparent); outline: 1px solid currentColor; outline-offset: 4px; }
+        [data-ff-editable="true"] .ff-project-open:focus-visible,
+        [data-ff-editable="true"] .ff-chrome-control:focus-visible,
+        [data-ff-editable="true"] .ff-hero-link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+        .ff-hero-orbit-field::before { animation: ffSpin 24s linear infinite; }
+        .ff-hero-orbit-field::after { animation: ffSpin 18s linear infinite reverse; }
+        .ff-about-layout {
+          display: grid;
+          width: min(100%, 1440px);
+          grid-template-columns: minmax(0, 1.1fr) minmax(240px, .7fr);
+          gap: clamp(36px, 9vw, 132px);
+          align-items: center;
+          padding: clamp(112px, 15vw, 216px) 32px;
+        }
+        .ff-section-title { margin: 14px 0 26px; font-size: clamp(42px, 4.2vw, 60.48px); font-weight: 600; letter-spacing: -.025em; line-height: .98; }
+        .ff-about-biography { max-width: 660px; font-size: clamp(14px, 1.4vw, 18px); line-height: 1.8; white-space: pre-line; }
+        .ff-about-objectives { display: grid; margin-top: 38px; border-top: 1px solid currentColor; }
+        .ff-about-objective { display: grid; grid-template-columns: minmax(112px, .4fr) minmax(0, 1fr); gap: 20px; padding: 18px 0; border-bottom: 1px solid currentColor; }
+        .ff-about-objective strong { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+        .ff-about-objective p { margin: 0; font-size: 13px; line-height: 1.7; }
+        .ff-about-portrait { width: min(100%, 360px); justify-self: end; }
+        .ff-about-meta { display: grid; gap: 12px; margin-top: 18px; font-size: 11px; letter-spacing: .08em; }
+        .ff-skills-layout { width: min(100%, 1440px); padding: clamp(72px, 7vw, 100px) 32px; }
+        .ff-skills-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; border-bottom: 1px solid currentColor; padding-bottom: 28px; }
+        .ff-skills-heading .ff-section-title { margin-bottom: 0; }
+        .ff-skill-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 36px; }
+        .ff-skill-category { min-width: 0; padding: 26px 0 30px; border-bottom: 1px solid currentColor; }
+        .ff-skill-category h3 { margin: 0 0 18px; font-family: var(--font-heading, Georgia, serif); font-size: clamp(27px, 3.56vw, 51.2px); font-weight: 700; line-height: .98; overflow-wrap: anywhere; }
+        .ff-skill-list { display: grid; gap: 0; }
+        .ff-skill-row { display: flex; justify-content: space-between; gap: 14px; padding: 10px 0; border-top: 1px solid color-mix(in srgb, currentColor 28%, transparent); font-size: 12px; line-height: 1.5; }
+        .ff-skill-level { flex: 0 0 auto; opacity: .7; font-variant-numeric: tabular-nums; }
+        @media (max-width: 767px) {
+          .ff-hero-inner { min-height: max(100svh, 720px); gap: 30px; padding: 92px 18px 76px; }
+          .ff-hero-title { font-size: clamp(58px, 17vw, 96px); line-height: .88; }
+          .ff-hero-lower { grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); gap: 16px; padding-top: 24px; }
+          .ff-hero-portrait { width: 100%; }
+          .ff-hero-orbit-field { min-height: 220px; }
+          .ff-hero-name { font-size: clamp(28px, 8vw, 42px); }
+          .ff-hero-role { font-size: 9px; letter-spacing: .12em; }
+          .ff-about-layout { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 100px 18px; }
+          .ff-about-portrait { width: min(76%, 300px); justify-self: center; grid-row: 1; }
+          .ff-about-objective { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+          .ff-skills-layout { padding: 92px 18px; }
+          .ff-skills-heading { display: block; }
+          .ff-skill-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+        }
+        @media (max-width: 420px) {
+          .ff-hero-lower { grid-template-columns: minmax(0, 1fr); }
+          .ff-hero-lower.is-avatar-right .ff-hero-portrait,
+          .ff-hero-lower.is-avatar-right .ff-hero-orbit-field { grid-column: auto; grid-row: auto; }
+          .ff-hero-portrait { width: min(62%, 190px); justify-self: center; }
+          .ff-hero-orbit-field { min-height: 180px; }
+          .ff-skill-grid { grid-template-columns: minmax(0, 1fr); }
+        }
+        @media (min-width: 768px) {
+          #hero { min-height: max(130vh, 1172px); }
+          #hero .ff-hero-inner { min-height: max(130vh, 1172px); }
+        }
         .ff-spin { animation: ffSpin 26s linear infinite; }
-        .ff-marquee { animation: ffMarquee 32s linear infinite; }
+        .ff-marquee {
+          display: flex;
+          width: max-content;
+          min-width: max-content;
+          animation-play-state: ${motionStarted && !marqueePaused ? 'running' : 'paused'};
+          will-change: transform;
+        }
+        .ff-ticker-content { display: flex; flex: 0 0 max-content; min-width: max-content; align-items: center; gap: 48px; padding-right: 48px; white-space: nowrap; }
+        @media (prefers-reduced-motion: reduce) { .ff-marquee { animation: none !important; transform: none !important; } }
         @keyframes ffBeat {
           0%, 100% { transform: scaleY(.38); }
           50% { transform: scaleY(1); }
@@ -364,15 +699,6 @@ export function FolioFlowTemplate({
         .ff-split-copy .ff-hero-title { font-size: clamp(2.6rem, 8cqw, 6.2rem); }
         .ff-split-copy .ff-hero-badge,
         .ff-split-copy .ff-hero-actions { justify-content: flex-start; }
-        @media (min-width: 768px) {
-          #hero { min-height: 1172px; }
-          #hero .ff-hero-inner { min-height: 1172px; }
-          #hero h1 { font-size: 216px; }
-        }
-        @media (min-width: 1440px) {
-          #hero h1 { font-size: 216px; }
-          [data-project-card] h3 { font-size: 58px; line-height: 1; }
-        }
         @container (min-width: 48rem) {
           .ff-split-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
           .ff-split-copy.ff-image-left { order: 2; }
@@ -386,9 +712,12 @@ export function FolioFlowTemplate({
           animation-play-state: paused !important;
         }
         @media (prefers-reduced-motion: reduce) {
-          .ff-spin, .ff-marquee, .ff-beat, .ff-hero-art { animation: none !important; }
+          .ff-spin, .ff-marquee, .ff-beat, .ff-hero-art,
+          .ff-hero-orbit-field::before, .ff-hero-orbit-field::after { animation: none !important; }
         }
-        .ff-persistent-chrome { position: fixed; inset: 0; z-index: 40; overflow: visible; pointer-events: none; }
+        .ff-persistent-chrome { position: fixed; inset: 0; z-index: 40; overflow: visible; pointer-events: none; color: ${cream}; }
+        .ff-persistent-chrome[data-ff-surface="cream"] { color: ${cobalt}; }
+        .ff-persistent-chrome[data-ff-surface="cobalt"] { color: ${cream}; }
         .ff-chrome-control {
           display: inline-flex;
           height: 34px;
@@ -410,7 +739,8 @@ export function FolioFlowTemplate({
           white-space: nowrap;
           transition: color .35s cubic-bezier(.22, 1, .36, 1), border-color .35s cubic-bezier(.22, 1, .36, 1), background-color .35s cubic-bezier(.22, 1, .36, 1);
         }
-        .ff-chrome-control:hover { background-color: color-mix(in srgb, currentColor 9%, transparent); }
+        .ff-persistent-chrome[data-ff-surface="cream"] .ff-chrome-control:hover { background-color: color-mix(in srgb, ${cobalt} 9%, transparent); }
+        .ff-persistent-chrome[data-ff-surface="cobalt"] .ff-chrome-control:hover { background-color: color-mix(in srgb, ${cream} 14%, transparent); }
         .ff-chrome-top-right {
           position: fixed;
           top: 24px;
@@ -484,6 +814,20 @@ export function FolioFlowTemplate({
           background: var(--ff-stage-cobalt, #0042AF);
           color: var(--ff-stage-cream, #FEF1D0);
         }
+        .theme-folio-flow[data-ff-surface="cream"] .ff-chrome-ticker { background: ${cream} !important; color: ${cobalt} !important; }
+        .theme-folio-flow[data-ff-surface="cobalt"] .ff-chrome-ticker { background: ${cobalt} !important; color: ${cream} !important; }
+        .ff-persistent-chrome[data-ff-surface="cobalt"] .ff-section-drawer {
+          background: color-mix(in srgb, #0042AF 94%, #001B4D) !important;
+          border-color: color-mix(in srgb, #FEF1D0 28%, transparent) !important;
+          color: #FEF1D0 !important;
+        }
+        .ff-persistent-chrome[data-ff-surface="cream"] .ff-section-drawer {
+          background: #FEF1D0 !important;
+          border-color: color-mix(in srgb, #0042AF 24%, transparent) !important;
+          color: #0042AF !important;
+        }
+        .ff-persistent-chrome[data-ff-surface="cobalt"] .ff-section-drawer a { border-color: color-mix(in srgb, #FEF1D0 22%, transparent) !important; color: #FEF1D0 !important; }
+        .ff-persistent-chrome[data-ff-surface="cream"] .ff-section-drawer a { border-color: color-mix(in srgb, #0042AF 22%, transparent) !important; color: #0042AF !important; }
         .ff-section-drawer {
           position: absolute;
           top: 72px;
@@ -636,7 +980,7 @@ export function FolioFlowTemplate({
           overflow: hidden;
           margin: 0;
           font-family: var(--font-heading, var(--font-cormorant), Georgia, serif);
-          font-size: clamp(27px, 2.8vw, 38px);
+          font-size: clamp(36px, 3.56vw, 51.2px);
           font-weight: 600;
           letter-spacing: -.035em;
           line-height: .98;
@@ -817,11 +1161,12 @@ export function FolioFlowTemplate({
         .ff-project-detail-grid:hover .ff-project-media { transform: translate(-4px, -4px); }
         .ff-project-media > * { width: 100%; height: 100%; }
         .ff-project-copy { min-width: 0; }
-        .ff-project-copy h2 {
+        .ff-project-copy h2,
+        .ff-project-title {
           max-width: 720px;
           margin: 18px 0;
           font-family: var(--font-heading, var(--font-cormorant), Georgia, serif);
-          font-size: clamp(46px, 5.6vw, 80px);
+          font-size: clamp(40px, 3.56vw, 51.2px);
           font-weight: 600;
           letter-spacing: -.045em;
           line-height: .94;
@@ -890,6 +1235,47 @@ export function FolioFlowTemplate({
           font-size: 10px;
           opacity: .76;
         }
+        .ff-records-layout { width: min(100%, 1440px); margin: 0 auto; padding: clamp(72px, 7vw, 100px) 32px; }
+        .ff-records-heading { max-width: 760px; margin: 0 auto 54px; text-align: center; }
+        .ff-records-heading h2 { margin: 14px 0 0; font-size: clamp(42px, 4.2vw, 60.48px); }
+        .ff-record-list { border-top: 1px solid currentColor; }
+        .ff-record-row { display: grid; grid-template-columns: minmax(150px, .34fr) minmax(0, 1fr); gap: 34px; padding: 26px 0; border-bottom: 1px solid currentColor; }
+        .ff-record-period { font-family: var(--font-jakarta), sans-serif; font-size: 10px; font-weight: 700; letter-spacing: .16em; line-height: 1.6; text-transform: uppercase; }
+        .ff-record-body h3 { margin: -7px 0 8px; font-size: clamp(30px, 3.6vw, 51.2px); }
+        .ff-record-body p { margin: 0; font-size: 13px; line-height: 1.75; }
+        .ff-record-org { margin-bottom: 12px !important; font-size: 10px !important; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+        .ff-contact-section {
+          position: sticky;
+          z-index: 25;
+          top: 0;
+          min-height: 100vh;
+          min-height: 100svh;
+          background: #0042AF;
+          color: #FEF1D0;
+        }
+        .ff-contact-layout { display: flex; width: min(100%, 1440px); min-height: 100vh; min-height: 100svh; flex-direction: column; margin: 0 auto; padding: 92px 32px 38px; }
+        .ff-conclusion-heading { max-width: 860px; margin: 0 auto 34px; text-align: center; }
+        .ff-conclusion-heading h2 { margin: 12px 0 0; font-size: clamp(42px, 6vw, 82px); line-height: .96; }
+        .ff-contact-reflections { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 0 auto 28px; }
+        .ff-contact-reflection { min-width: 0; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); border-radius: 24px; padding: 24px; background: color-mix(in srgb, #001B4D 45%, transparent); }
+        .ff-contact-reflection > span { color: #FEF1D0; font-family: var(--font-jakarta), sans-serif; font-size: 15px; font-weight: 800; letter-spacing: .02em; }
+        .ff-contact-reflection h3 { margin: 14px 0 10px; font-family: var(--font-jakarta), sans-serif; font-size: 16px; font-weight: 750; line-height: 1.4; }
+        .ff-contact-reflection p { margin: 0; font-size: 13px; line-height: 1.75; }
+        .ff-conclusion-panel { margin: 0 auto 64px; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); border-radius: 24px; padding: clamp(22px, 3vw, 36px); background: color-mix(in srgb, #001B4D 45%, transparent); }
+        .ff-conclusion-panel h3 { margin: 0; font-family: var(--font-jakarta), sans-serif; font-size: clamp(20px, 2vw, 28px); font-weight: 750; line-height: 1.3; }
+        .ff-conclusion-links { display: grid; gap: 12px; margin-top: 20px; }
+        .ff-conclusion-link { display: flex; align-items: baseline; gap: 12px; min-height: 26px; font-size: 13px; line-height: 1.55; }
+        .ff-conclusion-link-number { color: #FEF1D0; font-family: var(--font-jakarta), sans-serif; font-size: 12px; font-weight: 800; }
+        .ff-conclusion-note { margin: 22px 0 0; border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); padding-top: 18px; font-size: 12px; line-height: 1.7; opacity: .76; }
+        .ff-contact-main { width: 100%; max-width: 1180px; margin: auto; text-align: center; }
+        .ff-contact-main .ff-contact-statement { margin-top: 26px; }
+        .ff-contact-main > p { max-width: 700px; margin: 20px auto 0; font-size: 13px; line-height: 1.7; }
+        .ff-contact-cta { border-radius: 999px; background: #FEF1D0; color: #0042AF; transition: transform .35s cubic-bezier(.22, 1, .36, 1), background-color .35s cubic-bezier(.22, 1, .36, 1), color .35s cubic-bezier(.22, 1, .36, 1); }
+        .ff-contact-cta:hover { transform: translateY(-3px); background-color: #ffffff; color: #0042AF; }
+        .ff-contact-footer { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; margin-top: 40px; padding: 18px 0; border-top: 1px solid color-mix(in srgb, currentColor 42%, transparent); text-align: left; }
+        .ff-contact-footer > :nth-child(2) { text-align: center; }
+        .ff-contact-footer > :last-child { text-align: right; }
+        .ff-contact-course { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent); padding-top: 14px; font-size: 9px; letter-spacing: .08em; }
         .ff-tun-static {
           position: relative;
           padding: 92px 20px 72px;
@@ -943,9 +1329,20 @@ export function FolioFlowTemplate({
           .ff-clock-caption { width: 70%; }
           .ff-clock-caption h3 { font-size: clamp(27px, 8vw, 36px); }
           .ff-tun-counter { bottom: 15px; }
+          .ff-records-layout { padding: 88px 18px; }
+          .ff-records-heading { margin-bottom: 36px; }
+          .ff-record-row { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 20px 0; }
+          .ff-contact-layout { padding: 70px 18px 30px; }
+          .ff-contact-reflections { grid-template-columns: minmax(0, 1fr); gap: 0; margin-bottom: 68px; }
+          .ff-contact-main .ff-contact-statement { margin-top: 20px; font-size: clamp(42px, 13vw, 72px); letter-spacing: -.045em; }
+          .ff-contact-footer { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 52px; }
+          .ff-contact-footer > :nth-child(2), .ff-contact-footer > :last-child { text-align: left; }
+          .ff-contact-course { justify-content: flex-start; }
+          .ff-contact-cta { min-height: 48px; margin-top: 24px; padding: 14px 22px; font-size: 9px; }
+          .ff-contact-reflection { padding: 16px 0; }
           .ff-project-detail { padding: 64px 18px; }
           .ff-project-detail-grid { gap: 32px; }
-          .ff-project-copy h2 { font-size: clamp(42px, 12vw, 58px); }
+          .ff-project-copy h2, .ff-project-title { font-size: clamp(36px, 10vw, 48px); }
           .ff-contact-statement { margin-top: 44px; font-size: clamp(48px, 13vw, 76px); letter-spacing: -1.7px; }
           .ff-contact-footer { margin-top: 48px; }
           .ff-project-static-card { min-height: 0; padding: 18px; }
@@ -981,7 +1378,7 @@ export function FolioFlowTemplate({
         {/* Architectural 12.5vw Grid Overlay (contained inside root) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 opacity-30"
+          className="pointer-events-none absolute inset-0 z-[21] opacity-30"
           style={{
             backgroundImage: `linear-gradient(to right, ${mixAlpha(cream, 20)} 1px, transparent 1px), linear-gradient(to bottom, ${mixAlpha(cream, 20)} 1px, transparent 1px)`,
             backgroundSize: '12.5vw 12.5vw',
@@ -991,7 +1388,7 @@ export function FolioFlowTemplate({
         {/* Subtle Noise Grain Overlay (contained inside root) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 opacity-[0.04]"
+          className="pointer-events-none absolute inset-0 z-[22] opacity-[0.04]"
           style={{
             backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`,
           }}
@@ -999,9 +1396,11 @@ export function FolioFlowTemplate({
 
         <header
           aria-label="Điều khiển FolioFlow"
-          className="ff-persistent-chrome"
+          className={`ff-persistent-chrome${motionPaused ? ' ff-paused' : ''}`}
           data-testid="ff-persistent-chrome"
-          style={{ color: isCreamPolarity(sections[currentCounterIdx]?.type) ? cobalt : cream }}
+          data-ff-surface={isOnCreamSurface ? 'cream' : 'cobalt'}
+          style={{ color: chromeColor }}
+          data-ff-motion-started={motionStarted ? 'true' : 'false'}
         >
           <a
             href="#hero"
@@ -1010,7 +1409,7 @@ export function FolioFlowTemplate({
             data-testid="ff-monogram"
             onClick={(event) => {
               event.preventDefault();
-              jumpToAnchor('hero', 0);
+              jumpToAnchor('hero');
             }}
           >
             {monogram}
@@ -1022,7 +1421,10 @@ export function FolioFlowTemplate({
           >
             <button
               type="button"
-              onClick={() => setMotionPaused((paused) => !paused)}
+              onClick={() => {
+                setMotionPaused((paused) => !paused);
+                setMarqueePaused((paused) => !paused);
+              }}
               aria-pressed={!motionPaused}
               aria-label={motionPaused ? 'Bật nhịp điệu' : 'Tắt nhịp điệu'}
               className="ff-chrome-control"
@@ -1038,10 +1440,7 @@ export function FolioFlowTemplate({
 
             <button
               type="button"
-              onClick={() => {
-                const contactIdx = sections.findIndex((section) => section.type === 'contact');
-                jumpToAnchor('contact', contactIdx >= 0 ? contactIdx : 0);
-              }}
+              onClick={() => jumpToAnchor('contact')}
               aria-label="Lời nhắn"
               className="ff-chrome-control"
               data-testid="ff-message-link"
@@ -1100,22 +1499,52 @@ export function FolioFlowTemplate({
           <div
             className="ff-chrome-ticker"
             data-testid="ff-bottom-ticker"
-            style={{ backgroundColor: cobalt, color: cream }}
+            style={{
+              backgroundColor: isOnCreamSurface ? cream : cobalt,
+              color: isOnCreamSurface ? cobalt : cream,
+            }}
           >
-            <div className="ff-marquee inline-block min-w-[200%] whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.28em]">
-              <span className="mr-12">{displayName}</span>
-              <span className="mr-12">•</span>
-              <span className="mr-12">{displayRole}</span>
-              <span className="mr-12">•</span>
-              <span className="mr-12">
-                {projSec ? `${projSec.projects.length} DỰ ÁN TIÊU BIỂU` : 'FOLIO FLOW'}
-              </span>
-              <span className="mr-12">•</span>
-              <span className="mr-12">{displayName}</span>
-              <span className="mr-12">•</span>
-              <span className="mr-12">{displayRole}</span>
-            </div>
+            <m.div
+              className="ff-marquee text-[10px] font-semibold uppercase tracking-[0.28em]"
+              data-testid="ff-marquee-track"
+              data-loop-groups="3"
+              data-sequences-per-group="3"
+              data-motion-state={motionStarted && !marqueePaused ? 'running' : 'paused'}
+              animate={motionStarted && !marqueePaused ? { x: '-33.333333%' } : { x: 0 }}
+              transition={
+                motionStarted && !marqueePaused
+                  ? { duration: 24, ease: 'linear', repeat: Infinity, repeatType: 'loop' }
+                  : { duration: 0 }
+              }
+            >
+              {[0, 1, 2].map((copy) => (
+                <div
+                  key={copy}
+                  className="ff-ticker-content"
+                  aria-hidden={copy === 0 ? undefined : 'true'}
+                >
+                  <span>{displayName}</span>
+                  <span>•</span>
+                  <span>{displayRole}</span>
+                  <span>•</span>
+                  <span>{projSec ? `${projSec.projects.length} DỰ ÁN TIÊU BIỂU` : 'FOLIO FLOW'}</span>
+                </div>
+              ))}
+            </m.div>
           </div>
+
+          <div className="ff-custom-scrollbar" data-testid="ff-custom-scrollbar" data-ff-surface={isOnCreamSurface ? 'cream' : 'cobalt'} aria-hidden="true">
+            <span
+              className="ff-custom-scrollbar-thumb"
+              data-testid="ff-custom-scrollbar-thumb"
+              style={{
+                height: `${scrollThumbHeight}%`,
+                top: `calc(${scrollProgress * Math.max(0, 100 - scrollThumbHeight)}% + ${Math.min(8, viewportHeight / 100)}px)`,
+              }}
+            />
+          </div>
+
+          <span className="ff-scrollbar-sensor" aria-hidden="true" />
 
           {drawerOpen && (
             <div
@@ -1144,18 +1573,14 @@ export function FolioFlowTemplate({
                       href={`#${item.anchorId}`}
                       onClick={(e) => {
                         e.preventDefault();
-                        jumpToAnchor(item.anchorId, item.idx);
+                        jumpToAnchor(item.anchorId);
                       }}
                       aria-current={currentCounterIdx === item.idx ? 'location' : undefined}
-                      className={`flex min-h-[44px] items-center justify-between rounded-2xl border px-4 py-2.5 text-xs font-semibold transition-colors hover:bg-white/10 ${
-                        currentCounterIdx === item.idx ? 'bg-white/10' : ''
-                      }`}
+                      className={`flex min-h-[44px] items-center justify-between rounded-2xl border px-4 py-2.5 text-xs font-semibold transition-colors hover:bg-white/10 ${currentCounterIdx === item.idx ? 'bg-white/10' : ''}`}
                       style={{ borderColor: mixAlpha(cream, 22) }}
                     >
                       <span className="truncate">
-                        <span className="mr-2 font-mono text-[11px] opacity-70 tabular-nums">
-                          {String(item.idx + 1).padStart(2, '0')}.
-                        </span>
+                        <span className="mr-2 font-mono text-[11px] opacity-70 tabular-nums">{String(item.idx + 1).padStart(2, '0')}.</span>
                         {item.label}
                       </span>
                       <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-75" />
@@ -1166,16 +1591,12 @@ export function FolioFlowTemplate({
                       href="#conclusion"
                       onClick={(e) => {
                         e.preventDefault();
-                        const contactIdx = sections.findIndex((s) => s.type === 'contact');
-                        jumpToAnchor('conclusion', contactIdx >= 0 ? contactIdx : 0);
+                        jumpToAnchor('conclusion');
                       }}
                       className="flex min-h-[44px] items-center justify-between rounded-2xl border px-4 py-2.5 text-xs font-semibold transition-colors hover:bg-white/10"
                       style={{ borderColor: mixAlpha(cream, 28) }}
                     >
-                      <span>
-                        <span className="mr-2 font-mono text-[11px] opacity-70">★</span>
-                        Lời kết &amp; Tổng hợp
-                      </span>
+                      <span><span className="mr-2 font-mono text-[11px] opacity-70">★</span>Lời kết &amp; Tổng hợp</span>
                       <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-75" />
                     </a>
                   )}
@@ -1188,6 +1609,13 @@ export function FolioFlowTemplate({
         {/* Dynamic User-Ordered Sections */}
         <main className="relative z-20">
           {sections.map((section, idx) => {
+            if (
+              (section.type === 'education' || section.type === 'experience') &&
+              section.items.length === 0
+            ) {
+              return null;
+            }
+
             const isFirstOfType = !seenSectionTypes.has(section.type);
             seenSectionTypes.add(section.type);
 
@@ -1244,6 +1672,7 @@ export function FolioFlowTemplate({
               ['split-left', 'split-right', 'split-modern'].includes(section.variant ?? '')
                 ? 'ff-hero-container'
                 : '',
+              section.type === 'contact' ? 'ff-contact-section' : '',
               editable ? 'cursor-pointer hover:ring-2 hover:ring-inset hover:ring-amber-400/50' : '',
               isSelected
                 ? creamMode
@@ -1255,6 +1684,26 @@ export function FolioFlowTemplate({
               .join(' ');
 
             const crosshairColor = mixAlpha(resolvedText, 45);
+            const inlineEdit = (
+              value: string,
+              onSave: (nextValue: string) => void,
+              className: string,
+              as: FolioFlowInlineEditProps['as'] = 'span',
+              multiline = false,
+              placeholder?: string,
+            ) => (
+              <FolioFlowInlineEdit
+                value={value}
+                editable={editable}
+                as={as}
+                className={className}
+                ariaLabel={`Chỉnh sửa ${getSectionNavTitle(section)}`}
+                placeholder={placeholder}
+                multiline={multiline}
+                onActivate={() => onSelectSection?.(idx)}
+                onSave={onSave}
+              />
+            );
 
             const renderCrosshairs = () => (
               <div
@@ -1300,201 +1749,132 @@ export function FolioFlowTemplate({
                       : sanitizeImageUrl(
                           section.avatar?.url || profileOwner?.avatarUrl
                         );
-                  const isSplitHero =
-                    Boolean(heroAvatar) &&
-                    ['split-left', 'split-right', 'split-modern'].includes(
-                      section.variant ?? ''
-                    );
-                  const splitImageOnLeft =
-                    section.variant === 'split-left' ||
-                    (section.variant === 'split-modern' &&
-                      Boolean(
-                        section.layoutInverted ??
-                          section.mediaPosition === 'left'
-                      ));
+                  const heroHeadline = section.headline?.trim();
+                  const heroHeadlineFontVw = Math.min(
+                    15,
+                    90 / (Array.from(heroHeadline || 'PORTFOLIO').length * 0.88),
+                  );
+                  const heroAvatarOnRight = section.mediaPosition
+                    ? section.mediaPosition === 'right'
+                    : section.layoutInverted !== undefined
+                      ? !section.layoutInverted
+                      : section.variant === 'split-right';
                   return (
                     <div
-                    className={`ff-hero-inner relative z-10 mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 ${
-                        isSplitHero
-                          ? 'ff-split-layout grid min-h-[82vh] items-center gap-10'
-                          : 'flex min-h-[82vh] flex-col items-center justify-center text-center'
-                      }`}
+                      className="ff-hero-inner relative z-10 mx-auto"
+                      style={{ ['--ff-hero-title-size' as string]: `${heroHeadlineFontVw}vw` }}
                     >
-                      <div
-                        className={`w-full min-w-0 ${
-                          isSplitHero
-                            ? `ff-split-copy flex flex-col ${
-                                splitImageOnLeft ? 'ff-image-left' : ''
-                              }`
-                            : 'flex flex-col items-center text-center'
-                        }`}
-                      >
-                      <div
-                        className={`mb-6 inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] sm:text-[11px] sm:tracking-[0.22em] ${
-                          isSplitHero ? 'ff-hero-badge' : ''
-                        }`}
-                        style={{ borderColor: resolvedBorder }}
-                      >
-                        <Sparkles className="h-3.5 w-3.5" />
-                        <span className="min-w-0 break-words leading-snug">
-                          {section.roleTitle || displayRole}
-                        </span>
-                      </div>
-
-                      <PortfolioReveal
-                        className="max-w-full"
-                        distance={36}
-                        testId="folioflow-hero-reveal"
-                      >
-                        <h1
-                          className={`ff-serif max-w-full [overflow-wrap:anywhere] text-[clamp(2.6rem,11vw,7.2rem)] italic ${
-                            isSplitHero
-                              ? 'ff-hero-title'
-                              : 'max-w-5xl'
-                          }`}
-                        >
-                          {section.headline}
-                        </h1>
-                      </PortfolioReveal>
-                      {section.fullName && (
-                        <p className="ff-serif mt-3 max-w-full break-words text-xl italic opacity-90 sm:text-2xl">
-                          {section.fullName}
-                        </p>
-                      )}
-
-                      {section.shortBio && (
-                        <p className="mt-6 max-w-xl whitespace-pre-line text-sm leading-relaxed opacity-90 sm:text-base">
-                          {section.shortBio}
-                        </p>
-                      )}
-
-                      {section.ctaButtons && section.ctaButtons.length > 0 && (
-                        <div
-                          className={`mt-7 flex flex-wrap justify-center gap-3 ${
-                            isSplitHero ? 'ff-hero-actions' : ''
-                          }`}
-                        >
-                          {section.ctaButtons.map((cta, ctaIdx) => {
-                            const safeUrl = sanitizeHref(cta.href);
-                            if (!safeUrl) return null;
-                            const isPrimary = ctaIdx === 0 || cta.style === 'primary';
-                            return (
-                              <a
-                                key={`${cta.label}-${ctaIdx}`}
-                                href={safeUrl}
-                                onClick={(e) => {
-                                  if (safeUrl.startsWith('#')) {
-                                    e.preventDefault();
-                                    const targetId = safeUrl.slice(1);
-                                    window.document
-                                      .getElementById(targetId)
-                                      ?.scrollIntoView({ behavior: motionPaused ? 'auto' : 'smooth' });
-                                  }
-                                }}
-                                className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border px-5 py-2.5 text-xs font-bold uppercase tracking-[0.16em] transition-transform hover:-translate-y-0.5"
-                                style={
-                                  isPrimary
-                                    ? {
-                                        backgroundColor: resolvedText,
-                                        color: resolvedBg,
-                                        borderColor: resolvedText,
-                                      }
-                                    : { borderColor: resolvedText }
-                                }
-                              >
-                                {cta.label}
-                                <ArrowUpRight className="h-3.5 w-3.5" />
-                              </a>
-                            );
-                          })}
-                        </div>
-                      )}
-                      </div>
-
-                      {heroAvatar ? (
-                        isSplitHero ? (
-                          <figure
-                            className={`ff-hero-art ff-split-art relative mx-auto w-full max-w-[26rem] ${
-                              splitImageOnLeft ? 'ff-image-left' : ''
-                            }`}
+                      <div className="flex flex-col items-center gap-6 text-center">
+                        {inlineEdit(
+                          section.roleTitle || displayRole,
+                          (value) => updateSection(idx, { ...section, roleTitle: value }),
+                          'ff-hero-eyebrow',
+                          'span',
+                          false,
+                          'Chức danh / ngành học',
+                        )}
+                        {(heroHeadline || editable) && (
+                          <PortfolioReveal
+                            className="w-full"
+                            distance={36}
+                            testId="folioflow-hero-reveal"
                           >
+                            {inlineEdit(
+                              section.headline,
+                              (value) => updateSection(idx, { ...section, headline: value }),
+                              'ff-serif ff-hero-title',
+                              'h1',
+                              false,
+                              'Nhấp để thêm tiêu đề portfolio',
+                            )}
+                          </PortfolioReveal>
+                        )}
+                      </div>
+
+                      <div className={`ff-hero-lower ${heroAvatarOnRight ? 'is-avatar-right' : ''}`}>
+                        {heroAvatar ? (
+                          <figure className="ff-hero-portrait">
                             <AvatarFrame
-                              avatar={{
-                                ...section.avatar,
-                                url: heroAvatar,
-                              }}
+                              avatar={{ ...section.avatar, url: heroAvatar }}
                               alt={section.fullName || displayName}
                               fullName={section.fullName || displayName}
-                              primaryColor={resolvedText}
-                              secondaryColor={theme.secondaryColor}
-                              surfaceColor={resolvedSurface}
+                              primaryColor={cream}
+                              secondaryColor={cobalt}
+                              surfaceColor={cream}
                               enableTilt={Boolean(theme.effects?.enableTilt)}
                               enableGlow={Boolean(theme.effects?.enableGlow)}
                               className="mx-auto"
                             />
-                            <span
-                              aria-hidden="true"
-                              className="pointer-events-none absolute inset-3 z-10 rounded-[1.4rem] border"
-                              style={{ borderColor: mixAlpha('#FFFFFF', 72) }}
-                            />
-                            <figcaption
-                              className="absolute inset-x-0 bottom-0 z-20 flex flex-col gap-1 border-t px-5 py-4 backdrop-blur-md"
-                              style={{
-                                borderColor: mixAlpha(resolvedText, 24),
-                                backgroundColor: mixAlpha(resolvedBg, 88),
-                                color: resolvedText,
-                              }}
-                            >
-                              <span className="text-[9px] font-bold uppercase tracking-[0.2em] opacity-75">
-                                FOLIO / 01
-                              </span>
-                              <span className="ff-serif break-words text-xl italic">
-                                {section.fullName || displayName}
-                              </span>
-                            </figcaption>
                           </figure>
                         ) : (
-                          <div
-                            className="ff-hero-art relative mt-10 flex h-[240px] w-[min(420px,86vw)] items-center justify-center rounded-[160px] border"
-                            style={{
-                              borderColor: resolvedBorder,
-                              background: `radial-gradient(circle, ${mixAlpha(resolvedText, 14)}, transparent 70%)`,
-                            }}
-                          >
-                            <div
-                              aria-hidden="true"
-                              className="ff-spin pointer-events-none absolute -inset-3 rounded-[180px] border border-dashed sm:-inset-4"
-                              style={{ borderColor: resolvedBorder }}
-                            />
-                            <AvatarFrame
-                              avatar={{
-                                ...section.avatar,
-                                url: heroAvatar,
-                                frameStyle: 'circle',
-                                aspectRatio: '1/1',
-                              }}
-                              alt={section.fullName || displayName}
-                              fullName={section.fullName || displayName}
-                              primaryColor={resolvedText}
-                              secondaryColor={theme.secondaryColor}
-                              surfaceColor={resolvedSurface}
-                              enableTilt={Boolean(theme.effects?.enableTilt)}
-                              enableGlow={Boolean(theme.effects?.enableGlow)}
-                              className="relative z-10 h-36 w-36 sm:h-40 sm:w-40"
-                            />
+                          <div className="ff-hero-portrait flex min-h-48 items-center justify-center border border-current text-center">
+                            <span className="ff-serif text-5xl">{monogram}</span>
                           </div>
-                        )
-                      ) : (
-                        <div
-                          className="relative mt-10 rounded-full border px-6 py-4"
-                          style={{
-                            borderColor: resolvedBorder,
-                            backgroundColor: mixAlpha(resolvedBg, 85),
-                          }}
-                        >
-                          <span className="ff-serif break-words text-xl sm:text-2xl">
-                            {section.fullName || displayName}
-                          </span>
+                        )}
+
+                        <div className="ff-hero-orbit-field">
+                          <div className="ff-hero-orbit-copy">
+                            <span className="ff-kicker">Định danh cốt lõi</span>
+                            {inlineEdit(
+                              section.fullName || displayName,
+                              (value) => updateSection(idx, { ...section, fullName: value }),
+                              'ff-serif ff-hero-name',
+                              'span',
+                              false,
+                              'Họ và tên',
+                            )}
+                            {inlineEdit(
+                              section.quickTags?.[0] || displayRole,
+                              (value) => updateSection(
+                                idx,
+                                section.quickTags.length
+                                  ? { ...section, quickTags: [value, ...section.quickTags.slice(1)] }
+                                  : { ...section, roleTitle: value },
+                              ),
+                              'ff-hero-role',
+                              'span',
+                              false,
+                              'Lĩnh vực chính',
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {section.ctaButtons?.length ? (
+                        <div className="ff-hero-links">
+                          {section.ctaButtons.map((cta, ctaIdx) => {
+                            const href = sanitizeHref(cta.href);
+                            if (!href) return null;
+                            return (
+                              <a
+                                key={`${cta.label}-${ctaIdx}`}
+                                href={href}
+                                className="ff-hero-link"
+                                onClick={(event) => {
+                                  if (!href.startsWith('#')) return;
+                                  event.preventDefault();
+                                  const targetId = href.slice(1);
+                                  jumpToAnchor(targetId);
+                                }}
+                              >
+                                {cta.label}
+                                <ArrowUpRight aria-hidden="true" size={14} strokeWidth={1.5} />
+                              </a>
+                            );
+                          })}
+                        </div>
+                      ) : null}
+
+                      {(section.shortBio || editable) && (
+                        <div className="mx-auto max-w-2xl text-center text-sm leading-7 opacity-80">
+                          {inlineEdit(
+                            section.shortBio,
+                            (value) => updateSection(idx, { ...section, shortBio: value }),
+                            'block whitespace-pre-line',
+                            'p',
+                            true,
+                            'Thêm lời giới thiệu ngắn',
+                          )}
                         </div>
                       )}
                     </div>
@@ -1506,163 +1886,104 @@ export function FolioFlowTemplate({
                     section.learningGoals || profileOwner?.learningGoals;
                   const portfolioObjective =
                     section.portfolioObjective || profileOwner?.portfolioObjective;
-                  const monolithBg = isDarkColor(cobalt) ? cobalt : '#0042AF';
-                  const monolithText = isDarkColor(monolithBg) ? cream : '#FEF1D0';
+                  const aboutAvatar = avatarSrc;
+                  const contactDetails = [
+                    section.educationSchool,
+                    section.contactInfo?.location,
+                    section.contactInfo?.phone,
+                  ].filter((value): value is string => Boolean(value?.trim()));
 
                   return (
-                    <div className="relative z-10 mx-auto grid max-w-6xl items-start gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-12">
-                      <div className="space-y-6 lg:col-span-7">
-                        <p className="text-[11px] font-bold uppercase tracking-[0.22em] opacity-75">
+                    <div className="ff-about-layout relative z-10 mx-auto">
+                      <div className="min-w-0">
+                        <p className="ff-kicker">
                           CHƯƠNG {String(idx + 1).padStart(2, '0')} — HỒ SƠ CÁ NHÂN
                         </p>
-                        <h2 className="ff-serif text-4xl sm:text-6xl">
-                          {section.title}
-                        </h2>
-                        <p className="whitespace-pre-line text-sm leading-7 opacity-90 sm:text-base">
-                          {section.biography}
-                        </p>
+                        <PortfolioReveal distance={28}>
+                          {inlineEdit(
+                            section.title,
+                            (value) => updateSection(idx, { ...section, title: value }),
+                            'ff-serif ff-section-title',
+                            'h2',
+                            false,
+                            'Tiêu đề Giới thiệu',
+                          )}
+                        </PortfolioReveal>
+                        {inlineEdit(
+                          section.biography,
+                          (value) => updateSection(idx, { ...section, biography: value }),
+                          'ff-about-biography',
+                          'p',
+                          true,
+                          'Viết phần giới thiệu bản thân',
+                        )}
 
-                        {(learningGoals || portfolioObjective) && (
-                          <div className="grid gap-4 pt-2 sm:grid-cols-2">
-                            {learningGoals && (
-                              <div
-                                data-about-frame="true"
-                                className="rounded-3xl border p-5"
-                                style={{
-                                  backgroundColor: resolvedSurface,
-                                  borderColor: resolvedBorder,
-                                }}
-                              >
-                                <div className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em]">
-                                  <Target className="h-3.5 w-3.5 shrink-0" />
-                                  <span>
-                                    {section.cardTitles?.learningGoals || 'Mục tiêu học tập'}
-                                  </span>
-                                </div>
-                                <p className="text-sm leading-relaxed opacity-90">
-                                  {learningGoals}
-                                </p>
-                              </div>
+                        {(learningGoals || portfolioObjective || editable) && (
+                          <div className="ff-about-objectives">
+                            {(learningGoals || editable) && (
+                              <article data-about-frame="true" className="ff-about-objective">
+                                <strong>
+                                  {section.cardTitles?.learningGoals || 'Mục tiêu học tập'}
+                                </strong>
+                                {inlineEdit(
+                                  learningGoals || '',
+                                  (value) => updateSection(idx, { ...section, learningGoals: value }),
+                                  'block',
+                                  'p',
+                                  true,
+                                  'Thêm mục tiêu học tập',
+                                )}
+                              </article>
                             )}
-                            {portfolioObjective && (
-                              <div
-                                data-about-frame="true"
-                                className="rounded-3xl border p-5"
-                                style={{
-                                  backgroundColor: resolvedSurface,
-                                  borderColor: resolvedBorder,
-                                }}
-                              >
-                                <div className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em]">
-                                  <Compass className="h-3.5 w-3.5 shrink-0" />
-                                  <span>
-                                    {section.cardTitles?.portfolioObjective ||
-                                      'Mục tiêu Portfolio'}
-                                  </span>
-                                </div>
-                                <p className="text-sm leading-relaxed opacity-90">
-                                  {portfolioObjective}
-                                </p>
-                              </div>
+                            {(portfolioObjective || editable) && (
+                              <article data-about-frame="true" className="ff-about-objective">
+                                <strong>
+                                  {section.cardTitles?.portfolioObjective || 'Mục tiêu Portfolio'}
+                                </strong>
+                                {inlineEdit(
+                                  portfolioObjective || '',
+                                  (value) => updateSection(idx, { ...section, portfolioObjective: value }),
+                                  'block',
+                                  'p',
+                                  true,
+                                  'Thêm mục tiêu portfolio',
+                                )}
+                              </article>
                             )}
                           </div>
                         )}
 
-                        {(section.contactInfo?.location ||
-                          section.contactInfo?.phone ||
-                          section.contactInfo?.website ||
-                          section.educationSchool) && (
-                          <div className="flex flex-wrap gap-2.5 pt-2 text-xs font-medium">
-                            {section.educationSchool && (
-                              <span
-                                className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5"
-                                style={{ borderColor: resolvedBorder }}
-                              >
-                                <GraduationCap className="h-3.5 w-3.5" />
-                                {section.educationSchool}
-                                {section.educationDegree
-                                  ? ` · ${section.educationDegree}`
-                                  : ''}
-                              </span>
-                            )}
-                            {section.contactInfo?.location && (
-                              <span
-                                className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5"
-                                style={{ borderColor: resolvedBorder }}
-                              >
-                                <MapPin className="h-3.5 w-3.5" />
-                                {section.contactInfo.location}
-                              </span>
-                            )}
-                            {section.contactInfo?.phone && (
-                              <span
-                                className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5"
-                                style={{ borderColor: resolvedBorder }}
-                              >
-                                <Phone className="h-3.5 w-3.5" />
-                                {section.contactInfo.phone}
-                              </span>
-                            )}
+                        {contactDetails.length > 0 && (
+                          <div className="ff-about-meta">
+                            {contactDetails.map((detail) => (
+                              <span key={detail}>{detail}</span>
+                            ))}
                           </div>
                         )}
                       </div>
 
-                      {/* Royal Cobalt Monolith Highlight Card */}
-                      <div className="flex justify-center lg:col-span-5 lg:justify-end">
-                        <div
-                          data-about-frame="true"
-                          className="relative flex min-h-[360px] w-full max-w-[360px] flex-col justify-between rounded-[32px] p-7 shadow-2xl sm:p-8"
-                          style={{
-                            backgroundColor: section.surfaceColor || monolithBg,
-                            color: section.surfaceColor ? resolvedText : monolithText,
-                          }}
-                        >
-                          <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.18em]">
-                            <span>ĐIỂM NHẤN</span>
-                            <span className="tabular-nums">
-                              01 / {String(Math.max(section.highlights.length, 1)).padStart(2, '0')}
-                            </span>
-                          </div>
-
-                          <ul className="my-6 space-y-3">
-                            {section.highlights.length > 0 ? (
-                              section.highlights.map((hl, i) => (
-                                <li
-                                  key={i}
-                                  className="rounded-2xl border p-3.5 text-xs font-semibold"
-                                  style={{
-                                    borderColor: mixAlpha(
-                                      section.surfaceColor ? resolvedText : monolithText,
-                                      22
-                                    ),
-                                  }}
-                                >
-                                  <span className="block text-sm font-bold">{hl.value}</span>
-                                  {hl.label && (
-                                    <span className="mt-0.5 block opacity-80">{hl.label}</span>
-                                  )}
-                                </li>
-                              ))
-                            ) : (
-                              <li
-                                className="rounded-2xl border p-4 text-xs opacity-85"
-                                style={{
-                                  borderColor: mixAlpha(
-                                    section.surfaceColor ? resolvedText : monolithText,
-                                    22
-                                  ),
-                                }}
-                              >
-                                {heroSec?.shortBio || displayRole}
-                              </li>
-                            )}
-                          </ul>
-
-                          <div className="ff-serif text-right text-2xl italic">
-                            {displayName}
-                          </div>
-                        </div>
-                      </div>
+                      {section.showAvatar !== false && aboutAvatar && (
+                        <figure className="ff-about-portrait">
+                          <AvatarFrame
+                            avatar={{
+                              ...heroSec?.avatar,
+                              url: aboutAvatar,
+                            }}
+                            alt={section.title || displayName}
+                            fullName={displayName}
+                            primaryColor={cobalt}
+                            secondaryColor={cream}
+                            surfaceColor={cream}
+                            enableTilt={Boolean(theme.effects?.enableTilt)}
+                            enableGlow={Boolean(theme.effects?.enableGlow)}
+                            className="mx-auto"
+                          />
+                          <figcaption className="ff-about-meta">
+                            <span>{displayName}</span>
+                            {section.educationDegree && <span>{section.educationDegree}</span>}
+                          </figcaption>
+                        </figure>
+                      )}
                     </div>
                   );
                 }
@@ -1752,7 +2073,14 @@ export function FolioFlowTemplate({
                                   {project.category ? ` · ${project.category}` : ''}
                                 </span>
                                 <PortfolioReveal distance={36}>
-                                  <h2>{project.title}</h2>
+                                  {inlineEdit(
+                                    project.title,
+                                    (value) => updateProject(project.id, { title: value }),
+                                    'ff-project-title',
+                                    'h2',
+                                    false,
+                                    'Tên bài tập / dự án',
+                                  )}
                                 </PortfolioReveal>
                                 {project.chapterTitle && (
                                   <p className="ff-project-detail-meta">
@@ -1762,9 +2090,21 @@ export function FolioFlowTemplate({
                                       : ''}
                                   </p>
                                 )}
-                                <p>{project.summary}</p>
-                                {project.assignmentBrief && (
-                                  <p>{project.assignmentBrief}</p>
+                                {inlineEdit(
+                                  project.summary,
+                                  (value) => updateProject(project.id, { summary: value }),
+                                  'ff-project-copy-body',
+                                  'p',
+                                  true,
+                                  'Mô tả ngắn dự án',
+                                )}
+                                {(project.assignmentBrief || editable) && inlineEdit(
+                                  project.assignmentBrief || '',
+                                  (value) => updateProject(project.id, { assignmentBrief: value }),
+                                  'ff-project-copy-body',
+                                  'p',
+                                  true,
+                                  'Đề bài / mục tiêu học tập',
                                 )}
                                 {project.keyTakeaways.length > 0 && (
                                   <ul className="mt-5 space-y-2 text-sm leading-relaxed">
@@ -1812,84 +2152,161 @@ export function FolioFlowTemplate({
                 case 'skills': {
                   const visibleCategories = getVisibleSkillCategories(section);
                   return (
-                    <div className="relative z-10 mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-                      <p className="text-[11px] font-bold uppercase tracking-[0.22em] opacity-75">
-                        CHƯƠNG {String(idx + 1).padStart(2, '0')} — NĂNG LỰC CHUYÊN MÔN
-                      </p>
-                      <h2 className="ff-serif mt-2 text-4xl sm:text-5xl">
-                        {section.title}
-                      </h2>
-                      <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="ff-skills-layout relative z-10 mx-auto">
+                      <div className="ff-skills-heading">
+                        <div>
+                          <p className="ff-kicker">
+                            CHƯƠNG {String(idx + 1).padStart(2, '0')} — NĂNG LỰC CHUYÊN MÔN
+                          </p>
+                          {inlineEdit(
+                            section.title,
+                            (value) => updateSection(idx, { ...section, title: value }),
+                            'ff-serif ff-section-title',
+                            'h2',
+                            false,
+                            'Tiêu đề Kỹ năng',
+                          )}
+                        </div>
+                        <span className="ff-kicker hidden pb-2 sm:inline-flex">
+                          {String(visibleCategories.length).padStart(2, '0')} LĨNH VỰC
+                        </span>
+                      </div>
+                      <PortfolioStagger className="ff-skill-grid">
                         {visibleCategories.map(({ category: cat, index: cIdx }) => (
-                          <div
-                            key={cIdx}
-                            className="surface-block rounded-3xl border p-6 shadow-sm"
-                            style={{
-                              borderColor: resolvedBorder,
-                              backgroundColor: resolvedSurface,
-                            }}
-                          >
-                            <h3 className="mb-4 text-xs font-bold uppercase tracking-[0.2em]">
-                              {cat.name}
-                            </h3>
-                            <div className="flex flex-wrap gap-2">
-                              {cat.skills.map((s, sIdx) => (
-                                <span
-                                  key={sIdx}
-                                  className="rounded-full border px-3 py-1 text-xs font-medium"
-                                  style={{ borderColor: resolvedBorder }}
+                          <PortfolioStaggerItem key={cIdx} className="ff-skill-category">
+                            {inlineEdit(
+                              cat.name,
+                              (value) => updateSection(idx, {
+                                ...section,
+                                categories: section.categories.map((category, categoryIndex) =>
+                                  categoryIndex === cIdx ? { ...category, name: value } : category,
+                                ),
+                              }),
+                              '',
+                              'h3',
+                              false,
+                              'Tên nhóm kỹ năng',
+                            )}
+                            <div className="ff-skill-list">
+                              {cat.skills.map((skill, skillIndex) => (
+                                <div
+                                  key={`${skill.name}-${skillIndex}`}
+                                  className="ff-skill-row"
                                 >
-                                  {s.name}
-                                  {typeof s.level === 'number' ? ` · ${s.level}%` : ''}
-                                </span>
+                                  {inlineEdit(
+                                    skill.name,
+                                    (value) => updateSection(idx, {
+                                      ...section,
+                                      categories: section.categories.map((category, categoryIndex) =>
+                                        categoryIndex === cIdx
+                                          ? {
+                                              ...category,
+                                              skills: category.skills.map((item, itemIndex) =>
+                                                itemIndex === skillIndex ? { ...item, name: value } : item,
+                                              ),
+                                            }
+                                          : category,
+                                      ),
+                                    }),
+                                    'min-w-0',
+                                    'span',
+                                    false,
+                                    'Tên kỹ năng',
+                                  )}
+                                  {typeof skill.level === 'number' && (
+                                    <span className="ff-skill-level">{skill.level}%</span>
+                                  )}
+                                </div>
                               ))}
                             </div>
-                          </div>
+                          </PortfolioStaggerItem>
                         ))}
-                      </div>
+                      </PortfolioStagger>
                     </div>
                   );
                 }
 
                 case 'experience': {
                   return (
-                    <div className="relative z-10 mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-                      <p className="text-[11px] font-bold uppercase tracking-[0.22em] opacity-75">
-                        CHƯƠNG {String(idx + 1).padStart(2, '0')} — KINH NGHIỆM THỰC TIỄN
-                      </p>
-                      <h2 className="ff-serif mt-2 text-4xl sm:text-5xl">
-                        {section.title}
-                      </h2>
-                      <div className="mt-8 grid gap-6 md:grid-cols-2">
-                        {section.items.map((item, eIdx) => (
-                          <div
-                            key={item.id || eIdx}
-                            className="surface-block rounded-3xl border p-6 shadow-sm"
-                            style={{
-                              borderColor: resolvedBorder,
-                              backgroundColor: resolvedSurface,
-                            }}
-                          >
-                            <p className="text-[11px] font-bold uppercase tracking-wider opacity-75">
-                              {item.period}
-                            </p>
-                            <h3 className="ff-serif mt-1.5 text-2xl">{item.role}</h3>
-                            <p className="mt-0.5 text-xs font-semibold opacity-80">
-                              {item.organization}
-                            </p>
-                            {item.description && (
-                              <p className="mt-3 text-sm leading-relaxed opacity-85">
-                                {item.description}
-                              </p>
+                    <div className="ff-records-layout relative z-10">
+                      <header className="ff-records-heading">
+                        <p className="ff-kicker">
+                          CHƯƠNG {String(idx + 1).padStart(2, '0')} — KINH NGHIỆM THỰC TIỄN
+                        </p>
+                        {inlineEdit(
+                          section.title,
+                          (value) => updateSection(idx, { ...section, title: value }),
+                          'ff-serif',
+                          'h2',
+                          false,
+                          'Tiêu đề Kinh nghiệm',
+                        )}
+                      </header>
+                      <div className="ff-record-list">
+                        {section.items.map((item, itemIndex) => (
+                          <article className="ff-record-row" key={item.id || itemIndex}>
+                            {inlineEdit(
+                              item.period,
+                              (value) => updateSection(idx, {
+                                ...section,
+                                items: section.items.map((entry, entryIndex) =>
+                                  entryIndex === itemIndex ? { ...entry, period: value } : entry,
+                                ),
+                              }),
+                              'ff-record-period',
+                              'p',
+                              false,
+                              'Thời gian',
                             )}
-                            {item.achievements && item.achievements.length > 0 && (
-                              <ul className="mt-3 space-y-1 text-xs opacity-80">
-                                {item.achievements.map((ach, aIdx) => (
-                                  <li key={aIdx}>• {ach}</li>
-                                ))}
-                              </ul>
-                            )}
-                          </div>
+                            <div className="ff-record-body">
+                              {inlineEdit(
+                                item.role,
+                                (value) => updateSection(idx, {
+                                  ...section,
+                                  items: section.items.map((entry, entryIndex) =>
+                                    entryIndex === itemIndex ? { ...entry, role: value } : entry,
+                                  ),
+                                }),
+                                'ff-serif',
+                                'h3',
+                                false,
+                                'Vai trò / vị trí',
+                              )}
+                              {inlineEdit(
+                                item.organization,
+                                (value) => updateSection(idx, {
+                                  ...section,
+                                  items: section.items.map((entry, entryIndex) =>
+                                    entryIndex === itemIndex ? { ...entry, organization: value } : entry,
+                                  ),
+                                }),
+                                'ff-record-org',
+                                'p',
+                                false,
+                                'Tổ chức',
+                              )}
+                              {(item.description || editable) && inlineEdit(
+                                item.description,
+                                (value) => updateSection(idx, {
+                                  ...section,
+                                  items: section.items.map((entry, entryIndex) =>
+                                    entryIndex === itemIndex ? { ...entry, description: value } : entry,
+                                  ),
+                                }),
+                                '',
+                                'p',
+                                true,
+                                'Mô tả kinh nghiệm',
+                              )}
+                              {item.achievements.length > 0 && (
+                                <ul className="mt-3 space-y-1 text-xs leading-relaxed">
+                                  {item.achievements.map((achievement) => (
+                                    <li key={achievement}>— {achievement}</li>
+                                  ))}
+                                </ul>
+                              )}
+                            </div>
+                          </article>
                         ))}
                       </div>
                     </div>
@@ -1898,37 +2315,81 @@ export function FolioFlowTemplate({
 
                 case 'education': {
                   return (
-                    <div className="relative z-10 mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-                      <p className="text-[11px] font-bold uppercase tracking-[0.22em] opacity-75">
-                        CHƯƠNG {String(idx + 1).padStart(2, '0')} — HỌC VẤN &amp; ĐÀO TẠO
-                      </p>
-                      <h2 className="ff-serif mt-2 text-4xl sm:text-5xl">
-                        {section.title}
-                      </h2>
-                      <div className="mt-8 grid gap-6 md:grid-cols-2">
-                        {section.items.map((item, edIdx) => (
-                          <div
-                            key={edIdx}
-                            className="surface-block rounded-3xl border p-6 shadow-sm"
-                            style={{
-                              borderColor: resolvedBorder,
-                              backgroundColor: resolvedSurface,
-                            }}
-                          >
-                            <p className="text-[11px] font-bold uppercase tracking-wider opacity-75">
-                              {item.period}
-                            </p>
-                            <h3 className="ff-serif mt-1.5 text-2xl">{item.degree}</h3>
-                            <p className="mt-0.5 text-xs font-semibold opacity-80">
-                              {item.school}
-                              {item.gpaOrHonors ? ` · ${item.gpaOrHonors}` : ''}
-                            </p>
-                            {item.details && (
-                              <p className="mt-3 text-sm leading-relaxed opacity-85">
-                                {item.details}
-                              </p>
+                    <div className="ff-records-layout relative z-10">
+                      <header className="ff-records-heading">
+                        <p className="ff-kicker">
+                          CHƯƠNG {String(idx + 1).padStart(2, '0')} — HỌC VẤN &amp; ĐÀO TẠO
+                        </p>
+                        {inlineEdit(
+                          section.title,
+                          (value) => updateSection(idx, { ...section, title: value }),
+                          'ff-serif',
+                          'h2',
+                          false,
+                          'Tiêu đề Học vấn',
+                        )}
+                      </header>
+                      <div className="ff-record-list">
+                        {section.items.map((item, itemIndex) => (
+                          <article className="ff-record-row" key={`${item.school}-${itemIndex}`}>
+                            {inlineEdit(
+                              item.period,
+                              (value) => updateSection(idx, {
+                                ...section,
+                                items: section.items.map((entry, entryIndex) =>
+                                  entryIndex === itemIndex ? { ...entry, period: value } : entry,
+                                ),
+                              }),
+                              'ff-record-period',
+                              'p',
+                              false,
+                              'Thời gian học',
                             )}
-                          </div>
+                            <div className="ff-record-body">
+                              {inlineEdit(
+                                item.degree,
+                                (value) => updateSection(idx, {
+                                  ...section,
+                                  items: section.items.map((entry, entryIndex) =>
+                                    entryIndex === itemIndex ? { ...entry, degree: value } : entry,
+                                  ),
+                                }),
+                                'ff-serif',
+                                'h3',
+                                false,
+                                'Chuyên ngành / Bằng cấp',
+                              )}
+                              {inlineEdit(
+                                item.school,
+                                (value) => updateSection(idx, {
+                                  ...section,
+                                  items: section.items.map((entry, entryIndex) =>
+                                    entryIndex === itemIndex ? { ...entry, school: value } : entry,
+                                  ),
+                                }),
+                                'ff-record-org',
+                                'p',
+                                false,
+                                'Trường học',
+                              )}
+                              {item.gpaOrHonors && (
+                                <span className="ff-record-org">{item.gpaOrHonors}</span>
+                              )}
+                              {(item.details || editable) && inlineEdit(
+                                item.details || '',
+                                (value) => updateSection(idx, {
+                                  ...section,
+                                  items: section.items.map((entry, entryIndex) =>
+                                    entryIndex === itemIndex ? { ...entry, details: value } : entry,
+                                  ),
+                                }),
+                                '',
+                                'p',
+                                true,
+                                'Mô tả học vấn',
+                              )}
+                            </div>
+                          </article>
                         ))}
                       </div>
                     </div>
@@ -1936,237 +2397,278 @@ export function FolioFlowTemplate({
                 }
 
                 case 'contact': {
-                  const conclusion = section.conclusion;
-                  const conclusionConfig = conclusion ?? DEFAULT_CONCLUSION_CONFIG;
-                  const showConclusion = Boolean(conclusion);
-                  const reflection = section.personalReflection;
+                  const conclusion = section.conclusion ?? DEFAULT_CONCLUSION_CONFIG;
+                  const conclusionProjectLinks = conclusion.projectLinks.length
+                    ? conclusion.projectLinks
+                    : (projSec?.projects ?? []).map((project, projectIndex) => ({
+                        id: project.id || `project-${projectIndex + 1}`,
+                        title: project.title,
+                        text: project.summary || '',
+                        href: `#project-${String(projectIndex + 1).padStart(2, '0')}`,
+                      }));
                   const courseInfo = section.courseInfo;
+                  const reflection = section.personalReflection;
+                  const hasClosingNotes = Boolean(
+                    editable || conclusion.cards.length || conclusionProjectLinks.length || conclusion.closingNote ||
+                    reflection?.experienceAndFeeling || reflection?.knowledgeAndSkills || reflection?.keyTakeawaysAndChallenges,
+                  );
                   const reflectionCards = [
-                    {
-                      number: '01',
-                      title: 'Trải nghiệm & cảm nhận',
-                      body:
-                        reflection?.experienceAndFeeling ||
-                        section.subtitle ||
-                        projSec?.projects[0]?.summary ||
-                        'Mỗi dự án là một cơ hội để đặt câu hỏi, thử nghiệm và nhìn lại kết quả.',
-                    },
-                    {
-                      number: '02',
-                      title: 'Kiến thức & kỹ năng',
-                      body:
-                        reflection?.knowledgeAndSkills ||
-                        Array.from(
-                          new Set(projSec?.projects.flatMap((project) => project.tags) ?? []),
-                        )
-                          .slice(0, 5)
-                          .join(' · ') ||
-                        'Tư duy hệ thống, khả năng cộng tác và sự chủ động trong học hỏi.',
-                    },
-                    {
-                      number: '03',
-                      title: 'Tâm đắc & thách thức',
-                      body:
-                        reflection?.keyTakeawaysAndChallenges ||
-                        conclusionConfig.cards[2]?.body ||
-                        projSec?.projects.find((project) => project.keyTakeaways.length > 0)
-                          ?.keyTakeaways.slice(0, 2)
-                          .join(' ') ||
-                        conclusionConfig.closingNote,
-                    },
-                  ];
+                    { number: '01', title: 'Trải nghiệm & cảm nhận', body: reflection?.experienceAndFeeling, field: 'experienceAndFeeling' as const },
+                    { number: '02', title: 'Kiến thức & kỹ năng', body: reflection?.knowledgeAndSkills, field: 'knowledgeAndSkills' as const },
+                    { number: '03', title: 'Tâm đắc & thách thức', body: reflection?.keyTakeawaysAndChallenges, field: 'keyTakeawaysAndChallenges' as const },
+                  ].filter((card) => card.body || editable);
+                  const updateConclusion = (patch: Partial<typeof conclusion>) =>
+                    updateSection(idx, {
+                      ...section,
+                      conclusion: { ...conclusion, ...patch },
+                    });
+                  const saveConclusionCard = (
+                    cardIndex: number,
+                    patch: Partial<(typeof conclusion.cards)[number]>,
+                  ) => updateConclusion({
+                    cards: conclusion.cards.map((card, index) =>
+                      index === cardIndex ? { ...card, ...patch } : card,
+                    ),
+                  });
+                  const saveConclusionBullet = (
+                    cardIndex: number,
+                    bulletIndex: number,
+                    value: string,
+                  ) => updateConclusion({
+                    cards: conclusion.cards.map((card, index) =>
+                      index === cardIndex
+                        ? { ...card, bullets: card.bullets.map((bullet, itemIndex) => itemIndex === bulletIndex ? value : bullet) }
+                        : card,
+                    ),
+                  });
                   const closingTitle =
-                    section.thankYouTitle?.trim() || 'Cùng kiến tạo với sự rõ ràng.';
+                    section.thankYouTitle?.trim() && section.thankYouTitle !== 'Thank You !'
+                      ? section.thankYouTitle.trim()
+                      : section.title?.trim() || 'Cùng kiến tạo với nhịp điệu & sự rõ ràng.';
                   const authorName =
                     courseInfo?.studentName || profileOwner?.fullName || displayName;
+                  const saveClosingTitle = (value: string) => {
+                    if (section.thankYouTitle?.trim() && section.thankYouTitle !== 'Thank You !') {
+                      updateSection(idx, { ...section, thankYouTitle: value });
+                    } else {
+                      updateSection(idx, { ...section, title: value });
+                    }
+                  };
+                  const footerEmail = email || socials.find((link) => sanitizeHref(link.url))?.url;
 
                   return (
-                    <div className="relative z-10 mx-auto max-w-6xl space-y-12 px-4 py-16 sm:px-6 sm:py-20">
-                      {/* Conclusion Sub-Block anchored with #conclusion on first contact occurrence */}
-                      {showConclusion && (
-                        <div
-                          id={isFirstOfType ? 'conclusion' : undefined}
-                          className="rounded-[28px] border p-6 sm:p-10"
-                          style={{
-                            borderColor: resolvedBorder,
-                            backgroundColor: resolvedSurface,
-                          }}
-                        >
-                          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-                            <div>
-                              <p className="text-[11px] font-bold uppercase tracking-[0.22em] opacity-75">
-                                {conclusionConfig.eyebrow}
-                              </p>
-                              <h3 className="ff-serif mt-2 text-3xl sm:text-5xl">
-                                {conclusionConfig.title}
-                              </h3>
-                            </div>
-                            <BookOpen className="h-6 w-6 opacity-60" />
-                          </div>
-
-                          {conclusionConfig.cards.length > 0 && (
-                            <div className="grid gap-4 md:grid-cols-3">
-                              {conclusionConfig.cards.map((card) => (
-                                <div
-                                  key={card.id}
-                                  className="rounded-2xl border p-5"
-                                  style={{ borderColor: resolvedBorder }}
-                                >
-                                  <span className="font-mono text-xs font-bold opacity-70">
-                                    {card.number}
-                                  </span>
-                                  <h4 className="mt-1.5 text-base font-bold">
-                                    {card.title}
-                                  </h4>
-                                  {card.body && (
-                                    <p className="mt-2 whitespace-pre-line text-xs leading-relaxed opacity-85">
-                                      {card.body}
-                                    </p>
+                    <div className="ff-contact-layout relative z-10">
+                      <div className="ff-conclusion-heading">
+                        {inlineEdit(
+                          conclusion.eyebrow,
+                          (value) => updateConclusion({ eyebrow: value }),
+                          'ff-kicker justify-center',
+                          'p',
+                          false,
+                          'Nhãn Conclusion',
+                        )}
+                        {inlineEdit(
+                          conclusion.title,
+                          (value) => updateConclusion({ title: value }),
+                          'ff-serif',
+                          'h2',
+                          false,
+                          'Tiêu đề Conclusion',
+                        )}
+                      </div>
+                      {hasClosingNotes && (
+                        <div className="ff-contact-reflections">
+                          {conclusion.cards.length > 0
+                            ? conclusion.cards.slice(0, 3).map((card, cardIndex) => (
+                                <article className="ff-contact-reflection" key={card.id}>
+                                  <span>{inlineEdit(card.number, (value) => saveConclusionCard(cardIndex, { number: value }), '', 'span', false, `Số thẻ ${cardIndex + 1}`)}</span>
+                                  {inlineEdit(
+                                    card.title,
+                                    (value) => saveConclusionCard(cardIndex, { title: value }),
+                                    '',
+                                    'h3',
+                                    false,
+                                    `Tiêu đề thẻ ${cardIndex + 1}`,
+                                  )}
+                                  {(card.body || editable) && inlineEdit(
+                                    card.body,
+                                    (value) => saveConclusionCard(cardIndex, { body: value }),
+                                    '',
+                                    'p',
+                                    true,
+                                    `Nội dung thẻ ${cardIndex + 1}`,
                                   )}
                                   {card.bullets.length > 0 && (
-                                    <ul className="mt-2 space-y-1.5 text-xs opacity-85">
-                                      {card.bullets.map((b, bIdx) => (
-                                        <li key={bIdx}>• {b}</li>
+                                    <ul className="mt-3 space-y-2 text-[13px] leading-relaxed">
+                                      {card.bullets.map((bullet, bulletIndex) => (
+                                        <li key={`${card.id}-bullet-${bulletIndex}`}>
+                                          {inlineEdit(
+                                            bullet,
+                                            (value) => saveConclusionBullet(cardIndex, bulletIndex, value),
+                                            '',
+                                            'span',
+                                            false,
+                                            `Ý ${bulletIndex + 1} thẻ ${cardIndex + 1}`,
+                                          )}
+                                        </li>
                                       ))}
                                     </ul>
                                   )}
-                                </div>
+                                </article>
+                              ))
+                            : reflectionCards.map((card) => (
+                                <article className="ff-contact-reflection" key={card.number}>
+                                  <span>{card.number}</span>
+                                  <h3>{card.title}</h3>
+                                  {inlineEdit(
+                                    card.body || '',
+                                    (value) => updateSection(idx, {
+                                      ...section,
+                                      personalReflection: {
+                                        ...section.personalReflection,
+                                        [card.field]: value,
+                                      },
+                                    }),
+                                    '',
+                                    'p',
+                                    true,
+                                    card.title,
+                                  )}
+                                </article>
                               ))}
-                            </div>
-                          )}
+                        </div>
+                      )}
 
-                          {conclusionConfig.closingNote && (
-                            <p
-                              className="mt-6 border-t pt-4 text-xs leading-relaxed opacity-80"
-                              style={{ borderColor: resolvedBorder }}
-                            >
-                              {conclusionConfig.closingNote}
-                            </p>
+                      {(conclusionProjectLinks.length > 0 || editable) && (
+                        <div className="ff-conclusion-panel">
+                          {inlineEdit(
+                            conclusion.projectLinksTitle,
+                            (value) => updateConclusion({ projectLinksTitle: value }),
+                            '',
+                            'h3',
+                            false,
+                            'Tiêu đề danh sách bài tập',
+                          )}
+                          <div className="ff-conclusion-links">
+                            {conclusionProjectLinks.map((link, linkIndex) => (
+                              <div className="ff-conclusion-link" key={link.id}>
+                                <span className="ff-conclusion-link-number">
+                                  {String(linkIndex + 1).padStart(2, '0')}.
+                                </span>
+                                {inlineEdit(
+                                  link.title,
+                                  (value) => {
+                                    const links = conclusionProjectLinks.map((entry, index) =>
+                                      index === linkIndex ? { ...entry, title: value } : entry,
+                                    );
+                                    updateConclusion({ projectLinks: links });
+                                  },
+                                  '',
+                                  'span',
+                                  false,
+                                  `Tên bài tập ${linkIndex + 1}`,
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                          {(conclusion.closingNote || editable) && inlineEdit(
+                            conclusion.closingNote,
+                            (value) => updateConclusion({ closingNote: value }),
+                            'ff-conclusion-note',
+                            'p',
+                            true,
+                            'Ghi chú cuối Conclusion',
                           )}
                         </div>
                       )}
 
-                      {/* Main Contact & Thank-you Block */}
-                      <div
-                        id={!showConclusion && isFirstOfType ? 'conclusion' : undefined}
-                        className="mx-auto max-w-4xl text-center"
-                      >
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] opacity-75">
-                          CHƯƠNG {String(idx + 1).padStart(2, '0')} — KẾT NỐI
-                        </p>
-                        <p className="ff-serif mt-3 text-4xl italic sm:text-6xl">
-                          {section.title || 'Kết nối & Hợp tác'}
-                        </p>
-                        {section.subtitle && (
-                          <p className="mx-auto mt-4 max-w-xl text-sm opacity-85 sm:text-base">
-                            {section.subtitle}
-                          </p>
+                      <div id={isFirstOfType ? 'conclusion' : undefined} className="ff-contact-main">
+                        {inlineEdit(
+                          section.thankYouMessage || '06 // ĐIỂM CHẠM KẾT NỐI',
+                          (value) => updateSection(idx, { ...section, thankYouMessage: value }),
+                          'ff-kicker justify-center',
+                          'p',
+                          false,
+                          'Nhãn phần liên hệ',
+                        )}
+                        {inlineEdit(
+                          closingTitle,
+                          saveClosingTitle,
+                          'ff-serif ff-contact-statement',
+                          'h2',
+                          false,
+                          'Thông điệp kết thúc',
+                        )}
+                        {(section.subtitle || editable) && inlineEdit(
+                          section.subtitle || '',
+                          (value) => updateSection(idx, { ...section, subtitle: value }),
+                          '',
+                          'p',
+                          true,
+                          'Lời nhắn liên hệ',
+                        )}
+                        {(conclusion?.closingNote || section.thankYouSubtitle || editable) && inlineEdit(
+                          conclusion?.closingNote || section.thankYouSubtitle || '',
+                          (value) => updateSection(idx, { ...section, thankYouSubtitle: value }),
+                          '',
+                          'p',
+                          true,
+                          'Lời kết',
                         )}
 
-                        <div className="ff-reflection-grid mt-8 text-left">
-                          {reflectionCards.map((card) => (
-                            <article
-                              key={card.number}
-                              className="ff-reflection-card"
-                              style={{ borderColor: resolvedBorder }}
-                            >
-                              <span>{card.number}</span>
-                              <h3>{card.title}</h3>
-                              <p>{card.body}</p>
-                            </article>
-                          ))}
-                        </div>
-
-                        <div className="mt-8 flex flex-wrap justify-center gap-3">
+                        <div className="mt-7 flex flex-wrap justify-center gap-3">
                           {safeEmailHref && email && (
-                            <a
-                              href={safeEmailHref}
-                              className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full px-6 py-3 text-xs font-bold uppercase tracking-[0.18em] transition-transform hover:-translate-y-0.5"
-                              style={{ backgroundColor: resolvedText, color: resolvedBg }}
-                            >
-                              <Mail className="h-4 w-4" />
-                              {email}
-                            </a>
+                            <MotionPreferenceProvider>
+                              <m.a
+                                href={safeEmailHref}
+                                whileHover={{ scale: 1.03 }}
+                                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                                className="ff-contact-cta"
+                              >
+                                Bắt đầu trò chuyện
+                                <ArrowUpRight aria-hidden="true" size={15} strokeWidth={1.5} />
+                              </m.a>
+                            </MotionPreferenceProvider>
                           )}
-                          {socials.map((link, sIdx) => {
+                          {socials.map((link, index) => {
                             const href = sanitizeHref(link.url);
                             if (!href) return null;
                             return (
                               <a
-                                key={sIdx}
+                                key={`${link.platform}-${index}`}
                                 href={href}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border px-5 py-3 text-xs font-semibold uppercase tracking-[0.18em] transition-colors hover:bg-white/10"
-                                style={{ borderColor: resolvedText }}
+                                target={href.startsWith('http') ? '_blank' : undefined}
+                                rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                                className="ff-hero-link"
                               >
                                 {link.platform}
-                                <ExternalLink className="h-3.5 w-3.5" />
+                                <ExternalLink aria-hidden="true" size={13} strokeWidth={1.5} />
                               </a>
                             );
                           })}
                         </div>
-
-                        <div className="mt-14">
-                          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] opacity-70">
-                            {section.thankYouMessage || 'CẢM ƠN BẠN ĐÃ GHÉ THĂM'}
-                          </p>
-                          <h2 className="ff-contact-statement">{closingTitle}</h2>
-                          <MotionPreferenceProvider>
-                            <m.a
-                              href={safeEmailHref || '#hero'}
-                              whileHover={{ scale: 1.03 }}
-                              transition={{
-                                duration: 0.35,
-                                ease: [0.22, 1, 0.36, 1],
-                              }}
-                              className="ff-contact-cta"
-                            >
-                              {email || 'Bắt đầu trò chuyện'}
-                              <ArrowUpRight size={15} strokeWidth={1.5} />
-                            </m.a>
-                          </MotionPreferenceProvider>
-                        </div>
-
-                        {courseInfo && (
-                          <div
-                            className="mt-10 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t pt-5 text-xs opacity-75"
-                            style={{ borderColor: resolvedBorder }}
-                          >
-                            <span className="font-bold">
-                              {courseInfo.studentName || displayName}
-                            </span>
-                            {courseInfo.courseCode && (
-                              <span>
-                                {courseInfo.courseCode}
-                                {courseInfo.courseName ? ` · ${courseInfo.courseName}` : ''}
-                              </span>
-                            )}
-                            {courseInfo.institution && <span>{courseInfo.institution}</span>}
-                          </div>
-                        )}
-
-                        <footer
-                          className="ff-contact-footer"
-                          style={{ borderColor: resolvedBorder }}
-                        >
-                          <span>
-                            © {new Date().getFullYear()} {authorName}
-                            {courseInfo?.institution
-                              ? ` · ${courseInfo.institution}`
-                              : ''}
-                          </span>
-                          {email && <a href={safeEmailHref}>{email}</a>}
-                          {courseInfo?.courseCode && (
-                            <span>
-                              {courseInfo.courseCode}
-                              {courseInfo.courseName
-                                ? ` · ${courseInfo.courseName}`
-                                : ''}
-                            </span>
-                          )}
-                        </footer>
                       </div>
+
+                      <footer className="ff-contact-footer">
+                        <span>© {new Date().getFullYear()} {authorName}</span>
+                        <span>Thiết kế &amp; phát triển: {authorName}</span>
+                        {editable ? (
+                          inlineEdit(email || '', saveContactEmail, '', 'span', false, 'Email liên hệ')
+                        ) : footerEmail ? (
+                          <a href={sanitizeHref(footerEmail) || safeEmailHref}>{email || footerEmail}</a>
+                        ) : <span />}
+                      </footer>
+
+                      {courseInfo && (
+                        <div className="ff-contact-course">
+                          {courseInfo.courseCode && <span>{courseInfo.courseCode}</span>}
+                          {courseInfo.courseName && <span>{courseInfo.courseName}</span>}
+                          {courseInfo.institution && <span>{courseInfo.institution}</span>}
+                          {courseInfo.studentClass && <span>{courseInfo.studentClass}</span>}
+                          {courseInfo.studentId && <span>{courseInfo.studentId}</span>}
+                          {courseInfo.instructorName && <span>{courseInfo.instructorName}</span>}
+                        </div>
+                      )}
                     </div>
                   );
                 }
@@ -2174,22 +2676,38 @@ export function FolioFlowTemplate({
             };
 
             return (
-              <section
+              <m.section
                 key={`${section.type}-${idx}`}
                 id={isFirstOfType ? section.type : `ff-sec-${idx}`}
                 data-ff-section-idx={idx}
                 data-section-type={section.type}
+                data-section-index={idx}
                 data-section-motif={section.motif ?? 'none'}
                 data-section-custom-background={section.backgroundColor ? 'true' : 'false'}
                 data-section-custom-surface={section.surfaceColor ? 'true' : 'false'}
                 data-section-custom-heading-color={section.headingColor ? 'true' : 'false'}
                 data-section-custom-text-color={section.textColor ? 'true' : 'false'}
+                initial={section.type === 'contact' && !prefersReducedMotion ? { opacity: 0.94, y: 96 } : false}
+                animate={
+                  section.type === 'contact' && visibleSectionIdx === idx
+                    ? { opacity: 1, y: 0 }
+                    : undefined
+                }
+                whileInView={section.type === 'contact' ? { opacity: 1, y: 0 } : undefined}
+                viewport={{ once: true, amount: 0.01 }}
+                transition={{
+                  duration: prefersReducedMotion ? 0 : 0.82,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
                 style={sectionStyle}
                 onClick={(e) => {
-                  if (editable && onSelectSection) {
+          if (editable && onSelectSection) {
                     e.stopPropagation();
                     onSelectSection(idx);
                   }
+                }}
+                onViewportEnter={() => {
+                  if (!editable) setVisibleSectionIdx(idx);
                 }}
                 className={wrapperClass}
               >
@@ -2204,7 +2722,7 @@ export function FolioFlowTemplate({
                 {renderCrosshairs()}
                 {renderSectionInner()}
                 {renderSectionTags()}
-              </section>
+              </m.section>
             );
           })}
         </main>

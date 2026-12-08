@@ -28,6 +28,7 @@ import {
   GripVertical,
   Rocket,
   Download,
+  Printer,
   ExternalLink,
   Layers,
   Check,
@@ -206,6 +207,7 @@ export default function StudioPage() {
   const [publishNotice, setPublishNotice] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [exportingZip, setExportingZip] = useState(false);
+  const [exportingPdf, setExportingPdf] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [autoSaveStatus, setAutoSaveStatus] = useState<"idle" | "pending" | "saving" | "saved" | "error">("idle");
   const [mobilePanel, setMobilePanel] = useState<'none' | 'outline' | 'inspector'>('none');
@@ -501,6 +503,24 @@ export default function StudioPage() {
     }
   };
 
+  const handleExportPdf = async () => {
+    setActionError(null);
+    setExportingPdf(true);
+    try {
+      const saveResult = await savePortfolioToServer();
+      const targetSlug = saveResult.ok ? saveResult.slug : document.slug;
+      window.open(`/${targetSlug}?print=1`, '_blank', 'noopener,noreferrer');
+    } catch (error) {
+      setActionError(
+        error instanceof Error
+          ? error.message
+          : 'Không thể mở trang xuất PDF lúc này.',
+      );
+    } finally {
+      setExportingPdf(false);
+    }
+  };
+
   const handleCopyShareLink = async () => {
     try {
       const shareUrl = `${window.location.origin}/${document.slug}`;
@@ -740,6 +760,22 @@ export default function StudioPage() {
               <Download className="h-3.5 w-3.5" />
             )}
             <span className="hidden sm:inline">Xuất ZIP</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={exportingPdf}
+            onClick={handleExportPdf}
+            className="inline-flex items-center gap-1.5 rounded-full border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-50 disabled:opacity-60 whitespace-nowrap shrink-0 sm:px-3"
+            title="Xuất Portfolio ra file PDF"
+            aria-label="Xuất PDF"
+          >
+            {exportingPdf ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Printer className="h-3.5 w-3.5" strokeWidth={1.5} />
+            )}
+            <span className="hidden sm:inline">Xuất PDF</span>
           </button>
 
           <button

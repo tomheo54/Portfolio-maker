@@ -190,6 +190,38 @@ Giai đoạn 8–11 đã tích hợp và kiểm tra cục bộ & triển khai Gi
 - Chưa chạy production build theo ranh giới không ghi `.next` đang dùng; chưa commit/push/merge/deploy.
 - Bước tiếp theo: nâng Contour Telemetry, ưu tiên sửa potential 18px heading/media overlap đã ghi trong baseline trước khi tiếp tục hai template reference còn lại.
 
+### FolioFlow — Lượt 1/2 Hero, About & Skills (08/12/2026)
+
+- Đọc `AGENTS.md`, checklist/handover, `refs/ref-01/spec.md`, `refs/ref-01/interaction-data.json` và chỉ ba ảnh được chỉ định. Interaction crawler ghi 240 probe, 0 thành công do `ReferenceError: __name is not defined`; không suy luận hành vi tương tác từ artifact này.
+- Đã thay phần Hero bằng headline Cormorant display, eyebrow, portrait và orbit field bố trí theo flow; không đặt chữ/ảnh tuyệt đối đè nội dung. About dùng `AvatarFrame`, biography, mục tiêu học tập/portfolio và metadata theo hàng hairline. Skills dùng danh sách category/skill phân cột, không dùng card trắng/xám bo góc đại trà.
+- Giữ custom chrome hiện có, màu #0042AF/#FEF1D0, grid/grain, marquee, ticker, góc chữ thập, rhythm control, drawer mục lục, CTA cấu hình được và anchor scroll helper dò scroll container. Giữ schema props, anchors, Studio selection/callbacks, visuals, modal và phần Projects/Education/Contact hiện tại.
+- `src/app/layout.tsx` đã nạp Cormorant Garamond (400–700, normal/italic) và Plus Jakarta Sans (400–700) với subsets `latin` + `vietnamese`; không cần chỉnh font config.
+- Xác minh: `npm.cmd run typecheck` pass (exit 0). Không chạy Playwright/build theo yêu cầu; chưa có kiểm tra runtime trực quan. Không sửa `data/portfolios/`.
+- File product sửa: `src/templates/archetypes/FolioFlowTemplate.tsx`. Handover: `Rule/08_b_n_giao_c_ng_vi_c_cho_ai_handover.md`.
+- Bước tiếp theo của template: Lượt 2/2 — hoàn thiện Projects, Education, Contact theo reference; giữ nguyên anchors và hành vi chi tiết dự án.
+
+### FolioFlow — Lượt 2/2 hoàn tất (08/12/2026)
+
+- Đã xem toàn bộ ảnh `refs/ref-01/`: `view_00`–`view_23`, `mobile_01`–`mobile_02` và ba interaction baseline. Không đọc thêm ảnh khác.
+- Giữ sticky scroll archive/process stage, project spreads xen kẽ `MediaFrame`, mở `AssignmentDetailModal`; archive giữ nội dung text-only, không thêm filter không thấy trong reference.
+- Education/Experience dùng hàng timeline, tự ẩn section và TOC khi `items` rỗng.
+- Contact theo trang kết: headline lớn, CTA email/social, footer ba cột và thông tin học phần; không có CTA đặt lịch.
+- Scroll dùng nearest `overflow-y: auto/scroll`, fallback window; MotionPreferenceProvider và reduced-motion giữ nguyên, mobile 390px dùng stage tĩnh. Chưa nghiệm thu bằng runtime/browser.
+- `npm.cmd run typecheck` pass (exit 0). Không chạy Playwright/chụp ảnh hoặc build; không sửa `data/portfolios/`.
+- File product sửa: `src/templates/archetypes/FolioFlowTemplate.tsx`; checkpoint tóm tắt: `Rule/08_b_n_giao_c_ng_vi_c_cho_ai_handover.md`.
+
+### FolioFlow — Reference parity & click-to-edit follow-up (08/12/2026)
+
+- Trực tiếp tải HTML trang reference bằng URL người dùng; WebFetch trả 403. Xác nhận keyframes hero/font/colors từ CSS và đối chiếu ảnh extractor.
+- Sửa hero stage 130vh, fit headline theo chiều dài, đọc layout inversion từ Inspector variant, grid/noise layer z-order, project headline hierarchy và Contact cream close.
+- Sửa section navigation: anchor DOM quyết định section được chọn, xử lý project sub-anchors, drawer selection dùng `data-ff-section-idx`; thêm `data-section-index` cho iframe click-to-select.
+- Thêm inline click-to-edit cho heading/summary chính, thông tin hero/About/Skills/projects/education/experience/contact; update dùng store hiện có, undo/autosave giữ nguyên. Inline headline vẫn có semantic heading role.
+- Kiểm tra: `npm.cmd run typecheck` pass; focused Playwright FolioFlow **5/5 pass**: layout swap + modal, click edit/Undo + TOC/contact, sample composition, mobile 390, archive sticky public preview. Server port 3000 dùng lại; không build/restart.
+- Files sửa: `src/templates/archetypes/FolioFlowTemplate.tsx`, `tests/v1-template-design.spec.ts`, handover. Không sửa `data/portfolios/`.
+- Caveat: chưa browser-test từng trường contenteditable và mọi long-content state; không dùng ảnh full-page.
+
+---
+
 ### Phạm vi và phê duyệt
 
 - Người dùng yêu cầu làm lại toàn diện template vì kết quả trước vẫn trông generic và chưa đủ hiệu ứng/bố cục.

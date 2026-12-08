@@ -231,6 +231,53 @@ test('FolioFlow public rendering hydrates its inline styles without text mismatc
   expect(hydrationErrors).toEqual([]);
 });
 
+test('FolioFlow removes the Canva contact link and reveals a full-screen cobalt conclusion', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/portfolio-mau-hoan-chinh');
+
+  const contact = page.locator('#contact');
+  await expect(contact).toBeVisible();
+  await expect(page.getByRole('link', { name: /Canva Portfolio/i })).toHaveCount(0);
+
+  const contactStyle = await contact.evaluate((element) => {
+    const style = getComputedStyle(element);
+    const layout = element.querySelector<HTMLElement>('.ff-contact-layout');
+    const button = element.querySelector<HTMLElement>('.ff-contact-cta');
+    const layoutRect = layout?.getBoundingClientRect();
+    const buttonRect = button?.getBoundingClientRect();
+    return {
+      background: style.backgroundColor,
+      position: style.position,
+      minHeight: style.minHeight,
+      buttonCentered: Boolean(
+        layoutRect && buttonRect &&
+        Math.abs(buttonRect.left + buttonRect.width / 2 - (layoutRect.left + layoutRect.width / 2)) < 2,
+      ),
+    };
+  });
+  expect(contactStyle.background).toBe('rgb(0, 66, 175)');
+  expect(contactStyle.position).toBe('sticky');
+  expect(contactStyle.minHeight.endsWith('px')).toBe(true);
+  expect(Number.parseFloat(contactStyle.minHeight)).toBeGreaterThanOrEqual(900);
+  expect(contactStyle.buttonCentered).toBe(true);
+  await expect(page.locator('.ff-conclusion-heading h2')).toHaveText('Conclusion');
+  await expect(page.locator('.ff-contact-reflection')).toHaveCount(3);
+  await expect(page.locator('.ff-conclusion-panel h3')).toHaveText('Tổng hợp đường dẫn bài tập');
+  await expect(page.locator('.ff-conclusion-link')).toHaveCount(6);
+
+  await page.locator('#about').evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect(page.getByTestId('ff-persistent-chrome')).toHaveCSS('color', 'rgb(0, 66, 175)');
+  await expect(page.getByTestId('ff-persistent-chrome')).toHaveAttribute('data-ff-surface', 'cream');
+  await expect(page.getByTestId('ff-bottom-ticker')).toHaveCSS('background-color', 'rgb(254, 241, 208)');
+
+  await contact.evaluate((element) => element.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  await expect(page.getByTestId('ff-persistent-chrome')).toHaveCSS('color', 'rgb(254, 241, 208)');
+  await expect(page.getByTestId('ff-persistent-chrome')).toHaveAttribute('data-ff-surface', 'cobalt');
+  await expect(page.getByTestId('ff-bottom-ticker')).toHaveCSS('background-color', 'rgb(0, 66, 175)');
+});
+
 test('FolioFlow keeps media and detail actions in project spreads, not the archive', async ({
   page,
 }) => {
@@ -258,6 +305,7 @@ test('FolioFlow uses independent fixed-corner chrome with section links only in 
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/studio?new=1');
   await page.getByRole('button', { name: 'Xem toàn cảnh Portfolio' }).click();
   await page
@@ -269,7 +317,7 @@ test('FolioFlow uses independent fixed-corner chrome with section links only in 
 
   const preview = page.frameLocator('iframe').first();
   await expect(preview.locator('.theme-folio-flow')).toBeAttached();
-  const header = preview.locator('.theme-folio-flow header');
+  const header = preview.getByTestId('ff-persistent-chrome');
   const topRightControls = header.getByTestId('ff-top-right-controls');
   await expect(header.getByRole('navigation')).toHaveCount(0);
   await expect(topRightControls.locator(':scope > button')).toHaveCount(3);
@@ -286,6 +334,7 @@ test('FolioFlow uses independent fixed-corner chrome with section links only in 
   );
   await expect(header.getByTestId('ff-bpm-bars').locator('.ff-beat')).toHaveCount(4);
   await expect(header.getByTestId('ff-bottom-ticker')).toBeVisible();
+  await expect(header).toHaveAttribute('data-ff-motion-started', 'true');
 
   const chrome = await header.evaluate((element) => {
     const read = (selector: string) => {
@@ -329,7 +378,7 @@ test('FolioFlow uses independent fixed-corner chrome with section links only in 
         };
       }),
       tickerDuration: ticker
-        ? getComputedStyle(ticker.querySelector('.ff-marquee')!).animationDuration
+        ? getComputedStyle(ticker.querySelector('[data-testid="ff-marquee-track"]')!).animationDuration
         : null,
     };
   });
@@ -358,7 +407,27 @@ test('FolioFlow uses independent fixed-corner chrome with section links only in 
   expect(chrome.counter?.position).toBe('fixed');
   expect(chrome.bpm?.position).toBe('fixed');
   expect(chrome.ticker?.position).toBe('fixed');
-  expect(chrome.tickerDuration).toBe('32s');
+  expect(chrome.tickerDuration).toBe('0s');
+  expect(await topRightControls.getByTestId('ff-rhythm-toggle').getAttribute('aria-pressed')).toBe('true');
+  const tickerTrack = header.getByTestId('ff-marquee-track');
+  await expect(tickerTrack.locator('.ff-ticker-content')).toHaveCount(3);
+  expect(await tickerTrack.evaluate((track) => {
+    const group = track.querySelector<HTMLElement>('.ff-ticker-content');
+    const bounds = group?.getBoundingClientRect();
+    return {
+      trackWidth: track.getBoundingClientRect().width,
+      trackScrollWidth: track.scrollWidth,
+      groupWidth: bounds?.width ?? 0,
+      groupLeft: bounds?.left ?? 999,
+      animation: group ? getComputedStyle(group).animationName : 'none',
+    };
+  })).toMatchObject({
+    groupWidth: expect.any(Number),
+    groupLeft: expect.any(Number),
+    animation: 'none',
+  });
+  await expect(header.getByTestId('ff-custom-scrollbar')).toHaveAttribute('data-ff-surface', 'cobalt');
+  await expect(header.getByTestId('ff-custom-scrollbar-thumb')).toBeVisible();
   await expect(header.getByRole('progressbar')).toHaveCount(0);
 
   await topRightControls.getByRole('button', { name: 'Mục lục' }).click();
@@ -552,6 +621,45 @@ test('Folio Flow applies Studio hero layouts and opens project details by keyboa
   await expect(page.getByRole('dialog', { name: projectTitle })).toBeVisible();
 });
 
+test('FolioFlow supports click-to-edit and keeps drawer navigation aligned in Studio', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/studio?new=1');
+  await page.getByRole('button', { name: 'Xem toàn cảnh Portfolio' }).click();
+  await page
+    .getByRole('combobox', { name: 'Chọn bộ Template' })
+    .selectOption('folio-flow');
+
+  const root = page
+    .getByTestId('studio-editable-canvas')
+    .locator('.theme-folio-flow')
+    .first();
+  const heading = root.locator('#hero .ff-hero-title');
+  const originalHeading = await heading.textContent();
+  await expect(heading).toHaveAttribute('contenteditable', 'true');
+  await heading.fill('Hồ sơ học tập và sáng tạo');
+  await heading.press('Tab');
+  await expect(heading).toHaveText('Hồ sơ học tập và sáng tạo');
+  await page.getByRole('button', { name: 'Hoàn tác (Undo)' }).click();
+  await expect(heading).toHaveText(originalHeading ?? '');
+
+  const header = root.locator('header[data-testid="ff-persistent-chrome"]');
+  await header.getByRole('button', { name: 'Mục lục' }).click();
+  const drawer = header.getByRole('dialog', { name: 'Mục lục Portfolio' });
+  await drawer.locator('a[href="#contact"]').click();
+  await expect(drawer).toBeHidden();
+
+  await expect
+    .poll(() => root.locator('#contact').evaluate((element) => {
+      const container = element.closest('main.overflow-y-auto');
+      if (!container) return Number.POSITIVE_INFINITY;
+      return element.getBoundingClientRect().top - container.getBoundingClientRect().top;
+    }))
+    .toBeLessThan(160);
+  await expect(root.locator('#contact')).toHaveCSS('background-color', 'rgb(0, 66, 175)');
+});
+
 test('Folio Flow fullscreen project detail uses a balanced editorial split', async ({
   page,
 }) => {
@@ -621,6 +729,7 @@ test('Folio Flow keeps its reference-scale editorial composition with the sample
     return {
       heroHeight: hero.getBoundingClientRect().height,
       headingFontSize: Number.parseFloat(getComputedStyle(heading).fontSize),
+      headingFits: heading.scrollWidth <= hero.clientWidth,
       headingFontFamily: getComputedStyle(heading).fontFamily,
       cobalt: getComputedStyle(element).backgroundColor,
       cream: getComputedStyle(about).backgroundColor,
@@ -631,7 +740,8 @@ test('Folio Flow keeps its reference-scale editorial composition with the sample
 
   expect(desktopSignature).not.toBeNull();
   expect(desktopSignature!.heroHeight).toBeGreaterThanOrEqual(1000);
-  expect(desktopSignature!.headingFontSize).toBeGreaterThanOrEqual(180);
+  expect(desktopSignature!.headingFontSize).toBeGreaterThanOrEqual(80);
+  expect(desktopSignature!.headingFits).toBe(true);
   expect(desktopSignature!.headingFontFamily).toContain('Cormorant Garamond');
   expect(desktopSignature!.cobalt).toBe('rgb(0, 66, 175)');
   expect(desktopSignature!.cream).toBe('rgb(254, 241, 208)');

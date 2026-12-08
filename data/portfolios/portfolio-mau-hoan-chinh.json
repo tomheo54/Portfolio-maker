@@ -1,31 +1,31 @@
 {
   "id": "portfolio-mau-hoan-chinh",
   "slug": "portfolio-mau-hoan-chinh",
-  "templateId": "contour-telemetry",
+  "templateId": "folio-flow",
   "imageGenerationConfig": {
     "mode": "hybrid-auto",
     "visualStyle": "canva-pastel-graphic"
   },
   "seo": {
-    "title": "Digital Portfolio 2026",
+    "title": "Họ và Tên | Digital Portfolio",
     "description": "Portfolio cá nhân lưu giữ các dự án học tập, sản phẩm thực hành và ứng dụng AI thực tế.",
     "ogImage": "/presets/avatar-mau-01.svg"
   },
   "theme": {
-    "primaryColor": "#0E7490",
-    "secondaryColor": "#D97706",
-    "backgroundColor": "#EEF3F4",
-    "surfaceColor": "#FFFFFF",
-    "textColor": "#0B1026",
-    "headingFont": "Bricolage Grotesque",
-    "bodyFont": "Be Vietnam Pro",
-    "borderRadius": "sm",
+    "primaryColor": "#FEF1D0",
+    "secondaryColor": "#93C5FD",
+    "backgroundColor": "#0042AF",
+    "surfaceColor": "#00358E",
+    "textColor": "#FEF1D0",
+    "headingFont": "Cormorant Garamond",
+    "bodyFont": "Plus Jakarta Sans",
+    "borderRadius": "full",
     "pageTransition": "smooth-scroll"
   },
   "sections": [
     {
       "type": "hero",
-      "variant": "bento-intro",
+      "variant": "editorial-asymmetric",
       "headline": "Digital Portfolio",
       "fullName": "Họ và Tên",
       "roleTitle": "Hồ sơ Học tập & Sản phẩm số",
@@ -81,7 +81,7 @@
     },
     {
       "type": "about",
-      "variant": "bento-facts",
+      "variant": "two-column-bio",
       "title": "About me • Giới thiệu bản thân",
       "biography": "Xin chào! Đây là không gian lưu trữ và giới thiệu các sản phẩm học tập, dự án thực hành và minh chứng năng lực số. Mục tiêu của mình là trau dồi kiến thức chuyên môn, phát triển tư duy sáng tạo và ứng dụng công nghệ hiệu quả vào thực tiễn.",
       "highlights": [
@@ -187,7 +187,7 @@
     },
     {
       "type": "projects",
-      "variant": "case-study-cards",
+      "variant": "staggered-cards",
       "title": "Project • 06 Bài Tập Thực Hành",
       "subtitle": "Tổng hợp kết quả các bài thực hành kỹ năng số, hợp tác trực tuyến và ứng dụng AI trong học tập & sáng tạo nội dung.",
       "projects": [

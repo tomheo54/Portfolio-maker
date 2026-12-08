@@ -217,6 +217,28 @@ export function PublicPortfolioClient({
   };
 
   const tokens = getThemeTokens(portfolioDoc.theme);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('print') !== '1') return;
+    let cancelled = false;
+    const triggerPrint = async () => {
+      try {
+        await window.document.fonts?.ready;
+      } catch {
+        // ignore font readiness errors
+      }
+      if (cancelled) return;
+      setTimeout(() => {
+        if (!cancelled) window.print();
+      }, 350);
+    };
+    void triggerPrint();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const tocConfig = {
     placement: portfolioDoc.theme.tableOfContents?.placement ?? 'floating',
     side: portfolioDoc.theme.tableOfContents?.side ?? 'left',
