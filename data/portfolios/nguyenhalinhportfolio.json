@@ -316,6 +316,12 @@
           "preferredImageStyle": "canva-pastel-graphic",
           "links": [],
           "tags": [],
+          "showPromptComparison": true,
+          "promptComparison": {
+            "initialPrompt": "VD: Tóm tắt bài học về Độc lập dân tộc của môn Tư tưởng Hồ Chí Minh",
+            "improvedPrompt": "Đóng vai giảng viên môn Tư tưởng Hồ Chí Minh (Role), hãy tóm tắt bài học Chương 3 về Độc lập dân tộc cho sinh viên (Task), trình bày rõ hai nội dung lớn: Vấn đề độc lập dân tộc và Cách mạng giải phóng dân tộc dưới dạng gạch đầu dòng có ý chính, kèm câu nói tiêu biểu và 1 ví dụ thực tế (Format).",
+            "aiOutput": "AI chia bài học rõ ràng thành hai phần chính (Vấn đề độc lập dân tộc và Cách mạng giải phóng dân tộc) với các luận điểm có hệ thống, dễ ghi nhớ, kèm câu nói tiêu biểu (“Không có gì quý hơn độc lập, tự do”) và ví dụ thực tế (Cách mạng Tháng Tám năm 1945), giúp sinh viên nắm chắc lý thuyết và biết cách vận dụng ôn tập."
+          },
           "takeawayBulletShape": "none"
         },
         {
