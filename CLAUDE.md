@@ -1,27 +1,22 @@
 # Claude Code Project Guide
 
-This file is the Claude Code entry point for this repository. The shared project rules live in [AGENTS.md](AGENTS.md); follow those first, then consult the progress and handover documents before project work:
+`AGENTS.md` is the project policy source of truth. Read it when starting a genuinely new task or when scope/policy changed; do not reload this file and the entire checklist/handover on every prompt. For status, consult the concise current handover first, then open only the relevant checklist/live-progress subsection.
 
-1. `Rule/07_master_task_checklist.md`
-2. `Rule/08_b_n_giao_c_ng_vi_c_cho_ai_handover.md`
-3. `Rule/10_live_progress_upgrade.md` when work touches the template redesign
+## Context-efficient workflow
 
-## Repository skills available to Claude Code
+1. Restate the task internally as goal, scope, constraints, verification and next step. Carry this compact state across follow-up prompts; do not re-read/re-summarize unchanged context.
+2. Load only relevant files and skills. Skill adapters in `.claude/skills/` are thin entry points to authoritative bundles under `.agent/skills/` and `.github/skills/`; read only a selected skill's required entry/references, never every plugin/skill at startup.
+3. Use MCP only if a directly relevant MCP tool is available and materially better for the current task. Make narrow calls; do not list all MCP servers/tools or retrieve broad context. Use local search/read for repo code.
+4. Compact context when the task changes or context is approaching its limit. Preserve a brief checkpoint (goal, decisions, changed paths, tests, next step); don't run `/compact` mechanically for each prompt.
+5. Do not install/configure plugins, MCP servers, skills, packages, hooks, or background processes unless explicitly asked.
 
-The project already vendors the full skill bundles for other agent hosts. Claude Code adapters in `.claude/skills/` expose the requested skills without copying their large references/data trees:
+## Available project skill adapters
 
-- `/graphify` — `.agent/skills/graphify/SKILL.md` (local codebase knowledge graph; does not install its CLI or build a graph unless requested).
-- `/ponytail` — `.agent/skills/ponytail/SKILL.md` (minimal-change workflow; optional session mode).
-- `/ui-ux-pro-max` — `.agent/skills/ui-ux-pro-max/SKILL.md` (UI/UX research and design checks; invoke for visual work).
-- `/using-superpowers` — `.github/skills/using-superpowers/SKILL.md` (Superpowers workflow entry point).
-- `/using-agent-skills` — `.github/skills/using-agent-skills/SKILL.md` (Addy Osmani engineering skill catalog under `.github/skills/`).
+- `/graphify` — `.agent/skills/graphify/SKILL.md`; use only when explicitly asked to build/query the local knowledge graph.
+- `/ponytail` — `.agent/skills/ponytail/SKILL.md`; minimal-change workflow, on request or when the user asks for simplicity.
+- `/ui-ux-pro-max` — `.agent/skills/ui-ux-pro-max/SKILL.md`; UI/design tasks only.
+- `/using-superpowers` — `.github/skills/using-superpowers/SKILL.md`; invoke for its applicable engineering workflow, not as a mandatory preamble.
+- `/using-agent-skills` — `.github/skills/using-agent-skills/SKILL.md`; catalog/router, then load only a relevant specific skill.
+- `reanimate` / `taste` — global skills may be available in Claude Code; invoke only when their task triggers apply. Do not reread their entire installation on unrelated tasks.
 
-When a Claude Code adapter is invoked, read its linked source skill in full and follow any referenced local material it requires. These local source directories are authoritative; do not download another copy or overwrite them. Use only skills relevant to the task, and do not let a skill override the user's request, AGENTS.md, security constraints, or project-specific handover instructions.
-
-## Project-specific safety
-
-- Preserve dirty worktree changes. Never reset, clean, or revert user work.
-- Do not stop/restart ports `3000`, `3220`, or `3222`; do not run a build that writes into the active `.next` directory.
-- Never commit, push, merge, or deploy unless explicitly asked.
-- Follow current ownership/scope limits before editing. For the Giai đoạn 14 template redesign, the product-code boundary is `src/engine/**/*`, `src/templates/**/*`, `src/components/visual-primitives/**/*`, and coordinated tests under `tests/**/*`.
-- Preserve `#hero`, `#about`, `#projects`, `#contact`, existing `data-testid` selectors, reduced-motion behavior, and public/ZIP exclusions for AI-tool inventory and intro video.
+Follow project boundaries and safety rules in `AGENTS.md`. Never stop/restart ports `3000`, `3220`, `3222`; do not overwrite active `.next`; preserve user changes; do not commit/push/merge/deploy unless asked.

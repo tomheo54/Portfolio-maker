@@ -1,12 +1,17 @@
 # Portfolio Factory — Agent Rules
 
-## 0. Required startup rule
-- At the start of every new prompt/task in this project, read `AGENTS.md` first, then `Rule/07_master_task_checklist.md` and `Rule/08_b_n_giao_c_ng_vi_c_cho_ai_handover.md` to establish current state. Read `Rule/10_live_progress_upgrade.md` only when the task touches template redesign. Apply this startup rule before inspecting or editing other project files; a new user prompt during an active task also requires pausing and reading these rules before acting on that prompt.
-- Work only on the exact files and scope requested. If the requested scope is unclear, ask before exploring or changing files.
-- Ask before installing npm packages or checking the environment. Do not run `npm run lint`, Prettier, or Playwright tests unless explicitly requested. Run `npm run typecheck` only when explicitly requested.
-- Preserve existing user changes; never reset, clean, revert, commit, push, merge, or deploy unless explicitly requested.
-- Do not stop or restart ports `3000`, `3220`, or `3222`, and do not run a build that writes into the active `.next` directory.
-- Keep `Rule/08_b_n_giao_c_ng_vi_c_cho_ai_handover.md` under 40 lines as a concise status table; overwrite obsolete logs instead of appending.
+## 0. Prompt startup & context budget
+- Treat this file as the stable project policy. Claude Code already receives `CLAUDE.md`; do not reread either instruction file on every prompt unless it changed, the task conflicts with it, or a required detail is missing.
+- At a genuinely new task, reuse the latest concise handover/status if present. Read only the relevant checklist subsection; read `Rule/10_live_progress_upgrade.md` only for template redesign. Do not reread historical logs or whole files merely to satisfy startup ritual.
+- For a continuation or mid-task user message, preserve current task state and handle the new request; reread only the policy/status lines that affect the changed scope.
+- Before tool use, keep a compact task note: goal, in-scope files, constraints, completed verification, next step. Do not re-summarize unchanged history. Use `/compact` only when context is getting long or switching tasks would otherwise lose essential state—not once per prompt.
+- Discover skills by their short descriptions and invoke only the one(s) directly needed. Read the selected skill's entry/required section and only referenced material needed for this task; never enumerate or load every installed plugin/skill as a startup ritual.
+- Use an MCP tool only when it directly answers the current task and is available in this session. Call the narrowest relevant operation; do not enumerate servers/tools or fetch broad resources. Prefer local file/search tools for repository facts. Do not install/configure MCP servers, plugins, or packages unless explicitly requested.
+- Work only on the exact requested scope. Ask only when a necessary decision/access is genuinely user-owned; otherwise choose a safe default.
+- Preserve user changes. Never reset, clean, revert, commit, push, merge, or deploy unless explicitly requested.
+- Do not stop/restart ports `3000`, `3220`, or `3222`; do not build into active `.next`.
+- Keep `Rule/08_b_n_giao_c_ng_vi_c_cho_ai_handover.md` under 40 lines: replace stale status, do not append session transcripts. Record only current state, changed paths, verification and next step.
+- Use `npm run check:templates` as the first, fast verification for TS/TSX syntax and duplicate local bindings; it checks the reference-led templates by default and accepts file paths to narrow scope. Run it after template edits. Use focused tests only when requested; do not run lint, Prettier, Playwright, install packages, or typecheck unless requested.
 
 ## 1. Next.js, TypeScript & Styling
 - Framework: Next.js 14 App Router, React 18, Tailwind CSS 3.4, `motion/react` (`motion ^15.0.1`), Zustand, and Zod.
@@ -60,7 +65,7 @@
 - `beta/`: Portfolio v2 core, effects, routes, studio, templates, and tests. `Rule/`: checklists, handover, live progress, agent specifications. `refs/`: reference specs and extracted material. `tests/`: Playwright tests.
 
 ## 8. Project Handover
-- Read `Rule/07_master_task_checklist.md` and `Rule/08_b_n_giao_c_ng_vi_c_cho_ai_handover.md` at task start; read `Rule/10_live_progress_upgrade.md` for template redesign.
+- Use the concise handover when relevant; read checklist/live-progress only for the task area. Do not reread whole docs or append logs by default.
 - Before finishing a project task, update `Rule/08_b_n_giao_c_ng_vi_c_cho_ai_handover.md` to remain under 40 lines and include completed changes, modified paths, verification, and the exact next step.
 - Claude Code entry: `CLAUDE.md` defers shared rules to this file. Local skills are under `.claude/skills/`; their authoritative sources remain in `.agent/skills/` and `.github/skills/`. Apply only relevant skills and do not overwrite vendored sources.
 - Do not commit, push, merge, or deploy unless explicitly asked.

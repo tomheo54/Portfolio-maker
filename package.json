@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
+    "check:templates": "node scripts/check-template-syntax.cjs",
     "extract:canva": "tsx src/scripts/extract-canva-template.ts",
     "generate:sample-docx": "tsx src/scripts/generate-sample-docx.ts",
     "test:e2e": "playwright test"

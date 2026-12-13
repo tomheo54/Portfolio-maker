@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { DEFAULT_CONCLUSION_CONFIG } from '@/templates/blocks/conclusion-defaults';
 import {
   ArrowUpRight,
   BookOpen,
@@ -41,6 +42,8 @@ import { AssignmentDetailModal } from '@/templates/blocks/AssignmentDetailModal'
 import { getVisibleSkillCategories } from '@/templates/blocks/skills-visibility';
 import { getFontStack, getThemeTokens } from './archetypeStyles';
 import type { ArchetypeTemplateProps } from './TemplateShell';
+import { usePortfolioStore } from '@/store/usePortfolioStore';
+import { TemplateInlineEdit } from './TemplateInlineEdit';
 
 type ProjectViewMode = 'grid' | 'index';
 type DossierTab = 'all' | 'skills' | 'experience' | 'education';
@@ -111,24 +114,6 @@ function getSectionNavLabel(section: PortfolioSection): string {
   return SECTION_NAV_TITLES[section.type];
 }
 
-function splitMonumentalHeadline(headline: string): {
-  upright: string;
-  italic: string;
-} {
-  const words = headline.trim().split(/\s+/).filter(Boolean);
-  if (words.length <= 1) {
-    return { upright: headline.trim(), italic: '' };
-  }
-  if (words.length === 2) {
-    return { upright: words[0], italic: words[1] };
-  }
-  const splitAt = Math.max(1, words.length - 2);
-  return {
-    upright: words.slice(0, splitAt).join(' '),
-    italic: words.slice(splitAt).join(' '),
-  };
-}
-
 function getInitials(name?: string): string {
   const parts = (name || 'KG').trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return 'KG';
@@ -142,12 +127,17 @@ export const KineticGalleryTemplate: React.FC<ArchetypeTemplateProps> = ({
   activeSectionIndex = null,
   onSelectSection,
 }) => {
+  const updateSection = usePortfolioStore((state) => state.updateSection);
+  const updateProject = usePortfolioStore((state) => state.updateProject);
   const rootRef = useRef<HTMLDivElement>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [projectViewMode, setProjectViewMode] = useState<ProjectViewMode>('grid');
-  const [dossierTab, setDossierTab] = useState<DossierTab>('all');
+  const [dossierTab, setDossierTab] = useState<DossierTab>('skills');
   const [selectedProjectIndex, setSelectedProjectIndex] = useState<number | null>(null);
+  const roleViewportRef = useRef<HTMLDivElement>(null);
+  const roleTextRef = useRef<HTMLSpanElement>(null);
+  const [roleMarqueeDistance, setRoleMarqueeDistance] = useState(0);
 
   const { theme, sections, profileOwner } = doc;
   const tokens = useMemo(() => getThemeTokens(theme), [theme]);
@@ -180,6 +170,24 @@ export const KineticGalleryTemplate: React.FC<ArchetypeTemplateProps> = ({
     heroSec?.fullName || profileOwner?.fullName || doc.seo.title || 'Kinetic Gallery';
   const ownerRole =
     heroSec?.roleTitle || profileOwner?.roleTitle || 'Exhibition Monograph';
+
+  useEffect(() => {
+    const viewport = roleViewportRef.current;
+    const text = roleTextRef.current;
+    if (!viewport || !text) return;
+
+    const measureOverflow = () => {
+      const overflow = Math.max(0, text.scrollWidth - viewport.clientWidth);
+      setRoleMarqueeDistance(overflow);
+    };
+
+    measureOverflow();
+    const resizeObserver = new ResizeObserver(measureOverflow);
+    resizeObserver.observe(viewport);
+    resizeObserver.observe(text);
+    return () => resizeObserver.disconnect();
+  }, [ownerRole]);
+
   const ownerEmail = aboutSec?.contactInfo?.email;
   const ownerEmailHref = toMailtoHref(ownerEmail);
   const socials = aboutSec?.contactInfo?.socials ?? [];
@@ -225,7 +233,7 @@ export const KineticGalleryTemplate: React.FC<ArchetypeTemplateProps> = ({
         available.add(sec.type);
       }
     });
-    const tabs: DossierTab[] = ['all'];
+    const tabs: DossierTab[] = [];
     if (available.has('skills')) tabs.push('skills');
     if (available.has('experience')) tabs.push('experience');
     if (available.has('education')) tabs.push('education');
@@ -298,7 +306,7 @@ export const KineticGalleryTemplate: React.FC<ArchetypeTemplateProps> = ({
       onSelectSection(idx);
     }
     if (secType === 'skills' || secType === 'experience' || secType === 'education') {
-      setDossierTab('all');
+      setDossierTab(secType);
     }
     requestAnimationFrame(() => {
       const targetEl = window.document.getElementById(secType);
@@ -339,6 +347,17 @@ export const KineticGalleryTemplate: React.FC<ArchetypeTemplateProps> = ({
         .theme-kinetic-gallery .kg-serif {
           font-family: var(--font-heading, var(--font-playfair), "Playfair Display", Georgia, serif);
         }
+        .theme-kinetic-gallery .kg-role-marquee-track {
+          width: max-content;
+          white-space: nowrap;
+        }
+        @keyframes kg-role-marquee {
+          from { transform: translateX(0); }
+          to { transform: translateX(var(--kg-role-marquee-distance)); }
+        }
+        .theme-kinetic-gallery .kg-role-marquee-track.is-moving {
+          animation: kg-role-marquee 8s ease-in-out infinite alternate;
+        }
         .theme-kinetic-gallery .kg-dropcap::first-letter {
           float: left;
           font-family: var(--font-heading, var(--font-playfair), "Playfair Display", Georgia, serif);
@@ -356,6 +375,16 @@ export const KineticGalleryTemplate: React.FC<ArchetypeTemplateProps> = ({
           outline-offset: 2px;
         }
         @media (prefers-reduced-motion: reduce) {
+          .theme-kinetic-gallery .kg-role-marquee-viewport {
+            overflow: visible;
+          }
+          .theme-kinetic-gallery .kg-role-marquee-track {
+            width: auto;
+            white-space: normal;
+          }
+          .theme-kinetic-gallery .kg-role-marquee-track.is-moving {
+            animation: none;
+          }
           .theme-kinetic-gallery *,
           .theme-kinetic-gallery *::before,
           .theme-kinetic-gallery *::after {
@@ -415,12 +444,19 @@ export const KineticGalleryTemplate: React.FC<ArchetypeTemplateProps> = ({
               <p className="kg-serif truncate text-sm font-semibold italic sm:text-base">
                 {brandName}
               </p>
-              <p
-                className="truncate text-[10px] font-semibold uppercase tracking-[0.2em]"
+              <div
+                ref={roleViewportRef}
+                className="kg-role-marquee-viewport max-w-full overflow-hidden text-[10px] font-semibold uppercase tracking-[0.2em]"
                 style={{ color: mutedInk }}
               >
-                {ownerRole}
-              </p>
+                <span
+                  ref={roleTextRef}
+                  className={`kg-role-marquee-track inline-block ${roleMarqueeDistance > 0 ? 'is-moving' : ''}`}
+                  style={{ '--kg-role-marquee-distance': `-${roleMarqueeDistance}px` } as React.CSSProperties}
+                >
+                  {ownerRole}
+                </span>
+              </div>
             </div>
           </div>
 
@@ -598,10 +634,29 @@ export const KineticGalleryTemplate: React.FC<ArchetypeTemplateProps> = ({
               onSelectSection(idx);
             }
           };
+          const inlineEdit = (
+            value: string,
+            save: (nextValue: string) => void,
+            label: string,
+            as: React.ElementType = 'span',
+            multiline = false,
+            placeholder?: string,
+          ) => (
+            <TemplateInlineEdit
+              value={value}
+              editable={editable}
+              ariaLabel={`Chỉnh sửa ${label}`}
+              as={as}
+              multiline={multiline}
+              placeholder={placeholder}
+              onActivate={handleSectionClick}
+              onSave={save}
+            />
+          );
 
           // Render Capabilities & Dossier Filter Bar right before the first capability section
           const dossierBar =
-            idx === firstCapabilityIdx && capabilityTabs.length > 2 ? (
+            idx === firstCapabilityIdx && capabilityTabs.length > 1 ? (
               <div
                 key={`dossier-tabs-${idx}`}
                 className="mx-auto max-w-7xl border-b px-4 pt-12 pb-6 sm:px-6 lg:px-8"
@@ -691,13 +746,12 @@ export const KineticGalleryTemplate: React.FC<ArchetypeTemplateProps> = ({
           // ======================== 1. HERO SECTION ========================
           if (section.type === 'hero') {
             const rawHeadline = section.headline?.trim() || brandName;
-            const { upright, italic } = splitMonumentalHeadline(rawHeadline);
             const avatarSrc = sanitizeImageSrc(
               section.avatar?.url || profileOwner?.avatarUrl,
             );
             const quickTags = section.quickTags?.length
               ? section.quickTags
-              : ['Nghiên cứu', 'Thiết kế hệ thống', 'Triển khai số'];
+              : editable ? [] : ['Nghiên cứu', 'Thiết kế hệ thống', 'Triển khai số'];
             const ctas = section.ctaButtons ?? [];
 
             return (
@@ -774,7 +828,7 @@ export const KineticGalleryTemplate: React.FC<ArchetypeTemplateProps> = ({
                       {section.portfolioLabel || 'EXHIBITION PLATE · 00'}
                     </span>
                     <span className="tabular-nums" style={{ color: mutedInk }}>
-                      INDEX {String(sections.length).padStart(2, '0')} · {ownerRole}
+                      INDEX {String(sections.length).padStart(2, '0')} · {inlineEdit(ownerRole, (value) => updateSection(idx, { ...section, roleTitle: value }), 'vai trò', 'span', false, 'Vai trò')}
                     </span>
                   </div>
 
@@ -782,42 +836,27 @@ export const KineticGalleryTemplate: React.FC<ArchetypeTemplateProps> = ({
                   <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
                     <div className="min-w-0 space-y-6 lg:col-span-7">
                       <h1 className="kg-serif text-[clamp(2.35rem,6.4vw,4.9rem)] font-bold leading-[0.98] tracking-[-0.025em]">
-                        {upright}
-                        {italic ? (
-                          <>
-                            {' '}
-                            <em
-                              className="font-normal italic"
-                              style={{ color: sectionAccent }}
-                            >
-                              {italic}
-                            </em>
-                          </>
-                        ) : null}
+                        {inlineEdit(rawHeadline, (value) => updateSection(idx, { ...section, headline: value }), 'tiêu đề portfolio', 'span', false, 'Nhập tiêu đề portfolio')}
                       </h1>
 
-                      {section.fullName &&
-                        section.fullName.trim() !== rawHeadline && (
-                          <p
-                            className="kg-serif text-xl italic sm:text-2xl"
-                            style={{ color: mutedInk }}
-                          >
-                            — {section.fullName}
-                          </p>
-                        )}
+                      {(editable || (section.fullName && section.fullName.trim() !== rawHeadline)) && (
+                        <p className="kg-serif text-xl italic sm:text-2xl" style={{ color: mutedInk }}>
+                          — {inlineEdit(section.fullName || '', (value) => updateSection(idx, { ...section, fullName: value }), 'họ tên', 'span', false, 'Họ và tên')}
+                        </p>
+                      )}
 
-                      {section.shortBio && (
+                      {(section.shortBio || editable) && (
                         <p
                           className="max-w-xl text-sm leading-relaxed sm:text-base"
                           style={{ color: mutedInk }}
                         >
-                          {section.shortBio}
+                          {inlineEdit(section.shortBio || '', (value) => updateSection(idx, { ...section, shortBio: value }), 'mô tả ngắn', 'span', true, 'Nhập mô tả ngắn')}
                         </p>
                       )}
 
-                      {quickTags.length > 0 && (
+                      {(editable ? section.quickTags : quickTags).length > 0 && (
                         <div className="flex flex-wrap gap-2 pt-1">
-                          {quickTags.map((tag, tIdx) => (
+                          {(editable ? section.quickTags : quickTags).map((tag, tIdx) => (
                             <span
                               key={`${tag}-${tIdx}`}
                               className="border px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em]"
@@ -826,13 +865,14 @@ export const KineticGalleryTemplate: React.FC<ArchetypeTemplateProps> = ({
                                 backgroundColor: archivalCard,
                               }}
                             >
-                              <span
-                                className="mr-1.5 tabular-nums"
-                                style={{ color: ochre }}
-                              >
+                              <span className="mr-1.5 tabular-nums" style={{ color: ochre }}>
                                 0{tIdx + 1}
                               </span>
-                              {tag}
+                              {editable ? inlineEdit(tag, (value) => {
+                                const tags = [...section.quickTags];
+                                tags[tIdx] = value;
+                                updateSection(idx, { ...section, quickTags: tags });
+                              }, `nhãn ${tIdx + 1}`, 'span', false, 'Nhập nhãn') : tag}
                             </span>
                           ))}
                         </div>
@@ -1073,7 +1113,7 @@ export const KineticGalleryTemplate: React.FC<ArchetypeTemplateProps> = ({
                         01 · MONOGRAPH &amp; DOSSIER
                       </p>
                       <h2 className="kg-serif mt-1.5 text-3xl font-bold tracking-tight sm:text-5xl">
-                        {section.title}
+                        {inlineEdit(section.title || '', (value) => updateSection(idx, { ...section, title: value }), 'tiêu đề giới thiệu', 'span', false, 'Giới thiệu')}
                       </h2>
                     </div>
                     <span className="text-[11px] font-semibold uppercase tracking-[0.2em] tabular-nums opacity-65">
@@ -1086,7 +1126,7 @@ export const KineticGalleryTemplate: React.FC<ArchetypeTemplateProps> = ({
                     {/* Left 5 cols: Drop-Cap Editorial Biography + Goals */}
                     <div className="min-w-0 space-y-6 lg:col-span-5">
                       <p className="kg-dropcap whitespace-pre-line text-sm leading-7 sm:text-base sm:leading-8">
-                        {section.biography}
+                        {inlineEdit(section.biography || '', (value) => updateSection(idx, { ...section, biography: value }), 'nội dung giới thiệu', 'span', true, 'Nhập nội dung giới thiệu')}
                       </p>
 
                       {learningGoals && (
@@ -1292,7 +1332,9 @@ export const KineticGalleryTemplate: React.FC<ArchetypeTemplateProps> = ({
                           </ul>
                           {socials.length > 0 && (
                             <div className="mt-3 flex flex-wrap gap-1.5 border-t pt-3" style={{ borderColor: hairline }}>
-                              {socials.map((soc, sIdx) => {
+                              {socials
+                          .filter((soc) => !soc.platform?.toLowerCase().includes('canva'))
+                          .map((soc, sIdx) => {
                                 const safeSoc = sanitizeHref(soc.url);
                                 if (!safeSoc) return null;
                                 return (
@@ -1326,8 +1368,6 @@ export const KineticGalleryTemplate: React.FC<ArchetypeTemplateProps> = ({
           // ======================== 3. PROJECTS SECTION ========================
           if (section.type === 'projects') {
             const projects = section.projects ?? [];
-            const leadProject = projects[0] ?? null;
-            const remainingProjects = projects.slice(1);
 
             const openProject = (e: React.MouseEvent, projIdx: number) => {
               e.stopPropagation();
@@ -1379,11 +1419,11 @@ export const KineticGalleryTemplate: React.FC<ArchetypeTemplateProps> = ({
                         </span>
                       </p>
                       <h2 className="kg-serif mt-1.5 text-3xl font-bold tracking-tight sm:text-5xl">
-                        {section.title}
+                        {inlineEdit(section.title || '', (value) => updateSection(idx, { ...section, title: value }), 'tiêu đề dự án', 'span', false, 'Dự án')}
                       </h2>
                       {section.subtitle && (
                         <p className="mt-2 max-w-2xl text-sm" style={{ color: mutedInk }}>
-                          {section.subtitle}
+                          {inlineEdit(section.subtitle, (value) => updateSection(idx, { ...section, subtitle: value }), 'mô tả phần dự án', 'span', true, 'Mô tả dự án')}
                         </p>
                       )}
                     </div>
@@ -1440,163 +1480,10 @@ export const KineticGalleryTemplate: React.FC<ArchetypeTemplateProps> = ({
                   ) : projectViewMode === 'grid' ? (
                     /* -------- MODE A: EXHIBITION GRID -------- */
                     <div className="space-y-8">
-                      {leadProject && (() => {
-                        const coverSrc = sanitizeImageSrc(leadProject.media?.[0]?.url);
-                        const hasSafeDocx = Boolean(sanitizeHref(leadProject.docxUrl));
-                        const hasSafeVideo = Boolean(sanitizeHref(leadProject.videoUrl));
-                        return (
-                          <article
-                            data-project-card="true"
-                            data-project-id={leadProject.id}
-                            tabIndex={0}
-                            onClick={(e) => openProject(e, 0)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter' || e.key === ' ') {
-                                e.preventDefault();
-                                setSelectedProjectIndex(0);
-                              }
-                            }}
-                            className="group grid cursor-pointer overflow-hidden border transition-colors lg:grid-cols-12"
-                            style={{
-                              borderColor: hairlineStrong,
-                              backgroundColor: archivalCard,
-                            }}
-                          >
-                            <div
-                              className="relative aspect-[16/10] w-full overflow-hidden border-b lg:col-span-7 lg:aspect-auto lg:min-h-[360px] lg:border-b-0 lg:border-r"
-                              style={{ borderColor: hairline, backgroundColor: paper }}
-                            >
-                              {coverSrc ? (
-                                <img
-                                  src={coverSrc}
-                                  alt={leadProject.title}
-                                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:group-hover:scale-100"
-                                />
-                              ) : (
-                                <div className="flex h-full min-h-[240px] w-full flex-col items-center justify-center p-8 text-center">
-                                  <span
-                                    className="kg-serif text-5xl font-bold italic"
-                                    style={{ color: sectionAccent }}
-                                  >
-                                    FIG. 01
-                                  </span>
-                                  <span className="mt-2 text-xs uppercase tracking-[0.2em] opacity-65">
-                                    {leadProject.category}
-                                  </span>
-                                </div>
-                              )}
-                              <span
-                                className="absolute left-3 top-3 border px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] tabular-nums"
-                                style={{
-                                  borderColor: ink,
-                                  backgroundColor: paper,
-                                  color: ink,
-                                }}
-                              >
-                                FIG. 01 · LEAD EXHIBIT
-                              </span>
-                            </div>
-
-                            <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-5">
-                              <div className="space-y-4">
-                                <div className="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.18em]">
-                                  <span style={{ color: sectionAccent }}>
-                                    {leadProject.exerciseNumber || leadProject.category}
-                                  </span>
-                                  <ArrowUpRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                                </div>
-
-                                <h3 className="kg-serif text-2xl font-bold leading-tight sm:text-3xl">
-                                  {leadProject.title}
-                                </h3>
-
-                                <p
-                                  className="line-clamp-4 text-sm leading-relaxed"
-                                  style={{ color: mutedInk }}
-                                >
-                                  {leadProject.summary}
-                                </p>
-
-                                {(leadProject.metrics?.length ?? 0) > 0 && (
-                                  <div className="grid grid-cols-2 gap-2 pt-1">
-                                    {leadProject.metrics.slice(0, 2).map((m, mIdx) => (
-                                      <div
-                                        key={`${m.label}-${mIdx}`}
-                                        className="border p-2.5"
-                                        style={{
-                                          borderColor: hairline,
-                                          backgroundColor: paper,
-                                        }}
-                                      >
-                                        <p className="truncate text-[10px] font-bold uppercase tracking-wider opacity-65">
-                                          {m.label}
-                                        </p>
-                                        <p
-                                          className="mt-0.5 truncate text-sm font-bold tabular-nums"
-                                          style={{ color: sectionAccent }}
-                                        >
-                                          {m.value}
-                                        </p>
-                                      </div>
-                                    ))}
-                                  </div>
-                                )}
-                              </div>
-
-                              <div
-                                className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t pt-4"
-                                style={{ borderColor: hairline }}
-                              >
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  {hasSafeDocx && (
-                                    <span
-                                      className="inline-flex items-center gap-1 border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
-                                      style={{
-                                        borderColor: sectionAccent,
-                                        backgroundColor: sectionAccent,
-                                        color: onVermilion,
-                                      }}
-                                    >
-                                      <FileText className="h-3 w-3" />
-                                      DOCX
-                                    </span>
-                                  )}
-                                  {hasSafeVideo && (
-                                    <span
-                                      className="inline-flex items-center gap-1 border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
-                                      style={{ borderColor: hairlineStrong }}
-                                    >
-                                      <PlayCircle className="h-3 w-3" />
-                                      Video
-                                    </span>
-                                  )}
-                                  {(leadProject.tags ?? []).slice(0, 2).map((t) => (
-                                    <span
-                                      key={t}
-                                      className="border px-2 py-0.5 text-[10px] font-medium opacity-80"
-                                      style={{ borderColor: hairline }}
-                                    >
-                                      #{t}
-                                    </span>
-                                  ))}
-                                </div>
-                                <span
-                                  className="text-[11px] font-bold uppercase tracking-[0.16em]"
-                                  style={{ color: sectionAccent }}
-                                >
-                                  Mở hồ sơ ↗
-                                </span>
-                              </div>
-                            </div>
-                          </article>
-                        );
-                      })()}
-
-                      {remainingProjects.length > 0 && (
                         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                          {remainingProjects.map((proj, rIdx) => {
-                            const projIndex = rIdx + 1;
-                            const figNum = String(rIdx + 2).padStart(2, '0');
+                          {projects.map((proj, rIdx) => {
+                            const projIndex = rIdx;
+                            const figNum = String(rIdx + 1).padStart(2, '0');
                             const coverSrc = sanitizeImageSrc(proj.media?.[0]?.url);
                             const hasSafeDocx = Boolean(sanitizeHref(proj.docxUrl));
                             const hasSafeVideo = Boolean(sanitizeHref(proj.videoUrl));
@@ -1663,13 +1550,13 @@ export const KineticGalleryTemplate: React.FC<ArchetypeTemplateProps> = ({
                                       <ArrowUpRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                                     </div>
                                     <h3 className="kg-serif text-xl font-bold leading-snug sm:text-2xl">
-                                      {proj.title}
+                                      {inlineEdit(proj.title, (value) => updateProject(proj.id, { title: value }), 'tên dự án', 'span', false, 'Tên dự án')}
                                     </h3>
                                     <p
                                       className="line-clamp-3 text-sm leading-relaxed"
                                       style={{ color: mutedInk }}
                                     >
-                                      {proj.summary}
+                                      {inlineEdit(proj.summary || '', (value) => updateProject(proj.id, { summary: value }), 'mô tả dự án', 'span', true, 'Mô tả dự án')}
                                     </p>
                                   </div>
 
@@ -1719,7 +1606,6 @@ export const KineticGalleryTemplate: React.FC<ArchetypeTemplateProps> = ({
                             );
                           })}
                         </div>
-                      )}
                     </div>
                   ) : (
                     /* -------- MODE B: ARCHITECTURAL CATALOG INDEX -------- */
@@ -1778,13 +1664,13 @@ export const KineticGalleryTemplate: React.FC<ArchetypeTemplateProps> = ({
 
                               <div className="min-w-0 md:col-span-5">
                                 <h3 className="kg-serif truncate text-lg font-bold">
-                                  {proj.title}
+                                  {inlineEdit(proj.title, (value) => updateProject(proj.id, { title: value }), 'tên dự án', 'span', false, 'Tên dự án')}
                                 </h3>
                                 <p
                                   className="mt-0.5 line-clamp-1 text-xs"
                                   style={{ color: mutedInk }}
                                 >
-                                  {proj.summary}
+                                  {inlineEdit(proj.summary || '', (value) => updateProject(proj.id, { summary: value }), 'mô tả dự án', 'span', true, 'Mô tả dự án')}
                                 </p>
                               </div>
 
@@ -1892,7 +1778,7 @@ export const KineticGalleryTemplate: React.FC<ArchetypeTemplateProps> = ({
                           <span>SPECIMEN CAPABILITIES</span>
                         </p>
                         <h2 className="kg-serif mt-1 text-3xl font-bold sm:text-4xl">
-                          {section.title}
+                          {inlineEdit(section.title || '', (value) => updateSection(idx, { ...section, title: value }), 'tiêu đề kỹ năng', 'span', false, 'Kỹ năng')}
                         </h2>
                       </div>
                       <span className="text-[11px] font-semibold uppercase tracking-[0.2em] tabular-nums opacity-65">
@@ -2016,7 +1902,7 @@ export const KineticGalleryTemplate: React.FC<ArchetypeTemplateProps> = ({
                           <span>CHRONOLOGICAL LOG</span>
                         </p>
                         <h2 className="kg-serif mt-1 text-3xl font-bold sm:text-4xl">
-                          {section.title}
+                          {inlineEdit(section.title || '', (value) => updateSection(idx, { ...section, title: value }), 'tiêu đề kinh nghiệm', 'span', false, 'Kinh nghiệm')}
                         </h2>
                       </div>
                       <span className="text-[11px] font-semibold uppercase tracking-[0.2em] tabular-nums opacity-65">
@@ -2128,7 +2014,7 @@ export const KineticGalleryTemplate: React.FC<ArchetypeTemplateProps> = ({
                           <span>ACADEMIC CREDENTIALS</span>
                         </p>
                         <h2 className="kg-serif mt-1 text-3xl font-bold sm:text-4xl">
-                          {section.title}
+                          {inlineEdit(section.title || '', (value) => updateSection(idx, { ...section, title: value }), 'tiêu đề học vấn', 'span', false, 'Học vấn')}
                         </h2>
                       </div>
                       <span className="text-[11px] font-semibold uppercase tracking-[0.2em] tabular-nums opacity-65">
@@ -2197,211 +2083,136 @@ export const KineticGalleryTemplate: React.FC<ArchetypeTemplateProps> = ({
             const contactBg = section.backgroundColor || colophonBg;
             const contactFg = section.textColor || colophonText;
             const contactHeading = section.headingColor || contactFg;
-            const conclusion = section.conclusion;
+            const conclusion = section.conclusion ?? DEFAULT_CONCLUSION_CONFIG;
             const courseInfo = section.courseInfo;
 
             return (
-              <section
-                key={`${section.type}-${idx}`}
-                id={isFirstOccurrence ? 'contact' : undefined}
-                data-section-type="contact"
-                data-section-motif={section.motif ?? 'none'}
-                data-section-custom-background={section.backgroundColor ? 'true' : 'false'}
-                data-section-custom-surface={section.surfaceColor ? 'true' : 'false'}
-                data-section-custom-heading-color={section.headingColor ? 'true' : 'false'}
-                data-section-custom-text-color={section.textColor ? 'true' : 'false'}
-                onClick={handleSectionClick}
-                style={{
-                  ...sectionStyle,
-                  backgroundColor: contactBg,
-                  color: contactFg,
-                  ['--tw-ring-color' as string]: isActive ? vermilion : undefined,
-                }}
-                className={`relative ${sectionInteractiveClass}`}
-              >
-                {section.motif && section.motif !== 'none' && (
-                  <SectionMotif
-                    presetId={section.motif}
-                    primaryColor={sectionAccent}
-                    opacity={0.14}
-                    className="absolute inset-0"
-                  />
-                )}
-                {renderEditableBadge()}
-
-                <div className="relative z-10 mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-                  {/* Conclusion Block anchored with #conclusion for PublicPortfolioClient TOC */}
-                  <div
-                    id="conclusion"
-                    className="mb-14 border-b pb-12"
-                    style={{ borderColor: colophonHairline }}
-                  >
+              <React.Fragment key={`${section.type}-${idx}`}>
+                {/* Conclusion Block anchored with #conclusion above dark Contact section */}
+                <div
+                  id="conclusion"
+                  className="border-t"
+                  style={{
+                    borderColor: hairline,
+                    backgroundColor: paper,
+                    color: ink,
+                  }}
+                >
+                  <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
                     {conclusion ? (
                       <div className="space-y-8">
                         <div className="flex flex-wrap items-end justify-between gap-4">
                           <div>
                             <p
                               className="text-[11px] font-bold uppercase tracking-[0.22em]"
-                              style={{ color: ochre }}
+                              style={{ color: sectionAccent }}
                             >
                               {conclusion.eyebrow || '04 · CONCLUSION & REFLECTION'}
                             </p>
                             <h3
                               className="kg-serif mt-2 text-2xl font-bold sm:text-4xl"
-                              style={{ color: contactHeading }}
+                              style={{ color: ink }}
                             >
                               {conclusion.title}
                             </h3>
                           </div>
-                          <Sparkles className="h-6 w-6" style={{ color: ochre }} />
+                          <Sparkles className="h-6 w-6" style={{ color: sectionAccent }} />
                         </div>
 
                         {(conclusion.cards?.length ?? 0) > 0 && (
-                          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                            {conclusion.cards.map((card) => (
-                              <div
-                                key={card.id}
-                                className="border p-5"
-                                style={{
-                                  borderColor: colophonHairline,
-                                  backgroundColor:
-                                    section.surfaceColor ||
-                                    'rgba(255, 255, 255, 0.04)',
-                                }}
-                              >
-                                <span
-                                  className="text-xs font-bold tabular-nums"
-                                  style={{ color: sectionAccent }}
+                          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                            {conclusion.cards.map((card, cIdx) => {
+                              const isLead = cIdx === 0;
+                              return (
+                                <div
+                                  key={card.id}
+                                  className={`border p-6 ${isLead ? 'md:col-span-2' : ''}`}
+                                  style={{
+                                    borderColor: isLead ? sectionAccent : hairlineStrong,
+                                    backgroundColor: isLead ? sectionAccent : archivalCard,
+                                    color: isLead ? onVermilion : ink,
+                                  }}
                                 >
-                                  {card.number}
-                                </span>
-                                <h4
-                                  className="kg-serif mt-2 text-lg font-bold"
-                                  style={{ color: contactHeading }}
-                                >
-                                  {card.title}
-                                </h4>
-                                {card.body && (
-                                  <p className="mt-2 text-xs leading-relaxed opacity-85">
-                                    {card.body}
-                                  </p>
-                                )}
-                                {card.bullets.length > 0 && (
-                                  <ul className="mt-2.5 space-y-1.5 text-xs opacity-85">
-                                    {card.bullets.map((b, bIdx) => (
-                                      <li key={bIdx} className="flex items-start gap-2">
-                                        <CheckCircle2
-                                          className="mt-0.5 h-3.5 w-3.5 shrink-0"
-                                          style={{ color: ochre }}
-                                        />
-                                        <span>{b}</span>
-                                      </li>
-                                    ))}
-                                  </ul>
-                                )}
-                              </div>
-                            ))}
+                                  <span
+                                    className="text-xs font-bold tabular-nums"
+                                    style={{ color: isLead ? onVermilion : sectionAccent }}
+                                  >
+                                    {card.number}
+                                  </span>
+                                  <h4
+                                    className="kg-serif mt-2 text-lg font-bold sm:text-xl"
+                                    style={{ color: isLead ? onVermilion : ink }}
+                                  >
+                                    {card.title}
+                                  </h4>
+                                  {card.body && (
+                                    <p className="mt-2 text-xs leading-relaxed opacity-90 sm:text-sm">
+                                      {card.body}
+                                    </p>
+                                  )}
+                                  {card.bullets.length > 0 && (
+                                    <ul className="mt-2.5 space-y-1.5 text-xs opacity-90">
+                                      {card.bullets.map((b, bIdx) => (
+                                        <li key={bIdx} className="flex items-start gap-2">
+                                          <CheckCircle2
+                                            className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                                            style={{ color: isLead ? onVermilion : sectionAccent }}
+                                          />
+                                          <span>{b}</span>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  )}
+                                </div>
+                              );
+                            })}
                           </div>
-                        )}
-
-                        {conclusion.projectLinks.length > 0 && (
-                          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                            {conclusion.projectLinks.length > 0 && (
-                              <div
-                                className="border p-5"
-                                style={{
-                                  borderColor: colophonHairline,
-                                  backgroundColor:
-                                    section.surfaceColor ||
-                                    'rgba(255, 255, 255, 0.04)',
-                                }}
-                              >
-                                <h4
-                                  className="kg-serif text-base font-bold"
-                                  style={{ color: contactHeading }}
-                                >
-                                  {conclusion.projectLinksTitle ||
-                                    'Tổng hợp đường dẫn bài tập'}
-                                </h4>
-                                <ol className="mt-3 space-y-2 text-xs">
-                                  {conclusion.projectLinks.map((item, lIdx) => {
-                                    const safeLink = sanitizeHref(item.href);
-                                    return (
-                                      <li
-                                        key={item.id || lIdx}
-                                        className="flex items-start gap-2 leading-relaxed"
-                                      >
-                                        <span
-                                          className="font-bold tabular-nums"
-                                          style={{ color: sectionAccent }}
-                                        >
-                                          {String(lIdx + 1).padStart(2, '0')}.
-                                        </span>
-                                        {safeLink ? (
-                                          <a
-                                            href={safeLink}
-                                            target={
-                                              safeLink.startsWith('#')
-                                                ? undefined
-                                                : '_blank'
-                                            }
-                                            rel={
-                                              safeLink.startsWith('#')
-                                                ? undefined
-                                                : 'noopener noreferrer'
-                                            }
-                                            onClick={(e) => e.stopPropagation()}
-                                            className="underline decoration-current/30 underline-offset-4 hover:opacity-80"
-                                          >
-                                            {item.title}
-                                            {item.text ? `: ${item.text}` : ''}
-                                          </a>
-                                        ) : (
-                                          <span>
-                                            {item.title}
-                                            {item.text ? `: ${item.text}` : ''}
-                                          </span>
-                                        )}
-                                      </li>
-                                    );
-                                  })}
-                                </ol>
-                              </div>
-                            )}
-
-                          </div>
-                        )}
-
-                        {conclusion.closingNote && (
-                          <p
-                            className="border-l-2 pl-4 text-xs italic leading-relaxed opacity-85"
-                            style={{ borderColor: sectionAccent }}
-                          >
-                            {conclusion.closingNote}
-                          </p>
                         )}
                       </div>
                     ) : (
-                      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-                        <div>
-                          <p
-                            className="text-[11px] font-bold uppercase tracking-[0.22em]"
-                            style={{ color: ochre }}
-                          >
-                            04 · CONCLUSION &amp; COLOPHON
-                          </p>
-                          <p className="mt-2 max-w-2xl text-sm leading-relaxed opacity-85">
-                            {section.thankYouMessage ||
-                              'Cảm ơn bạn đã dành thời gian tham quan hồ sơ triển lãm.'}
-                          </p>
-                        </div>
-                        <span className="text-[11px] font-semibold uppercase tracking-[0.2em] tabular-nums opacity-60">
-                          FIN · VOL. 2026
+                      <div className="flex flex-wrap items-center justify-between gap-4">
+                        <p
+                          className="text-[11px] font-bold uppercase tracking-[0.22em]"
+                          style={{ color: sectionAccent }}
+                        >
+                          04 · CONCLUSION &amp; COLOPHON
+                        </p>
+                        <span className="text-xs opacity-65">
+                          {courseInfo?.courseName || 'Digital Portfolio'}
                         </span>
                       </div>
                     )}
                   </div>
+                </div>
 
+                <section
+                  id={isFirstOccurrence ? 'contact' : undefined}
+                  data-section-type="contact"
+                  data-section-motif={section.motif ?? 'none'}
+                  data-section-custom-background={section.backgroundColor ? 'true' : 'false'}
+                  data-section-custom-surface={section.surfaceColor ? 'true' : 'false'}
+                  data-section-custom-heading-color={section.headingColor ? 'true' : 'false'}
+                  data-section-custom-text-color={section.textColor ? 'true' : 'false'}
+                  onClick={handleSectionClick}
+                  style={{
+                    ...sectionStyle,
+                    backgroundColor: contactBg,
+                    color: contactFg,
+                    ['--tw-ring-color' as string]: isActive ? vermilion : undefined,
+                  }}
+                  className={`relative ${sectionInteractiveClass}`}
+                >
+                  {section.motif && section.motif !== 'none' && (
+                    <SectionMotif
+                      presetId={section.motif}
+                      primaryColor={sectionAccent}
+                      opacity={0.14}
+                      className="absolute inset-0"
+                    />
+                  )}
+                  {renderEditableBadge()}
+
+                  <div className="relative z-10 mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
                   {/* Inverted Colophon CTA */}
                   <div className="grid items-end gap-10 lg:grid-cols-12">
                     <div className="min-w-0 space-y-5 lg:col-span-8">
@@ -2411,15 +2222,15 @@ export const KineticGalleryTemplate: React.FC<ArchetypeTemplateProps> = ({
                       >
                         EXHIBITION COLOPHON · CONTACT
                       </p>
-                      <h2
-                        className="kg-serif text-[clamp(2.25rem,6vw,4.5rem)] font-semibold italic leading-[1.02] tracking-tight"
-                        style={{ color: contactHeading }}
-                      >
-                        {section.title || section.thankYouTitle || 'Kết nối & Hợp tác'}
-                      </h2>
-                      {section.subtitle && (
+                          <h2
+                            className="kg-serif text-[clamp(2.25rem,6vw,4.5rem)] font-semibold italic leading-[1.02] tracking-tight"
+                            style={{ color: contactHeading }}
+                          >
+                            {inlineEdit((section.thankYouTitle || (section.title && !/conclusion\s*&\s*contact/i.test(section.title) ? section.title : '') || 'Contact'), (value) => updateSection(idx, { ...section, thankYouTitle: value }), 'tiêu đề liên hệ', 'span', false, 'Contact')}
+                          </h2>
+                      {(section.subtitle || editable) && (
                         <p className="max-w-xl text-sm leading-relaxed opacity-85 sm:text-base">
-                          {section.subtitle}
+                          {inlineEdit(section.subtitle || '', (value) => updateSection(idx, { ...section, subtitle: value }), 'lời nhắn liên hệ', 'span', true, 'Nhập lời nhắn')}
                         </p>
                       )}
 
@@ -2439,7 +2250,9 @@ export const KineticGalleryTemplate: React.FC<ArchetypeTemplateProps> = ({
                           </a>
                         )}
 
-                        {socials.map((soc, sIdx) => {
+                        {socials
+                          .filter((soc) => !soc.platform?.toLowerCase().includes('canva'))
+                          .map((soc, sIdx) => {
                           const safeUrl = sanitizeHref(soc.url);
                           if (!safeUrl) return null;
                           return (
@@ -2495,6 +2308,7 @@ export const KineticGalleryTemplate: React.FC<ArchetypeTemplateProps> = ({
                   {renderTagsStrip()}
                 </div>
               </section>
+              </React.Fragment>
             );
           }
 

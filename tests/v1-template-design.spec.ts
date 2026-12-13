@@ -377,9 +377,8 @@ test('FolioFlow uses independent fixed-corner chrome with section links only in 
           paddingLeft: style.paddingLeft,
         };
       }),
-      tickerDuration: ticker
-        ? getComputedStyle(ticker.querySelector('[data-testid="ff-marquee-track"]')!).animationDuration
-        : null,
+      tickerMotionState: ticker?.querySelector('[data-testid="ff-marquee-track"]')?.getAttribute('data-motion-state'),
+      tickerLoopGroups: ticker?.querySelector('[data-testid="ff-marquee-track"]')?.getAttribute('data-loop-groups'),
     };
   });
   expect(chrome.background).toBe('rgba(0, 0, 0, 0)');
@@ -407,10 +406,32 @@ test('FolioFlow uses independent fixed-corner chrome with section links only in 
   expect(chrome.counter?.position).toBe('fixed');
   expect(chrome.bpm?.position).toBe('fixed');
   expect(chrome.ticker?.position).toBe('fixed');
-  expect(chrome.tickerDuration).toBe('0s');
-  expect(await topRightControls.getByTestId('ff-rhythm-toggle').getAttribute('aria-pressed')).toBe('true');
+  expect(chrome.tickerMotionState).toBe('running');
+  expect(chrome.tickerLoopGroups).toBe('3');
+  const tickerTextCenterOffset = await header
+    .getByTestId('ff-bottom-ticker')
+    .evaluate((ticker) => {
+      const tickerBounds = ticker.getBoundingClientRect();
+      const text = ticker.querySelector('.ff-ticker-content > span');
+      if (!text) return Number.POSITIVE_INFINITY;
+      const textBounds = text.getBoundingClientRect();
+      return Math.abs(
+        textBounds.top +
+          textBounds.height / 2 -
+          (tickerBounds.top + tickerBounds.height / 2),
+      );
+    });
+  expect(tickerTextCenterOffset).toBeLessThan(1);
   const tickerTrack = header.getByTestId('ff-marquee-track');
   await expect(tickerTrack.locator('.ff-ticker-content')).toHaveCount(3);
+  const tickerStartX = await tickerTrack.evaluate(
+    (track) => track.getBoundingClientRect().x,
+  );
+  await page.waitForTimeout(300);
+  const tickerEndX = await tickerTrack.evaluate(
+    (track) => track.getBoundingClientRect().x,
+  );
+  expect(Math.abs(tickerEndX - tickerStartX)).toBeGreaterThan(1);
   expect(await tickerTrack.evaluate((track) => {
     const group = track.querySelector<HTMLElement>('.ff-ticker-content');
     const bounds = group?.getBoundingClientRect();

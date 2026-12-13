@@ -45,10 +45,12 @@ import {
 } from '@/components/visual-primitives/BackgroundIllustrationLayer';
 import { VisualEffectsLayer } from '@/components/visual-primitives/VisualEffectsLayer';
 import { AssignmentDetailModal } from '@/templates/blocks/AssignmentDetailModal';
+import { usePortfolioStore } from '@/store/usePortfolioStore';
 import { getVisibleSkillCategories } from '@/templates/blocks/skills-visibility';
 import { DEFAULT_CONCLUSION_CONFIG } from '@/templates/blocks/conclusion-defaults';
 import { getFontStack, getThemeTokens } from './archetypeStyles';
 import type { ArchetypeTemplateProps } from './TemplateShell';
+import { TemplateInlineEdit } from './TemplateInlineEdit';
 
 const SECTION_DEFAULT_LABELS: Record<PortfolioSection['type'], string> = {
   hero: 'Trang chủ',
@@ -164,6 +166,7 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
   const [tiltCoords, setTiltCoords] = useState({ rx: 0, ry: 0, gx: 50, gy: 35 });
   const [activeCapabilityIdx, setActiveCapabilityIdx] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
+  const [selectedProjectIndex, setSelectedProjectIndex] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [contactSent, setContactSent] = useState(false);
   const [modalState, setModalState] = useState<{
@@ -173,6 +176,8 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
   } | null>(null);
 
   const rootRef = useRef<HTMLDivElement>(null);
+  const updateSection = usePortfolioStore((state) => state.updateSection);
+  const updateProject = usePortfolioStore((state) => state.updateProject);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
@@ -202,7 +207,9 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
   const ownerRole =
     heroSec?.roleTitle || profileOwner?.roleTitle || 'Digital Product & AI Builder';
   const ownerEmail = aboutSec?.contactInfo?.email;
-  const ownerSocials = aboutSec?.contactInfo?.socials ?? [];
+  const ownerSocials = (aboutSec?.contactInfo?.socials ?? []).filter(
+    (social) => !social.platform.trim().toLowerCase().includes('canva'),
+  );
   const rawAvatar =
     heroSec?.avatar?.url ||
     profileOwner?.avatarUrl ||
@@ -310,13 +317,32 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
       ['--section-surface-color' as string]: section.surfaceColor,
     };
 
+    const sectionIndexFor = (type: PortfolioSection['type']) =>
+      sections.findIndex((item) => item.type === type);
+    const inlineEdit = (
+      value: string,
+      save: (nextValue: string) => void,
+      label: string,
+      as: React.ElementType = 'span',
+      multiline = false,
+      placeholder?: string,
+    ) => (
+      <TemplateInlineEdit
+        value={value}
+        editable={editable}
+        ariaLabel={`Chỉnh sửa ${label}`}
+        as={as}
+        multiline={multiline}
+        placeholder={placeholder}
+        onActivate={() => onSelectSection?.(idx)}
+        onSave={save}
+      />
+    );
+
     const renderInner = () => {
       switch (section.type) {
         case 'hero': {
           const displayTitle = section.headline || section.fullName || ownerName;
-          const { first: headlineFirst, rest: headlineRest } =
-            splitHeadlineTwoTone(displayTitle);
-          const hasCustomHeadingColor = Boolean(section.headingColor);
           const primaryCta = section.ctaButtons?.[0];
           const secondaryCta = section.ctaButtons?.[1];
           const primaryCtaHref =
@@ -364,23 +390,7 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                       lineHeight: 1.07,
                     }}
                   >
-                    {hasCustomHeadingColor ? (
-                      <span>{displayTitle}</span>
-                    ) : (
-                      <>
-                        <span
-                          className="cl-gradient-text bg-clip-text text-transparent"
-                          style={{
-                            backgroundImage: `linear-gradient(125deg, ${primary} 0%, #93C5FD 55%, ${secondary} 100%)`,
-                          }}
-                        >
-                          {headlineFirst}
-                        </span>
-                        {headlineRest ? (
-                          <span style={{ color: text }}> {headlineRest}</span>
-                        ) : null}
-                      </>
-                    )}
+                    {inlineEdit(displayTitle, (value) => updateSection(idx, { ...section, headline: value }), 'tiêu đề portfolio', 'span', false, 'Nhập tiêu đề portfolio')}
                   </h1>
 
                   <div className="flex flex-wrap items-center gap-2 text-base font-semibold sm:text-lg">
@@ -391,7 +401,7 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                       {'//'}
                     </span>
                     <p className="inline-flex items-center gap-1.5" style={{ color: text }}>
-                      <span>{section.roleTitle || ownerRole}</span>
+                      <span>{inlineEdit(section.roleTitle || ownerRole, (value) => updateSection(idx, { ...section, roleTitle: value }), 'vai trò', 'span', false, 'Vai trò')}</span>
                       <span
                         aria-hidden="true"
                         className="cl-cursor inline-block h-5 w-[2.5px] rounded-full"
@@ -400,12 +410,12 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                     </p>
                   </div>
 
-                  {section.shortBio && (
+                  {(section.shortBio || editable) && (
                     <p
                       className="max-w-xl text-sm leading-relaxed sm:text-base"
                       style={{ color: mutedText }}
                     >
-                      {section.shortBio}
+                      {inlineEdit(section.shortBio || '', (value) => updateSection(idx, { ...section, shortBio: value }), 'mô tả ngắn', 'span', true, 'Nhập mô tả ngắn')}
                     </p>
                   )}
 
@@ -498,14 +508,15 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                             href={`mailto:${ownerEmail}`}
                             aria-label={`Email ${ownerEmail}`}
                             title={ownerEmail}
-                            className="inline-flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-md transition-all hover:-translate-y-0.5"
+                            className="inline-flex h-11 min-w-[220px] max-w-full items-center justify-center gap-2 rounded-full border px-5 backdrop-blur-md transition-all hover:-translate-y-0.5"
                             style={{
                               borderColor: borderCobalt,
                               backgroundColor: glassSurface,
                               color: primary,
                             }}
                           >
-                            <Mail className="h-4 w-4" />
+                            <Mail className="h-4 w-4 shrink-0" />
+                            <span className="truncate text-xs font-semibold">{ownerEmail}</span>
                           </a>
                         )}
                         {ownerSocials.map((soc, sIdx) => {
@@ -1019,7 +1030,7 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                     className="mt-2 text-3xl font-bold sm:text-5xl"
                     style={{ fontFamily: sectionHeadingFont }}
                   >
-                    {section.title || 'Về bản thân'}
+                    {inlineEdit(section.title || '', (value) => updateSection(idx, { ...section, title: value }), 'tiêu đề giới thiệu', 'span', false, 'Về bản thân')}
                   </h2>
                 </div>
               </div>
@@ -1046,7 +1057,7 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                       className="whitespace-pre-line text-sm leading-relaxed"
                       style={{ color: text }}
                     >
-                      {section.biography}
+                      {inlineEdit(section.biography || '', (value) => updateSection(idx, { ...section, biography: value }), 'nội dung giới thiệu', 'span', true, 'Nhập nội dung giới thiệu')}
                     </p>
 
                     {learningGoals && (
@@ -1348,12 +1359,28 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                 .filter((c): c is string => Boolean(c)),
             ),
           );
+          const selectProjectCategory = (category: string) => {
+            setSelectedCategory(category);
+            const nextProjects = category === 'ALL'
+              ? section.projects
+              : section.projects.filter((project) => project.category?.trim() === category);
+            const firstProjectIndex = nextProjects[0]
+              ? section.projects.findIndex((project) => project.id === nextProjects[0].id)
+              : -1;
+            setSelectedProjectIndex(Math.max(0, firstProjectIndex));
+          };
           const visibleProjects =
             selectedCategory === 'ALL'
               ? section.projects
               : section.projects.filter(
-                  (p) => p.category?.trim() === selectedCategory,
+                  (project) => project.category?.trim() === selectedCategory,
                 );
+          const selectedProjectPosition =
+            visibleProjects.some((project) => section.projects[selectedProjectIndex]?.id === project.id)
+              ? selectedProjectIndex + 1
+              : visibleProjects[0]
+                ? section.projects.findIndex((project) => project.id === visibleProjects[0].id) + 1
+                : 0;
 
           return (
             <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
@@ -1369,14 +1396,14 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                     className="mt-2 text-3xl font-bold sm:text-5xl"
                     style={{ fontFamily: sectionHeadingFont }}
                   >
-                    {section.title || 'Dự án tiêu biểu'}
+                    {inlineEdit(section.title || '', (value) => updateSection(idx, { ...section, title: value }), 'tiêu đề dự án', 'span', false, 'Dự án tiêu biểu')}
                   </h2>
-                  {section.subtitle && (
+                  {(section.subtitle || editable) && (
                     <p
                       className="mt-2 max-w-2xl text-sm leading-relaxed"
                       style={{ color: mutedText }}
                     >
-                      {section.subtitle}
+                      {inlineEdit(section.subtitle || '', (value) => updateSection(idx, { ...section, subtitle: value }), 'mô tả dự án', 'span', true, 'Mô tả dự án')}
                     </p>
                   )}
                 </div>
@@ -1388,7 +1415,7 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                     color: primary,
                   }}
                 >
-                  {visibleProjects.length} / {section.projects.length} WORKS
+                  {selectedProjectPosition} / {section.projects.length} BÀI TẬP
                 </span>
               </div>
 
@@ -1398,7 +1425,7 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      setSelectedCategory('ALL');
+                      selectProjectCategory('ALL');
                     }}
                     className="min-h-[36px] rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors"
                     style={
@@ -1425,7 +1452,7 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          setSelectedCategory(cat);
+                          selectProjectCategory(cat);
                         }}
                         className="min-h-[36px] rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors"
                         style={
@@ -1449,13 +1476,14 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                 </div>
               )}
 
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-6">
                 {visibleProjects.map((proj, pIdx) => {
                   const coverUrl = sanitizeImgSrc(proj.media?.[0]?.url);
                   const originalIdx = section.projects.findIndex(
                     (item) => item.id === proj.id,
                   );
                   const resolvedIdx = originalIdx >= 0 ? originalIdx : pIdx;
+                  const isSelected = selectedProjectIndex === resolvedIdx;
                   const isGenerating = generatingProjectId === proj.id;
 
                   return (
@@ -1464,193 +1492,64 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                       id={`project-item-${resolvedIdx}`}
                       data-project-card="true"
                       data-project-id={proj.id}
-                      className="group relative flex flex-col overflow-hidden rounded-3xl border backdrop-blur-xl transition-all duration-300 hover:-translate-y-1"
+                      data-selected-project={isSelected}
+                      onClick={() => setSelectedProjectIndex(resolvedIdx)}
+                      className="group relative flex min-h-[70vh] cursor-pointer flex-col overflow-hidden rounded-3xl border backdrop-blur-xl transition-all duration-300 sm:min-h-[72vh]"
                       style={{
                         backgroundColor: glassSurface,
-                        borderColor: borderSubtle,
-                        boxShadow: `0 16px 38px -18px rgba(2, 6, 23, 0.85)`,
+                        borderColor: isSelected ? primary : borderSubtle,
+                        boxShadow: isSelected
+                          ? `0 16px 38px -18px rgba(2, 6, 23, 0.85), 0 0 0 1px ${borderCobalt}`
+                          : '0 16px 38px -18px rgba(2, 6, 23, 0.85)',
                       }}
                     >
-                      {/* Top Status Strip */}
-                      <div
-                        className="flex items-center justify-between gap-2 border-b px-5 py-3 text-[11px] font-bold uppercase tracking-[0.18em]"
-                        style={{
-                          borderColor: borderSubtle,
-                          backgroundColor: `color-mix(in srgb, ${primary} 8%, transparent)`,
-                        }}
-                      >
-                        <span
-                          className="inline-flex min-w-0 items-center gap-2 truncate"
-                          style={{ color: primary }}
-                        >
-                          <span
-                            className="h-1.5 w-1.5 shrink-0 rounded-full"
-                            style={{ backgroundColor: primary }}
-                          />
-                          <span className="truncate font-mono">
-                            PRJ-{String(resolvedIdx + 1).padStart(2, '0')} //{' '}
-                            {proj.category || 'CASE STUDY'}
-                          </span>
-                        </span>
-                        <div className="flex shrink-0 items-center gap-1.5">
-                          {proj.docxUrl && (
-                            <span
-                              className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px]"
-                              style={{
-                                borderColor: borderCobalt,
-                                color: primary,
-                              }}
-                            >
-                              <FileText className="h-3 w-3" />
-                              DOCX
-                            </span>
-                          )}
-                          {proj.videoUrl && (
-                            <span
-                              className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px]"
-                              style={{
-                                borderColor: borderSubtle,
-                                color: text,
-                              }}
-                            >
-                              <PlayCircle className="h-3 w-3" />
-                              VIDEO
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Cover Image */}
-                      {coverUrl && (
-                        <div
-                          className="relative aspect-[16/10] w-full overflow-hidden border-b"
-                          style={{ borderColor: borderSubtle, backgroundColor: bg }}
-                        >
-                          <img
-                            src={coverUrl}
-                            alt={proj.title}
-                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                          />
-                          {editable && onRegenerateProjectImage && (
-                            <div className="absolute right-3 top-3 z-10 flex items-center gap-1.5">
-                              <button
-                                type="button"
-                                disabled={isGenerating}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  onRegenerateProjectImage(proj.id);
-                                }}
-                                className="inline-flex min-h-[32px] items-center gap-1 rounded-full border bg-slate-950/80 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md hover:bg-slate-900 disabled:opacity-60"
-                                style={{ borderColor: borderCobalt }}
-                              >
-                                <RefreshCw
-                                  className={`h-3 w-3 ${isGenerating ? 'animate-spin' : ''}`}
-                                />
-                                <span>{isGenerating ? 'Đang tạo...' : 'Tạo lại ảnh'}</span>
-                              </button>
-                              {onSwitchProjectImageSource && (
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    const nextMode =
-                                      proj.media?.[0]?.sourceType === 'ai-generated'
-                                        ? 'docx'
-                                        : 'ai';
-                                    onSwitchProjectImageSource(proj.id, nextMode);
-                                  }}
-                                  className="inline-flex min-h-[32px] items-center rounded-full border bg-slate-950/80 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md hover:bg-slate-900"
-                                  style={{ borderColor: borderSubtle }}
-                                >
-                                  Đổi nguồn
-                                </button>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      )}
-
-                      {/* Card Body & Interactive Trigger */}
                       <button
                         type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setModalState({
-                            projects: section.projects,
-                            index: resolvedIdx,
-                            navigationLoop: section.navigationLoop ?? true,
-                          });
-                        }}
-                        className="flex flex-1 flex-col justify-between gap-4 p-6 text-left"
-                      >
-                        <div className="space-y-2.5">
-                          <div className="flex items-start justify-between gap-3">
-                            <h3
-                              className="text-xl font-bold leading-snug sm:text-2xl"
-                              style={{ fontFamily: sectionHeadingFont }}
-                            >
-                              {proj.title}
-                            </h3>
-                            <ArrowUpRight
-                              className="mt-1 h-5 w-5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                              style={{ color: primary }}
-                            />
-                          </div>
-                          <p
-                            className="line-clamp-3 text-sm leading-relaxed"
-                            style={{ color: mutedText }}
-                          >
-                            {proj.summary}
-                          </p>
+                        className="absolute inset-0 z-0 cursor-pointer"
+                        aria-label={`Chọn bài ${resolvedIdx + 1}: ${proj.title}`}
+                        aria-pressed={isSelected}
+                        onClick={() => setSelectedProjectIndex(resolvedIdx)}
+                      />
+                      <div className="relative z-10 pointer-events-none flex items-center justify-between gap-2 border-b px-5 py-3 text-[11px] font-bold uppercase tracking-[0.18em]" style={{ borderColor: borderSubtle, backgroundColor: `color-mix(in srgb, ${primary} 8%, transparent)` }}>
+                        <span className="inline-flex min-w-0 items-center gap-2 truncate" style={{ color: primary }}>
+                          <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: primary }} />
+                          <span className="truncate font-mono">PRJ-{String(resolvedIdx + 1).padStart(2, '0')} // {proj.category || 'CASE STUDY'}</span>
+                        </span>
+                        <span className="font-mono tabular-nums" style={{ color: mutedText }}>{resolvedIdx + 1} / {section.projects.length}</span>
+                      </div>
+                      {coverUrl ? (
+                        <div className="pointer-events-none relative aspect-[16/10] w-full overflow-hidden border-b sm:aspect-[21/9]" style={{ borderColor: borderSubtle, backgroundColor: bg }}>
+                          <img src={coverUrl} alt={proj.title} className="h-full w-full object-cover" />
                         </div>
-
-                        <div className="space-y-3 pt-1">
-                          {proj.metrics.length > 0 && (
-                            <div className="grid grid-cols-2 gap-2">
-                              {proj.metrics.slice(0, 2).map((m, mIdx) => (
-                                <div
-                                  key={mIdx}
-                                  className="rounded-xl border px-3 py-2"
-                                  style={{
-                                    borderColor: borderSubtle,
-                                    backgroundColor: `color-mix(in srgb, ${bg} 60%, transparent)`,
-                                  }}
-                                >
-                                  <p
-                                    className="truncate text-[10px] font-bold uppercase tracking-wider"
-                                    style={{ color: mutedText }}
-                                  >
-                                    {m.label}
-                                  </p>
-                                  <p
-                                    className="truncate text-sm font-extrabold tabular-nums"
-                                    style={{ color: primary }}
-                                  >
-                                    {m.value}
-                                  </p>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-
-                          {proj.tags.length > 0 && (
-                            <div className="flex flex-wrap gap-1.5">
-                              {proj.tags.slice(0, 3).map((tag, tIdx) => (
-                                <span
-                                  key={`${tag}-${tIdx}`}
-                                  className="rounded-md border px-2.5 py-0.5 text-[11px] font-medium"
-                                  style={{
-                                    borderColor: borderSubtle,
-                                    color: mutedText,
-                                  }}
-                                >
-                                  #{tag.replace(/^#+/, '')}
-                                </span>
-                              ))}
-                            </div>
-                          )}
+                      ) : null}
+                      <div className="relative z-10 pointer-events-none grid flex-1 gap-8 p-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(240px,.65fr)] lg:items-center lg:p-10">
+                        <div className="min-w-0 space-y-4">
+                          <p className="font-mono text-xs font-bold uppercase tracking-[0.2em]" style={{ color: primary }}>BÀI TẬP {String(resolvedIdx + 1).padStart(2, '0')}</p>
+                          <h3 className="text-2xl font-bold leading-tight sm:text-4xl" style={{ fontFamily: sectionHeadingFont }}>{proj.title}</h3>
+                          <p className="max-w-3xl text-sm leading-relaxed sm:text-base" style={{ color: mutedText }}>{proj.summary || proj.assignmentBrief}</p>
+                          {proj.tags.length > 0 && <div className="flex flex-wrap gap-2">{proj.tags.map((tag, tagIndex) => <span key={`${tag}-${tagIndex}`} className="rounded-full border px-3 py-1 text-xs" style={{ borderColor: borderSubtle, color: mutedText }}>#{tag.replace(/^#+/, '')}</span>)}</div>}
                         </div>
-                      </button>
+                        <div className="grid grid-cols-2 gap-3">
+                          {proj.metrics.slice(0, 4).map((metric, metricIndex) => (
+                            <div key={`${metric.label}-${metricIndex}`} className="min-h-24 rounded-2xl border p-4" style={{ borderColor: borderSubtle, backgroundColor: `color-mix(in srgb, ${bg} 50%, transparent)` }}>
+                              <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: mutedText }}>{metric.label}</p>
+                              <p className="mt-2 text-sm font-bold leading-snug sm:text-base" style={{ color: primary }}>{metric.value}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                      {editable && onRegenerateProjectImage && coverUrl && (
+                        <button
+                          type="button"
+                          className="absolute right-4 top-16 z-20 pointer-events-auto inline-flex min-h-10 items-center gap-2 rounded-full border bg-slate-950/85 px-4 text-xs font-semibold text-white backdrop-blur-md"
+                          disabled={isGenerating}
+                          onClick={(event) => { event.stopPropagation(); onRegenerateProjectImage(proj.id); }}
+                          aria-label={`Tạo lại ảnh bài ${resolvedIdx + 1}`}
+                        >
+                          <RefreshCw className={`h-3.5 w-3.5 ${isGenerating ? 'animate-spin' : ''}`} />
+                          {isGenerating ? 'Đang tạo...' : 'Tạo lại ảnh'}
+                        </button>
+                      )}
                     </article>
                   );
                 })}
@@ -1675,7 +1574,7 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                     className="mt-2 text-3xl font-bold sm:text-5xl"
                     style={{ fontFamily: sectionHeadingFont }}
                   >
-                    {section.title || 'Kỹ năng chuyên môn'}
+                    {inlineEdit(section.title || '', (value) => updateSection(idx, { ...section, title: value }), 'tiêu đề kỹ năng', 'span', false, 'Kỹ năng chuyên môn')}
                   </h2>
                 </div>
                 <span
@@ -1771,7 +1670,7 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                   className="mt-2 text-3xl font-bold sm:text-5xl"
                   style={{ fontFamily: sectionHeadingFont }}
                 >
-                  {section.title || 'Kinh nghiệm'}
+                  {inlineEdit(section.title || '', (value) => updateSection(idx, { ...section, title: value }), 'tiêu đề kinh nghiệm', 'span', false, 'Kinh nghiệm')}
                 </h2>
               </div>
 
@@ -1856,7 +1755,7 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                   className="mt-2 text-3xl font-bold sm:text-5xl"
                   style={{ fontFamily: sectionHeadingFont }}
                 >
-                  {section.title || 'Học vấn'}
+                  {inlineEdit(section.title || '', (value) => updateSection(idx, { ...section, title: value }), 'tiêu đề học vấn', 'span', false, 'Học vấn')}
                 </h2>
               </div>
 
@@ -2106,14 +2005,14 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                       className="mt-2 text-3xl font-bold sm:text-4xl"
                       style={{ fontFamily: sectionHeadingFont }}
                     >
-                      {section.title || 'Liên hệ hợp tác'}
+                      {inlineEdit(section.title || '', (value) => updateSection(idx, { ...section, title: value }), 'tiêu đề liên hệ', 'span', false, 'Liên hệ hợp tác')}
                     </h2>
-                    {section.subtitle && (
+                    {(section.subtitle || editable) && (
                       <p
                         className="mt-2 text-sm leading-relaxed"
                         style={{ color: mutedText }}
                       >
-                        {section.subtitle}
+                        {inlineEdit(section.subtitle || '', (value) => updateSection(idx, { ...section, subtitle: value }), 'lời nhắn liên hệ', 'span', true, 'Lời nhắn liên hệ')}
                       </p>
                     )}
                   </div>

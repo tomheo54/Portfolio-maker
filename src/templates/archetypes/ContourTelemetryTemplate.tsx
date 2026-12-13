@@ -48,6 +48,8 @@ import { AssignmentDetailModal } from '@/templates/blocks/AssignmentDetailModal'
 import { getVisibleSkillCategories } from '@/templates/blocks/skills-visibility';
 import { getFontStack } from './archetypeStyles';
 import type { ArchetypeTemplateProps } from './TemplateShell';
+import { usePortfolioStore } from '@/store/usePortfolioStore';
+import { TemplateInlineEdit } from './TemplateInlineEdit';
 
 const SECTION_LABELS: Record<PortfolioSection['type'], string> = {
   hero: 'Mở đầu',
@@ -167,11 +169,19 @@ function SectionTitle({
   eyebrow,
   title,
   note,
+  editable = false,
+  onSave,
+  onActivate,
+  ariaLabel,
 }: {
   index: number;
   eyebrow: string;
   title: string;
   note?: string;
+  editable?: boolean;
+  onSave?: (value: string) => void;
+  onActivate?: () => void;
+  ariaLabel?: string;
 }) {
   return (
     <div className="ct-section-heading">
@@ -181,7 +191,11 @@ function SectionTitle({
           <span aria-hidden="true" className="ct-eyebrow-line" />
           <span>{eyebrow}</span>
         </p>
-        <h2>{title}</h2>
+        <h2>
+          {editable && onSave ? (
+            <TemplateInlineEdit value={title} editable ariaLabel={ariaLabel ?? 'Chỉnh sửa tiêu đề phần'} onActivate={onActivate} onSave={onSave} />
+          ) : title}
+        </h2>
       </div>
       {note ? <p className="ct-section-note">{note}</p> : null}
     </div>
@@ -253,6 +267,8 @@ function ContourTelemetryContent({
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
 
   const { theme, sections, profileOwner } = doc;
+  const updateSection = usePortfolioStore((state) => state.updateSection);
+  const updateProject = usePortfolioStore((state) => state.updateProject);
   const hero = sections.find((section): section is HeroSection => section.type === 'hero');
   const about = sections.find((section): section is AboutSection => section.type === 'about');
   const skills = sections.find((section): section is SkillsSection => section.type === 'skills');
@@ -287,6 +303,26 @@ function ContourTelemetryContent({
 
   const primaryHeroCta = hero?.ctaButtons?.[0];
   const projectsSectionIndex = projects ? sections.indexOf(projects) : -1;
+  const inlineEdit = (
+    value: string,
+    save: (nextValue: string) => void,
+    label: string,
+    sectionIndex: number,
+    as: React.ElementType = 'span',
+    multiline = false,
+    placeholder?: string,
+  ) => (
+    <TemplateInlineEdit
+      value={value}
+      editable={editable}
+      ariaLabel={`Chỉnh sửa ${label}`}
+      as={as}
+      multiline={multiline}
+      placeholder={placeholder}
+      onActivate={() => onSelectSection?.(sectionIndex)}
+      onSave={save}
+    />
+  );
 
   // Override rule: enforce ref-03 palette & Bricolage Grotesque + Onest
   const headingFont =
@@ -431,14 +467,6 @@ function ContourTelemetryContent({
     event.stopPropagation();
     onSelectSection?.(index);
   };
-
-  const nameWords = useMemo(() => {
-    const tokens = name.trim().split(/\s+/).filter(Boolean);
-    if (tokens.length <= 1) return [name];
-    if (tokens.length === 2) return tokens;
-    const splitAt = Math.ceil(tokens.length / 2);
-    return [tokens.slice(0, splitAt).join(' '), tokens.slice(splitAt).join(' ')];
-  }, [name]);
 
   const isLongHeroName = name.trim().length > 15;
   const heroMetaEntries = useMemo(() => {
@@ -2259,9 +2287,14 @@ function ContourTelemetryContent({
               className="ct-hero-copy"
               data-inverted={heroMediaLeft ? 'true' : 'false'}
             >
-              {hero?.headline?.trim() ? (
+              {hero?.headline?.trim() || editable ? (
                 <ContourReveal root={scrollContainer} immediate delay={0}>
-                  <p className="ct-hero-kicker">{hero.headline.trim()}</p>
+                  <p className="ct-hero-kicker">
+                    {inlineEdit(hero?.headline || '', (value) => {
+                      const heroIndex = sections.findIndex((item) => item.type === 'hero');
+                      if (hero && heroIndex >= 0) updateSection(heroIndex, { ...hero, headline: value });
+                    }, 'dòng giới thiệu', sections.findIndex((item) => item.type === 'hero'), 'span', false, 'Nhập dòng giới thiệu')}
+                  </p>
                 </ContourReveal>
               ) : null}
 
@@ -2269,22 +2302,10 @@ function ContourTelemetryContent({
                 className="ct-display ct-hero-name"
                 data-long-name={isLongHeroName ? 'true' : 'false'}
               >
-                {nameWords.map((line, lineIdx) => (
-                  <span key={`${line}-${lineIdx}`} className="block overflow-hidden">
-                    <m.span
-                      className="block"
-                      initial={reduceMotion ? false : { opacity: 0, y: 28 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{
-                        duration: reduceMotion ? 0 : 0.9,
-                        delay: reduceMotion ? 0 : lineIdx * 0.08,
-                        ease: CONTOUR_EASE,
-                      }}
-                    >
-                      {line}
-                    </m.span>
-                  </span>
-                ))}
+                {inlineEdit(name, (value) => {
+                  const heroIndex = sections.findIndex((item) => item.type === 'hero');
+                  if (hero && heroIndex >= 0) updateSection(heroIndex, { ...hero, fullName: value });
+                }, 'họ tên', sections.findIndex((item) => item.type === 'hero'), 'span', false, 'Họ và tên')}
               </h1>
 
               <ContourReveal root={scrollContainer} immediate delay={0.2}>
@@ -2376,7 +2397,12 @@ function ContourTelemetryContent({
                       <span aria-hidden="true" className="ct-beacon-dot" />
                       <span>Hiện tại</span>
                     </p>
-                    <p className="ct-hud-value">{role}</p>
+          <p className="ct-hud-value">
+            {inlineEdit(role, (value) => {
+              const heroIndex = sections.findIndex((item) => item.type === 'hero');
+              if (hero && heroIndex >= 0) updateSection(heroIndex, { ...hero, roleTitle: value });
+            }, 'vai trò', sections.findIndex((item) => item.type === 'hero'), 'span', false, 'Vai trò')}
+          </p>
                     <p className="ct-hud-detail">
                       {about?.contactInfo?.location || 'Hồ sơ học phần & thực hành'}
                     </p>
@@ -2573,6 +2599,10 @@ function ContourTelemetryContent({
                       index={index + 1}
                       eyebrow="Hồ sơ cá nhân"
                       title={title}
+                      editable={editable}
+                      ariaLabel="Chỉnh sửa tiêu đề giới thiệu"
+                      onActivate={() => onSelectSection?.(index)}
+                      onSave={(value) => updateSection(index, { ...section, title: value })}
                       note={
                         profileOwner?.portfolioObjective ||
                         'Giới thiệu định hướng học tập và mục tiêu phát triển cá nhân'
@@ -2625,11 +2655,21 @@ function ContourTelemetryContent({
                             <p className="ct-eyebrow">
                               <span>Thông tin & Định hướng</span>
                             </p>
-                            <h3 className="ct-about-title">{name}</h3>
-                            <p className="ct-about-subtitle">{role}</p>
+                            <h3 className="ct-about-title">
+                              {inlineEdit(name, (value) => {
+                                const heroIndex = sections.findIndex((item) => item.type === 'hero');
+                                if (hero && heroIndex >= 0) updateSection(heroIndex, { ...hero, fullName: value });
+                              }, 'họ tên', sections.findIndex((item) => item.type === 'about'), 'span', false, 'Họ và tên')}
+                            </h3>
+                            <p className="ct-about-subtitle">
+                              {inlineEdit(role, (value) => {
+                                const heroIndex = sections.findIndex((item) => item.type === 'hero');
+                                if (hero && heroIndex >= 0) updateSection(heroIndex, { ...hero, roleTitle: value });
+                              }, 'vai trò', sections.findIndex((item) => item.type === 'about'), 'span', false, 'Vai trò')}
+                            </p>
 
                             <p className="ct-body-copy">
-                              {section.biography || hero?.shortBio}
+                              {inlineEdit(section.biography || '', (value) => updateSection(index, { ...section, biography: value }), 'tiểu sử', index, 'span', true, 'Nhập tiểu sử')}
                             </p>
 
                             {profileOwner?.learningGoals ||
@@ -3000,6 +3040,10 @@ function ContourTelemetryContent({
                       index={index + 1}
                       eyebrow="Sản phẩm thực hành"
                       title={title}
+                      editable={editable}
+                      ariaLabel="Chỉnh sửa tiêu đề dự án"
+                      onActivate={() => onSelectSection?.(index)}
+                      onSave={(value) => updateSection(index, { ...section, title: value })}
                       note={
                         section.subtitle ||
                         'Danh mục bài tập, minh chứng quá trình thực hiện và sản phẩm hoàn thiện'
@@ -3092,9 +3136,11 @@ function ContourTelemetryContent({
                                     .filter(Boolean)
                                     .join(' · ')}
                                 </p>
-                                <h3>{project.title}</h3>
+                                <h3>
+                                  {inlineEdit(project.title, (value) => updateProject(project.id, { title: value }), 'tên dự án', projectsSectionIndex, 'span', false, 'Tên dự án')}
+                                </h3>
                                 <p className="ct-project-summary">
-                                  {project.summary || project.assignmentBrief}
+                                  {inlineEdit(project.summary || project.assignmentBrief || '', (value) => updateProject(project.id, { summary: value }), 'mô tả dự án', projectsSectionIndex, 'span', true, 'Mô tả dự án')}
                                 </p>
 
                                 {takeaways.length > 0 ? (
@@ -3239,14 +3285,10 @@ function ContourTelemetryContent({
                           <span>Kết nối</span>
                         </p>
                         <h2 className="ct-contact-title mt-3">
-                          {section.thankYouTitle ||
-                            section.thankYouMessage ||
-                            title}
+                          {inlineEdit(section.thankYouTitle || section.thankYouMessage || title, (value) => updateSection(index, { ...section, thankYouTitle: value }), 'lời kết', index, 'span', false, 'Lời kết')}
                         </h2>
                         <p className="ct-contact-copy">
-                          {section.thankYouSubtitle ||
-                            section.subtitle ||
-                            'Cảm ơn bạn đã xem qua hồ sơ học tập và các bài tập thực hành.'}
+                          {inlineEdit(section.thankYouSubtitle || section.subtitle || 'Cảm ơn bạn đã xem qua hồ sơ học tập và các bài tập thực hành.', (value) => updateSection(index, { ...section, thankYouSubtitle: value }), 'lời nhắn liên hệ', index, 'span', true, 'Nhập lời nhắn liên hệ')}
                         </p>
                       </div>
 

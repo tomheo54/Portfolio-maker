@@ -966,7 +966,7 @@ function buildSpecMarkdown(spec: ExtractedSpec): string {
   lines.push(`- Desktop frames (${spec.screenshots.allDesktop.length}, every 800px): ${spec.screenshots.allDesktop.join(", ")}`);
   lines.push(`- Desktop key frames: ${spec.screenshots.keyDesktop.join(", ")}`);
   lines.push(`- Mobile frames (${spec.screenshots.mobile.length}): ${spec.screenshots.mobile.join(", ")}`);
-  lines.push(`- Interaction crawler (when present): interaction-*-baseline.png and matching *-before.png / *-after.png; see interaction-data.json for scenario index.`);
+  lines.push(`- Interaction screenshots: open a before/after pair only when interaction-data.json records a real visual/state delta; cap visual interaction review at four relevant pairs per implementation pass.`);
 
   return lines.join("\n");
 }
@@ -1013,14 +1013,16 @@ function buildPrompts(
   }
 
   const keyImgs = spec.screenshots.keyDesktop;
-  const allVisualImgs = [...spec.screenshots.allDesktop, ...spec.screenshots.mobile];
-  const allVisualList = allVisualImgs.join(", ");
-  const interactionImages = "interaction-desktop-baseline.png, interaction-tablet-baseline.png, interaction-mobile-baseline.png, plus matching interaction-* before/after screenshots listed by scenario in interaction-data.json";
-  const turn1Imgs = allVisualList;
-  const turn2Imgs = allVisualList;
+  const mobileImgs = spec.screenshots.mobile;
+  const desktopReviewSet = keyImgs.slice(0, 5);
+  const turn1Imgs = [...desktopReviewSet.slice(0, 3), mobileImgs[0]].filter(Boolean);
+  const turn2Imgs = [...desktopReviewSet.slice(2, 5), mobileImgs[mobileImgs.length - 1]].filter(Boolean);
+  const fullReviewSet = [...desktopReviewSet, mobileImgs[0]].filter(Boolean);
+  const interactionImages = "interaction-data.json (chỉ mở cặp before/after khi scenario có changedStyles, visibleLayersAfter khác trước, mutation đáng kể hoặc animation mới; tối đa 4 cặp liên quan mỗi lượt)";
+  const imageReviewRule = `Bộ ảnh ưu tiên (${desktopReviewSet.length} desktop key frames + ${mobileImgs.length} mobile frames trong archive): chỉ xem ảnh được liệt kê ở từng nhiệm vụ; tối đa ${fullReviewSet.length} ảnh chính mỗi lượt. ${interactionImages}. Các view_*.png còn lại chỉ mở khi spec/motion-data cho thấy một trạng thái chưa rõ.`;
 
   const headerContext = [
-    `Đọc AGENTS.md, ${outDir}/spec.md và nếu có thì đọc thêm ${outDir}/interaction-data.json. Xem TOÀN BỘ các ảnh desktop/mobile được liệt kê trong prompt; sau đó xem baseline và các cặp before/after của interaction scenario liên quan (danh sách trong interaction-data.json), không chỉ xem 3 ảnh đại diện.`,
+    `${imageReviewRule} Đọc ${outDir}/spec.md và ${outDir}/motion-data.json trước; chỉ xem ảnh được liệt kê trong nhiệm vụ. Mở interaction-data.json và ảnh before/after có chọn lọc khi dữ liệu xác nhận state thay đổi; không xem các probe không có delta.`,
     `Dùng src/templates/archetypes/FolioFlowTemplate.tsx làm khuôn mẫu tích hợp duy nhất (props theo portfolio.schema.ts, theme.schema.ts, visual-primitives, AssignmentDetailModal, MotionPreferenceProvider, không làm gãy beta/templates/TempArchetypeBridge.tsx).`,
     ``,
     `### THÔNG SỐ ĐÃ BÓC TÁCH TỪ WEB MẪU (${spec.url}):`,
@@ -1039,7 +1041,7 @@ function buildPrompts(
     headerContext,
     ``,
     `### NHIỆM VỤ LƯỢT 1/2 — KHUNG CHROME + HERO + ABOUT + SKILLS:`,
-    `- **Toàn bộ ảnh cần xem ở lượt này (${allVisualImgs.length} ảnh desktop/mobile):** ${turn1Imgs}. Xem baseline: ${interactionImages}. Với interaction, dùng cặp before/after của các scenario liên quan theo interaction-data.json; không giới hạn ở 3 ảnh.`,
+    `- **Ảnh xem lượt 1 (${turn1Imgs.length} ảnh):** ${turn1Imgs.join(String.fromCharCode(44,32))} trong ${outDir}/. Đây là các ảnh đại diện cho hero, phần trên/giữa và mobile; không mở frame khác nếu spec không chỉ ra điểm chưa rõ.`,
     `- Đập đi xây lại \`src/templates/archetypes/${templateFile}\` cho phần nửa trên:`,
     `  1. Nạp/kiểm tra Google Fonts trong \`src/app/layout.tsx\` (có \`"vietnamese"\`).`,
     `  2. Dựng hệ thống màu/texture nền/grid và Chrome điều hướng (Navbar hoặc Corner Chrome đúng như Mục 4 của \`spec.md\`).`,
@@ -1050,7 +1052,7 @@ function buildPrompts(
   ].join("\n");
 
   const promptTurn2 = [
-    `Tiếp tục hoàn thiện LƯỢT 2/2 cho src/templates/archetypes/${templateFile} dựa trên ${outDir}/spec.md và ${outDir}/interaction-data.json. Xem TOÀN BỘ ${allVisualImgs.length} ảnh desktop/mobile: ${turn2Imgs}; đối chiếu baseline và cặp interaction before/after liên quan, không chỉ xem 3 ảnh.`,
+    `Tiếp tục LƯỢT 2/2 cho src/templates/archetypes/${templateFile}. Đọc ${outDir}/spec.md và motion-data.json; xem ${turn2Imgs.length} ảnh đại diện: ${turn2Imgs.join(", ")} (trong ${outDir}/). Chỉ mở tối đa 4 cặp interaction before/after nếu interaction-data.json có state delta liên quan tới Projects/Contact.`,
     ``,
     `### NHIỆM VỤ LƯỢT 2/2 — PROJECTS + EDUCATION + CONTACT + MOTION POLISH:`,
     `1. **Section Bài tập / Dự án (Projects):** Dựng đúng kiểu hiển thị của web mẫu (bảng mục lục, sân khấu sticky, hoặc gallery xen kẽ theo Mục 5 & 6 của \`spec.md\`), dùng \`MediaFrame\`, có bộ lọc mượt bằng \`motion/react\` (\`layoutId\`) nếu phù hợp, dựng đúng hiệu ứng hover ở Mục 7, click mở \`AssignmentDetailModal\`.`,
@@ -1064,7 +1066,7 @@ function buildPrompts(
     headerContext,
     ``,
     `### NHIỆM VỤ (BẢN GỘP 1 LƯỢT):`,
-    `- **Toàn bộ ảnh cần xem (${allVisualImgs.length} ảnh desktop/mobile):** ${allVisualList} (trong ${outDir}/). Xem thêm interaction baseline: ${interactionImages}; chọn các cặp before/after có hiệu ứng theo interaction-data.json.`,
+    `- **Ảnh tham chiếu (${fullReviewSet.length} ảnh tối đa):** ${fullReviewSet.join(String.fromCharCode(44,32))} trong ${outDir}/. Chỉ mở thêm tối đa 4 cặp interaction before/after nếu JSON xác nhận state delta quan trọng.`,
     `- Đập đi xây lại hoàn toàn \`src/templates/archetypes/${templateFile}\` từ đầu đến cuối (Chrome/Navbar -> Hero -> About -> Skills -> Projects + \`AssignmentDetailModal\` -> Education -> Contact), bám sát 95% \`${outDir}/spec.md\`.`,
     `- **Kiểm tra gọn nhẹ:** Chạy \`npm run typecheck\` và cập nhật bảng trạng thái ngắn gọn (<40 dòng) vào \`Rule/08_b_n_giao_c_ng_vi_c_cho_ai_handover.md\`. Không chạy chụp ảnh Playwright.`,
   ].join("\n");

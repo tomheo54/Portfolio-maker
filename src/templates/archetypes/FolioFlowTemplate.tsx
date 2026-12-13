@@ -601,8 +601,10 @@ export function FolioFlowTemplate({
         }
         .ff-hero-orbit-field::after { transform: rotate(62deg); }
         .ff-hero-orbit-copy { position: relative; z-index: 1; width: min(100% - 32px, 560px); text-align: center; }
-        .ff-hero-name { margin: 10px 0 0; font-size: clamp(36px, 5vw, 72px); font-weight: 600; }
-        .ff-hero-role { margin: 18px 0 0; font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+        .ff-hero-name { margin: 10px 0 0; font-size: clamp(28px, 4vw, 56px); font-weight: 600; line-height: 1; }
+        .ff-hero-role { display: block; width: 100%; max-width: 100%; margin: 18px auto 0; overflow: hidden; font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+        .ff-hero-role-track { display: inline-block; width: max-content; animation: ffRoleMarquee 14s ease-in-out infinite alternate; }
+        @keyframes ffRoleMarquee { from { transform: translateX(0); } to { transform: translateX(min(0px, calc(100% - 100cqi))); } }
         .ff-hero-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 28px; }
         .ff-hero-link { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; border-bottom: 1px solid currentColor; padding: 8px 0; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; transition: opacity .35s cubic-bezier(.22, 1, .36, 1), transform .35s cubic-bezier(.22, 1, .36, 1); }
         .ff-hero-link:hover { opacity: .7; transform: translateY(-2px); }
@@ -713,7 +715,7 @@ export function FolioFlowTemplate({
         }
         @media (prefers-reduced-motion: reduce) {
           .ff-spin, .ff-marquee, .ff-beat, .ff-hero-art,
-          .ff-hero-orbit-field::before, .ff-hero-orbit-field::after { animation: none !important; }
+          .ff-hero-orbit-field::before, .ff-hero-orbit-field::after, .ff-hero-role-track { animation: none !important; }
         }
         .ff-persistent-chrome { position: fixed; inset: 0; z-index: 40; overflow: visible; pointer-events: none; color: ${cream}; }
         .ff-persistent-chrome[data-ff-surface="cream"] { color: ${cobalt}; }
@@ -808,6 +810,8 @@ export function FolioFlowTemplate({
           bottom: 0;
           left: 0;
           z-index: 30;
+          display: flex;
+          align-items: center;
           height: 24px;
           overflow: hidden;
           pointer-events: none;
@@ -933,6 +937,7 @@ export function FolioFlowTemplate({
           text-align: left;
           transform-style: preserve-3d;
         }
+        .ff-project-stack-card[aria-hidden="true"] .ff-card-copy { visibility: hidden; }
         .ff-card-placeholder {
           display: flex;
           width: 100%;
@@ -1504,33 +1509,35 @@ export function FolioFlowTemplate({
               color: isOnCreamSurface ? cobalt : cream,
             }}
           >
-            <m.div
-              className="ff-marquee text-[10px] font-semibold uppercase tracking-[0.28em]"
-              data-testid="ff-marquee-track"
-              data-loop-groups="3"
-              data-sequences-per-group="3"
-              data-motion-state={motionStarted && !marqueePaused ? 'running' : 'paused'}
-              animate={motionStarted && !marqueePaused ? { x: '-33.333333%' } : { x: 0 }}
-              transition={
-                motionStarted && !marqueePaused
-                  ? { duration: 24, ease: 'linear', repeat: Infinity, repeatType: 'loop' }
-                  : { duration: 0 }
-              }
-            >
-              {[0, 1, 2].map((copy) => (
-                <div
-                  key={copy}
-                  className="ff-ticker-content"
-                  aria-hidden={copy === 0 ? undefined : 'true'}
-                >
-                  <span>{displayName}</span>
-                  <span>•</span>
-                  <span>{displayRole}</span>
-                  <span>•</span>
-                  <span>{projSec ? `${projSec.projects.length} DỰ ÁN TIÊU BIỂU` : 'FOLIO FLOW'}</span>
-                </div>
-              ))}
-            </m.div>
+            <MotionPreferenceProvider>
+              <m.div
+                className="ff-marquee text-[10px] font-semibold uppercase tracking-[0.28em]"
+                data-testid="ff-marquee-track"
+                data-loop-groups="3"
+                data-sequences-per-group="3"
+                data-motion-state={motionStarted && !marqueePaused ? 'running' : 'paused'}
+                animate={motionStarted && !marqueePaused ? { x: '-33.333333%' } : { x: 0 }}
+                transition={
+                  motionStarted && !marqueePaused
+                    ? { duration: 24, ease: 'linear', repeat: Infinity, repeatType: 'loop' }
+                    : { duration: 0 }
+                }
+              >
+                {[0, 1, 2].map((copy) => (
+                  <div
+                    key={copy}
+                    className="ff-ticker-content"
+                    aria-hidden={copy === 0 ? undefined : 'true'}
+                  >
+                    <span>{displayName}</span>
+                    <span>•</span>
+                    <span>{displayRole}</span>
+                    <span>•</span>
+                    <span>{projSec ? `${projSec.projects.length} DỰ ÁN TIÊU BIỂU` : 'FOLIO FLOW'}</span>
+                  </div>
+                ))}
+              </m.div>
+            </MotionPreferenceProvider>
           </div>
 
           <div className="ff-custom-scrollbar" data-testid="ff-custom-scrollbar" data-ff-surface={isOnCreamSurface ? 'cream' : 'cobalt'} aria-hidden="true">
@@ -1814,7 +1821,6 @@ export function FolioFlowTemplate({
 
                         <div className="ff-hero-orbit-field">
                           <div className="ff-hero-orbit-copy">
-                            <span className="ff-kicker">Định danh cốt lõi</span>
                             {inlineEdit(
                               section.fullName || displayName,
                               (value) => updateSection(idx, { ...section, fullName: value }),
@@ -1822,19 +1828,6 @@ export function FolioFlowTemplate({
                               'span',
                               false,
                               'Họ và tên',
-                            )}
-                            {inlineEdit(
-                              section.quickTags?.[0] || displayRole,
-                              (value) => updateSection(
-                                idx,
-                                section.quickTags.length
-                                  ? { ...section, quickTags: [value, ...section.quickTags.slice(1)] }
-                                  : { ...section, roleTitle: value },
-                              ),
-                              'ff-hero-role',
-                              'span',
-                              false,
-                              'Lĩnh vực chính',
                             )}
                           </div>
                         </div>
@@ -2617,19 +2610,6 @@ export function FolioFlowTemplate({
                         )}
 
                         <div className="mt-7 flex flex-wrap justify-center gap-3">
-                          {safeEmailHref && email && (
-                            <MotionPreferenceProvider>
-                              <m.a
-                                href={safeEmailHref}
-                                whileHover={{ scale: 1.03 }}
-                                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                                className="ff-contact-cta"
-                              >
-                                Bắt đầu trò chuyện
-                                <ArrowUpRight aria-hidden="true" size={15} strokeWidth={1.5} />
-                              </m.a>
-                            </MotionPreferenceProvider>
-                          )}
                           {socials.map((link, index) => {
                             const href = sanitizeHref(link.url);
                             if (!href) return null;

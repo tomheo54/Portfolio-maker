@@ -37,6 +37,8 @@ import {
 import { AssignmentDetailModal } from '@/templates/blocks/AssignmentDetailModal';
 import { getVisibleSkillCategories } from '@/templates/blocks/skills-visibility';
 import type { ArchetypeTemplateProps } from './TemplateShell';
+import { usePortfolioStore } from '@/store/usePortfolioStore';
+import { TemplateInlineEdit } from './TemplateInlineEdit';
 
 const palette = {
   ink: '#0B0908',
@@ -143,6 +145,8 @@ function StudioAtelierCanvas({
   const [scrollRoot, setScrollRoot] = useState<HTMLElement | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
+  const updateSection = usePortfolioStore((state) => state.updateSection);
+  const updateProject = usePortfolioStore((state) => state.updateProject);
   const { theme, sections, profileOwner } = doc;
 
   const heroSections = sections.filter(
@@ -367,12 +371,33 @@ function StudioAtelierCanvas({
   const selectEditableSection = (index: number) => {
     if (editable && index >= 0) onSelectSection?.(index);
   };
+  const inlineEdit = (
+    value: string,
+    save: (nextValue: string) => void,
+    label: string,
+    as: React.ElementType = 'span',
+    multiline = false,
+    placeholder?: string,
+    sectionIndex = sectionIndexFor('hero'),
+  ) => (
+    <TemplateInlineEdit
+      value={value}
+      editable={editable}
+      ariaLabel={`Chỉnh sửa ${label}`}
+      as={as}
+      multiline={multiline}
+      placeholder={placeholder}
+      onActivate={() => selectEditableSection(sectionIndex)}
+      onSave={save}
+    />
+  );
 
   const renderSectionHeading = (
     number: string,
     kanji: string,
     title: string,
     eyebrow: string,
+    sectionType: PortfolioSection['type'],
   ) => (
     <AtelierReveal className="at-section-heading mx-auto mb-9 w-full max-w-[1280px] px-6 sm:mb-12 md:px-12">
       <div className="flex items-end gap-4 border-b border-[#C9A456]/35 pb-5 sm:gap-6">
@@ -382,7 +407,13 @@ function StudioAtelierCanvas({
         <div className="min-w-0">
           <p className="at-meta text-[#C9A456]">{eyebrow}</p>
           <h2 className="at-heading mt-2 break-words text-3xl text-[#E8DFCC] sm:text-4xl">
-            {number} / {title}
+            {number} / {inlineEdit(title, (value) => {
+              const targetIndex = sectionIndexFor(sectionType);
+              const target = sections[targetIndex];
+              if (target && 'title' in target) {
+                updateSection(targetIndex, { ...target, title: value } as PortfolioSection);
+              }
+            }, `tiêu đề ${title.toLowerCase()}`, 'span', false, title, sectionIndexFor(sectionType))}
           </h2>
         </div>
         <span aria-hidden="true" className="ml-auto pb-1 text-xs text-[#C9A456]">
@@ -416,8 +447,9 @@ function StudioAtelierCanvas({
         data-section-type="education"
         data-section-index={sectionIndexFor('education')}
         className="at-section relative border-t border-[#E8DFCC]/[0.12] py-24 md:py-32"
+        onClick={() => selectEditableSection(sectionIndexFor('education'))}
       >
-        {renderSectionHeading('参', '旅路', 'Học vấn & Trải nghiệm', '03 / Hành trình')}
+        {renderSectionHeading('参', '旅路', 'Học vấn & Trải nghiệm', '03 / Hành trình', 'education')}
         <AtelierStagger className="mx-auto w-full max-w-[1280px] px-6 md:px-12">
           <div className="border-l border-[#C9A456]/35">
             {timeline.map((item, index) => {
@@ -447,10 +479,46 @@ function StudioAtelierCanvas({
                           {item.kind === 'education' ? 'HỌC VẤN' : 'TRẢI NGHIỆM'}
                         </p>
                         <h3 className="at-heading mt-1 break-words text-2xl text-[#E8DFCC] sm:text-3xl">
-                          {item.title}
+                          {item.kind === 'education'
+                            ? inlineEdit(item.title, (value) => {
+                                const source = sections[item.sourceIndex];
+                                if (source?.type === 'education') {
+                                  const items = [...source.items];
+                                  const current = items[item.itemIndex];
+                                  if (current) items[item.itemIndex] = { ...current, degree: value };
+                                  updateSection(item.sourceIndex, { ...source, items });
+                                }
+                              }, 'bằng cấp', 'span', false, 'Bằng cấp', item.sourceIndex)
+                            : inlineEdit(item.title, (value) => {
+                                const source = sections[item.sourceIndex];
+                                if (source?.type === 'experience') {
+                                  const items = [...source.items];
+                                  const current = items[item.itemIndex];
+                                  if (current) items[item.itemIndex] = { ...current, role: value };
+                                  updateSection(item.sourceIndex, { ...source, items });
+                                }
+                              }, 'vai trò', 'span', false, 'Vai trò', item.sourceIndex)}
                         </h3>
                         <p className="at-body mt-1 break-words text-base text-[#B9AD98]">
-                          {item.subtitle}
+                          {item.kind === 'education'
+                            ? inlineEdit(item.subtitle, (value) => {
+                                const source = sections[item.sourceIndex];
+                                if (source?.type === 'education') {
+                                  const items = [...source.items];
+                                  const current = items[item.itemIndex];
+                                  if (current) items[item.itemIndex] = { ...current, school: value };
+                                  updateSection(item.sourceIndex, { ...source, items });
+                                }
+                              }, 'trường học', 'span', false, 'Trường học', item.sourceIndex)
+                            : inlineEdit(item.subtitle, (value) => {
+                                const source = sections[item.sourceIndex];
+                                if (source?.type === 'experience') {
+                                  const items = [...source.items];
+                                  const current = items[item.itemIndex];
+                                  if (current) items[item.itemIndex] = { ...current, organization: value };
+                                  updateSection(item.sourceIndex, { ...source, items });
+                                }
+                              }, 'tổ chức', 'span', false, 'Tổ chức', item.sourceIndex)}
                         </p>
                         {item.description && (
                           <p className="at-body mt-3 max-w-3xl whitespace-pre-line text-sm leading-relaxed text-[#B9AD98] sm:text-base">
@@ -731,11 +799,17 @@ function StudioAtelierCanvas({
                   </div>
                   <AtelierReveal delay={0.08}>
                     <p className="at-heading mt-5 break-words text-2xl text-[#E8DFCC] sm:mt-7 sm:text-4xl">
-                      {displayName}
+                      {inlineEdit(displayName, (value) => {
+                        const heroIndex = sectionIndexFor('hero');
+                        const currentHero = sections[heroIndex];
+                        if (currentHero?.type === 'hero') {
+                          updateSection(heroIndex, { ...currentHero, fullName: value });
+                        }
+                      }, 'họ tên', 'span', false, 'Họ và tên', sectionIndexFor('hero'))}
                     </p>
-                    {heroSection.shortBio && (
+                    {(heroSection.shortBio || editable) && (
                       <p className="at-body mt-5 max-w-2xl whitespace-pre-line text-base leading-relaxed text-[#B9AD98] sm:text-lg">
-                        {heroSection.shortBio}
+                        {inlineEdit(heroSection.shortBio || '', (value) => updateSection(sectionIndexFor('hero'), { ...heroSection, shortBio: value }), 'mô tả ngắn', 'span', true, 'Nhập mô tả ngắn', sectionIndexFor('hero'))}
                       </p>
                     )}
                   </AtelierReveal>
@@ -815,7 +889,7 @@ function StudioAtelierCanvas({
           className="at-section relative border-t border-[#E8DFCC]/[0.12] py-24 md:py-32"
           onClick={() => selectEditableSection(sectionIndexFor('about'))}
         >
-          {renderSectionHeading('壱', '私', 'Giới thiệu', '01 / Hồ sơ sinh viên')}
+          {renderSectionHeading('壱', '私', 'Giới thiệu', '01 / Hồ sơ sinh viên', 'about')}
           <div className="mx-auto grid w-full max-w-[1280px] grid-cols-1 gap-10 px-6 md:px-12 lg:grid-cols-12 lg:gap-14">
             <div className="min-w-0 lg:col-span-5">
               <AtelierReveal>
@@ -866,7 +940,7 @@ function StudioAtelierCanvas({
                         index,
                         <AtelierReveal delay={0.05}>
                           <p className="at-body whitespace-pre-line text-lg leading-relaxed text-[#E8DFCC] sm:text-xl">
-                            {section.biography || biography}
+                            {inlineEdit(section.biography || '', (value) => updateSection(index, { ...section, biography: value }), 'nội dung giới thiệu', 'span', true, 'Nhập nội dung giới thiệu', index)}
                           </p>
                         </AtelierReveal>,
                       )
@@ -1032,7 +1106,7 @@ function StudioAtelierCanvas({
           className="at-section relative border-t border-[#E8DFCC]/[0.12] py-24 md:py-32"
           onClick={() => selectEditableSection(sectionIndexFor('skills'))}
         >
-          {renderSectionHeading('弐', '道具', 'Kỹ năng & Công cụ', '02 / Năng lực')}
+          {renderSectionHeading('弐', '道具', 'Kỹ năng & Công cụ', '02 / Năng lực', 'skills')}
           <div className="mx-auto w-full max-w-[1280px] px-6 md:px-12">
             {skillsSections.length ? (
               <AtelierStagger className="grid auto-rows-fr grid-cols-1 gap-x-8 md:grid-cols-2 xl:grid-cols-3">
@@ -1092,12 +1166,14 @@ function StudioAtelierCanvas({
           data-section-type="projects"
           data-section-index={sectionIndexFor('projects')}
           className="at-section relative border-t border-[#E8DFCC]/[0.12] py-24 md:py-32"
+          onClick={() => selectEditableSection(sectionIndexFor('projects'))}
         >
           {renderSectionHeading(
             '肆',
             '目次',
             'Bài tập thực hành',
             `04 / Mục lục · ${projectEntries.length} bài`,
+            'projects',
           )}
           {sections
             .map((section, index) =>
@@ -1105,10 +1181,10 @@ function StudioAtelierCanvas({
                 ? renderEditableSection(
                     section,
                     index,
-                    section.subtitle ? (
+                    section.subtitle || editable ? (
                       <AtelierReveal className="mx-auto mb-8 w-full max-w-[1280px] px-6 md:px-12">
                         <p className="at-body max-w-3xl text-base leading-relaxed text-[#B9AD98] sm:text-lg">
-                          {section.subtitle}
+                          {inlineEdit(section.subtitle || '', (value) => updateSection(index, { ...section, subtitle: value }), 'mô tả danh mục dự án', 'span', true, 'Mô tả dự án', index)}
                         </p>
                       </AtelierReveal>
                     ) : null,
@@ -1153,7 +1229,7 @@ function StudioAtelierCanvas({
                           )}
                         </span>
                         <span className="at-heading mt-2 block break-words text-xl text-[#E8DFCC] group-hover:text-[#ECD49A] sm:text-2xl lg:text-3xl">
-                          {project.title}
+                          {inlineEdit(project.title, (value) => updateProject(project.id, { title: value }), 'tên dự án', 'span', false, 'Tên dự án', entry.sectionIndex)}
                         </span>
                         {project.chapterTitle && (
                           <span className="at-meta mt-2 block break-words text-[#B9AD98]">
@@ -1161,9 +1237,9 @@ function StudioAtelierCanvas({
                             {project.exerciseNumber ? ` / ${project.exerciseNumber}` : ''}
                           </span>
                         )}
-                        {(project.summary || project.assignmentBrief) && (
+                        {(project.summary || project.assignmentBrief || editable) && (
                           <span className="at-body mt-2 line-clamp-2 block max-w-3xl break-words text-sm leading-relaxed text-[#B9AD98] sm:mt-3 sm:text-base">
-                            {project.summary || project.assignmentBrief}
+                            {inlineEdit(project.summary || project.assignmentBrief || '', (value) => updateProject(project.id, { summary: value }), 'mô tả dự án', 'span', true, 'Mô tả dự án', entry.sectionIndex)}
                           </span>
                         )}
                         <span className="at-meta mt-3 inline-flex items-center gap-2 text-[#C9A456]">
@@ -1226,11 +1302,11 @@ function StudioAtelierCanvas({
               <div>
                 <p className="at-meta text-[#C9A456]">縁 / Kết nối</p>
                 <h2 className="at-heading mt-3 break-words text-4xl text-[#E8DFCC] sm:text-6xl">
-                  Cảm ơn bạn đã ghé thăm.
+                  {contactSection ? inlineEdit('Cảm ơn bạn đã ghé thăm.', (value) => updateSection(sectionIndexFor('contact'), { ...contactSection, thankYouTitle: value }), 'lời kết', 'span', false, 'Cảm ơn bạn đã ghé thăm.', sectionIndexFor('contact')) : 'Cảm ơn bạn đã ghé thăm.'}
                 </h2>
-                {contactSection?.subtitle && (
+                {contactSection && (contactSection.subtitle || editable) && (
                   <p className="at-body mt-4 max-w-2xl text-base leading-relaxed text-[#B9AD98] sm:text-lg">
-                    {contactSection.subtitle}
+                    {inlineEdit(contactSection.subtitle || '', (value) => updateSection(sectionIndexFor('contact'), { ...contactSection, subtitle: value }), 'mô tả liên hệ', 'span', true, 'Lời nhắn liên hệ', sectionIndexFor('contact'))}
                   </p>
                 )}
               </div>
