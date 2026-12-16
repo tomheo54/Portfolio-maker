@@ -1,0 +1,190 @@
+{
+  "id": "canva-sample-03-minimal-chic",
+  "slug": "mau-portfolio-03",
+  "templateId": "contour-telemetry",
+  "imageGenerationConfig": {
+    "mode": "hybrid-auto",
+    "visualStyle": "minimal-photo"
+  },
+  "seo": {
+    "title": "NGUYỄN VĂN A | Digital Portfolio",
+    "description": "Portfolio tối giản thanh lịch - môn INF2501.",
+    "ogImage": "/presets/avatar-mau-04.svg"
+  },
+  "theme": {
+    "primaryColor": "#0E7490",
+    "secondaryColor": "#D97706",
+    "backgroundColor": "#EEF3F4",
+    "surfaceColor": "#FFFFFF",
+    "textColor": "#0B1026",
+    "headingFont": "Bricolage Grotesque",
+    "bodyFont": "Be Vietnam Pro",
+    "borderRadius": "sm",
+    "pageTransition": "smooth-scroll"
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "variant": "bento-intro",
+      "headline": "PORTFOLIO 2026",
+      "fullName": "NGUYỄN VĂN A",
+      "roleTitle": "EDUCATOR • GIÁO DỤC TIỂU HỌC",
+      "shortBio": "Chào mừng bạn đến với không gian học tập và nghiên cứu số. Nơi lưu giữ các kết quả thực hành và minh chứng năng lực thực tế.",
+      "avatar": {
+        "url": "/presets/avatar-mau-04.svg",
+        "sourceType": "user-uploaded",
+        "frameStyle": "rounded-rect",
+        "aspectRatio": "4/5"
+      },
+      "quickTags": [
+        "Tiểu học",
+        "Canva Pro",
+        "Tối giản",
+        "Google Workspace"
+      ],
+      "ctaButtons": [
+        {
+          "label": "Xem Hồ sơ Dự án",
+          "href": "#projects",
+          "style": "primary"
+        },
+        {
+          "label": "Liên hệ Trực tiếp",
+          "href": "#contact",
+          "style": "outline"
+        }
+      ],
+      "decorations": []
+    },
+    {
+      "type": "about",
+      "variant": "bento-facts",
+      "title": "Giới thiệu bản thân",
+      "biography": "Theo đuổi triết lý tối giản trong thiết kế và giảng dạy: thông tin rõ ràng, bố cục cân đối, mang lại trải nghiệm tiếp thu nhẹ nhàng và hiệu quả nhất.",
+      "highlights": [
+        {
+          "label": "Chuyên ngành",
+          "value": "GD Tiểu học"
+        },
+        {
+          "label": "Khu vực",
+          "value": "Việt Nam"
+        },
+        {
+          "label": "Kỹ năng số",
+          "value": "AI & Office 365"
+        }
+      ],
+      "contactInfo": {
+        "email": "nguyenvana@example.com",
+        "phone": "0000000000",
+        "location": "Việt Nam",
+        "socials": [
+          {
+            "platform": "Canva",
+            "url": "https://example.com/portfolio"
+          }
+        ]
+      }
+    },
+    {
+      "type": "skills",
+      "variant": "canva-visual-grid",
+      "title": "Bộ Công cụ Sư phạm Số",
+      "categories": [
+        {
+          "name": "Nền tảng & Ứng dụng",
+          "skills": [
+            {
+              "name": "AI Generator & LLMs",
+              "level": 90
+            },
+            {
+              "name": "Canva Pro Giáo dục",
+              "level": 96
+            },
+            {
+              "name": "Microsoft 365 & Google Workspace",
+              "level": 95
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "projects",
+      "variant": "case-study-cards",
+      "title": "Dự án Sư phạm",
+      "subtitle": "Các bài tập thực hành ứng dụng công nghệ môn INF2501",
+      "detailViewMode": "dedicated-route",
+      "navigationLoop": true,
+      "projects": [
+        {
+          "id": "nm-proj-1",
+          "slug": "ung-dung-ai-tieu-hoc",
+          "title": "Học liệu Số Trực quan cho Học sinh Lớp 1-2",
+          "category": "Học liệu Sư phạm",
+          "summary": "Thiết kế chuỗi thẻ từ vựng minh họa bằng hình ảnh sinh động giúp học sinh tiếp thu từ ngữ nhanh chóng.",
+          "keyTakeaways": [
+            "Hình ảnh rõ ràng, màu sắc hài hòa kích thích trí tò mò của trẻ",
+            "Đơn giản hóa câu chữ giúp tối ưu hiệu quả tiếp nhận"
+          ],
+          "metrics": [
+            {
+              "label": "Bộ thẻ từ",
+              "value": "50 thẻ"
+            },
+            {
+              "label": "Tỉ lệ hiểu bài",
+              "value": "95%"
+            }
+          ],
+          "media": [
+            {
+              "id": "nm-m-1",
+              "url": "/presets/assignment-cards.svg",
+              "caption": "Bộ thẻ học số hóa tối giản với tông màu xanh marine",
+              "sourceType": "user-uploaded"
+            }
+          ],
+          "suggestedAiImagePrompt": "Minimalist Swiss grid educational cards, deep marine blue and warm buttercream custard background",
+          "preferredImageStyle": "minimal-photo",
+          "links": [],
+          "tags": [
+            "Học liệu số",
+            "Tiểu học",
+            "Canva",
+            "INF2501"
+          ],
+          "chapterTitle": "Chương 3: Trí tuệ Nhân tạo trong Soạn giảng",
+          "exerciseNumber": "Bài tập 2",
+          "productType": "image"
+        }
+      ]
+    },
+    {
+      "type": "contact",
+      "title": "Liên hệ",
+      "subtitle": "0000000000 • nguyenvana@example.com • Việt Nam",
+      "thankYouMessage": "CẢM ƠN QUÝ THẦY CÔ ĐÃ THEO DÕI!",
+      "showContactForm": true,
+      "courseInfo": {
+        "courseCode": "INF2501",
+        "courseName": "Nhập môn Công nghệ số và ứng dụng trí tuệ nhân tạo",
+        "institution": "Trường Đại học Mẫu",
+        "studentName": "Họ và Tên"
+      }
+    }
+  ],
+  "profileOwner": {
+    "fullName": "Họ và Tên",
+    "roleTitle": "Giáo dục Tiểu học & Sư phạm Số",
+    "avatarUrl": "/presets/avatar-mau-04.svg",
+    "avatarSourceType": "user-uploaded",
+    "frameStyle": "rounded-rect",
+    "aspectRatio": "4/5",
+    "bioSnippet": "Giáo dục tiểu học – Nuôi dưỡng tiềm năng thế hệ mầm non bằng sự chuẩn mực, yêu thương và công nghệ hiện đại.",
+    "learningGoals": "Vận dụng công nghệ số và AI để đơn giản hóa tài liệu sư phạm, tăng tính trực quan cho học sinh nhỏ tuổi.",
+    "portfolioObjective": "Tổng kết toàn diện năng lực số và phương pháp làm việc có tổ chức môn INF2501."
+  }
+}

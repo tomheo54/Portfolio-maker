@@ -1,0 +1,357 @@
+{
+  "id": "canva-sample-01-warm-editorial",
+  "slug": "mau-portfolio-01",
+  "templateId": "kinetic-gallery",
+  "imageGenerationConfig": {
+    "mode": "hybrid-auto",
+    "visualStyle": "editorial-illustration"
+  },
+  "seo": {
+    "title": "Họ và Tên | Digital Portfolio",
+    "description": "Hồ sơ học tập và sản phẩm số môn INF2501.",
+    "ogImage": "/presets/avatar-mau-02.svg"
+  },
+  "theme": {
+    "primaryColor": "#E84E27",
+    "secondaryColor": "#C8A24B",
+    "backgroundColor": "#F4F1EA",
+    "surfaceColor": "#FAF8F3",
+    "textColor": "#141413",
+    "headingFont": "Playfair Display",
+    "bodyFont": "Be Vietnam Pro",
+    "borderRadius": "none",
+    "pageTransition": "smooth-scroll"
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "variant": "editorial-asymmetric",
+      "headline": "Digital Portfolio",
+      "fullName": "Họ và Tên",
+      "roleTitle": "Sư phạm Ngữ văn & Giáo dục Khai phóng • Trường Đại học Mẫu",
+      "shortBio": "Xin chào! Mình đam mê học hỏi, sáng tạo và luôn mong muốn vận dụng công nghệ số vào thực tiễn.",
+      "avatar": {
+        "url": "/presets/avatar-mau-02.svg",
+        "sourceType": "user-uploaded",
+        "frameStyle": "arch-window",
+        "aspectRatio": "3/4"
+      },
+      "quickTags": [
+        "Đi bộ",
+        "Nghe nhạc",
+        "Đọc sách",
+        "Viết prompt AI"
+      ],
+      "ctaButtons": [
+        {
+          "label": "Khám phá Dự án",
+          "href": "#projects",
+          "style": "primary"
+        },
+        {
+          "label": "Liên hệ",
+          "href": "#contact",
+          "style": "outline"
+        }
+      ],
+      "decorations": [
+        {
+          "id": "dec-tt-1",
+          "type": "floating-tag",
+          "label": "LET’S WORK TOGETHER !",
+          "position": {
+            "top": "8%",
+            "right": "6%",
+            "rotate": 3,
+            "zIndex": 3
+          }
+        },
+        {
+          "id": "dec-tt-2",
+          "type": "badge",
+          "label": "✦ NGUYEN VAN A 2026",
+          "position": {
+            "left": "5%",
+            "bottom": "10%",
+            "rotate": -2,
+            "zIndex": 3
+          }
+        }
+      ]
+    },
+    {
+      "type": "about",
+      "variant": "editorial-poster",
+      "title": "Về bản thân",
+      "biography": "Mình tin rằng việc kết hợp giữa vẻ đẹp sâu sắc của văn học truyền thống với sức mạnh tính toán của AI sẽ tạo ra một môi trường học tập gợi mở, giàu cảm xúc và truyền cảm hứng bất tận cho học sinh thế hệ mới.",
+      "highlights": [
+        {
+          "label": "Học phần",
+          "value": "INF2501"
+        },
+        {
+          "label": "Điểm chuyên cần",
+          "value": "10.0"
+        },
+        {
+          "label": "Dự án hoàn thành",
+          "value": "6/6"
+        },
+        {
+          "label": "Mức đánh giá",
+          "value": "Xuất sắc"
+        }
+      ],
+      "contactInfo": {
+        "email": "nguyenvana@example.com",
+        "phone": "0000000000",
+        "location": "Việt Nam",
+        "website": "https://example.com/portfolio",
+        "socials": [
+          {
+            "platform": "Canva",
+            "url": "https://example.com/portfolio"
+          },
+          {
+            "platform": "LinkedIn",
+            "url": "https://linkedin.com"
+          }
+        ]
+      },
+      "learningGoals": "Hoàn thiện kỹ năng phân tích dữ liệu giáo dục và sử dụng thành thạo các mô hình ngôn ngữ lớn để hỗ trợ soạn giảng.",
+      "portfolioObjective": "Minh chứng rõ ràng cho tiến trình học tập liên tục, sáng tạo và tuân thủ liêm chính học thuật."
+    },
+    {
+      "type": "skills",
+      "variant": "category-cards",
+      "title": "Kỹ năng & Năng lực số",
+      "categories": [
+        {
+          "name": "Năng lực AI Sư phạm",
+          "skills": [
+            {
+              "name": "Prompt Engineering (C-R-E-A-T-E Framework)",
+              "level": 95
+            },
+            {
+              "name": "Khai thác LLM (ChatGPT-4o, Claude 3.5, Gemini)",
+              "level": 92
+            },
+            {
+              "name": "So sánh & Đánh giá Chất lượng Output AI",
+              "level": 90
+            }
+          ]
+        },
+        {
+          "name": "Công nghệ & Phương tiện Số",
+          "skills": [
+            {
+              "name": "Quản trị Tệp & Thư mục Chuẩn",
+              "level": 96
+            },
+            {
+              "name": "Tra cứu Học thuật Google Scholar & Trích dẫn APA",
+              "level": 94
+            },
+            {
+              "name": "Thiết kế Trực quan Canva Education",
+              "level": 98
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "projects",
+      "variant": "staggered-cards",
+      "title": "Dự án & Bài tập Thực hành",
+      "subtitle": "Hệ thống bài tập môn INF2501 đạt chuẩn Rubric Xuất Sắc",
+      "detailViewMode": "dedicated-route",
+      "navigationLoop": true,
+      "projects": [
+        {
+          "id": "tt-proj-1",
+          "slug": "quan-tri-tep-hoc-thuat",
+          "title": "01. Làm chủ File Explorer & Tìm kiếm Học thuật",
+          "category": "Quản trị Số & Học liệu",
+          "assignmentBrief": "Tổ chức cây thư mục môn học, tìm kiếm tài liệu học thuật theo từ khóa khoanh vùng và lập ma trận trích dẫn APA.",
+          "summary": "Xây dựng hệ thống phân loại tệp khoa học 3 tầng, thu thập 5 bài báo khoa học giáo dục và chuẩn hóa danh mục tài liệu tham khảo.",
+          "keyTakeaways": [
+            "Khoanh vùng từ khóa chính xác giúp tăng 70% độ chính xác kết quả",
+            "Quy ước đặt tên tệp chuẩn [Nam_Mon_ChuDe_Ver] tránh thất lạc",
+            "Trích dẫn APA tự động bằng Google Scholar tiết kiệm thời gian"
+          ],
+          "metrics": [
+            {
+              "label": "Tài liệu chuẩn hóa",
+              "value": "5 bài báo"
+            },
+            {
+              "label": "Cấp thư mục",
+              "value": "3 tầng"
+            },
+            {
+              "label": "Độ chính xác APA",
+              "value": "100%"
+            }
+          ],
+          "media": [
+            {
+              "id": "tt-m-1",
+              "url": "/presets/assignment-research.svg",
+              "caption": "Sơ đồ cây thư mục học phần và bảng trích dẫn học thuật APA",
+              "sourceType": "user-uploaded"
+            }
+          ],
+          "suggestedAiImagePrompt": "Minimalist academic folder tree organization, warm linen paper aesthetic, pastel illustration",
+          "preferredImageStyle": "editorial-illustration",
+          "links": [],
+          "tags": [
+            "File Explorer",
+            "Google Scholar",
+            "APA Trích dẫn",
+            "INF2501"
+          ],
+          "chapterTitle": "Chương 1: Không gian Làm việc Số & Quản trị Tệp",
+          "exerciseNumber": "Bài tập 1 (mục 1.2)",
+          "academicIntegrityNote": "Tự thực hiện cấu trúc cây thư mục 3 cấp, tra cứu 5 nguồn Google Scholar có trích dẫn APA chuẩn xác.",
+          "productType": "folder-tree"
+        },
+        {
+          "id": "tt-proj-2",
+          "slug": "thiet-ke-prompt-ai-su-pham",
+          "title": "02. Kỹ thuật Viết Prompt AI Đa tầng cho Giảng dạy",
+          "category": "Trí tuệ Nhân tạo",
+          "summary": "Áp dụng khung C-R-E-A-T-E để nâng cấp prompt thô thành prompt sư phạm chuyên sâu, kiểm chứng tính chính xác nội dung.",
+          "keyTakeaways": [
+            "Cung cấp ngữ cảnh Role và Task cụ thể cải thiện rõ rệt chất lượng",
+            "Kiểm tra chéo fact-checking với sách giáo khoa để tránh ảo giác AI"
+          ],
+          "metrics": [
+            {
+              "label": "Mức tăng độ sâu",
+              "value": "+85%"
+            },
+            {
+              "label": "Mô hình kiểm chứng",
+              "value": "2 LLMs"
+            }
+          ],
+          "media": [
+            {
+              "id": "tt-m-2",
+              "url": "/presets/assignment-prompt.svg",
+              "caption": "Bảng đối sánh Prompt Thô vs Prompt Tối ưu hóa",
+              "sourceType": "user-uploaded"
+            }
+          ],
+          "suggestedAiImagePrompt": "Editorial comparison chart between raw and enhanced prompts, slate blue and cream sand aesthetic",
+          "preferredImageStyle": "editorial-illustration",
+          "links": [],
+          "tags": [
+            "Prompt Engineering",
+            "Role-Task-Context",
+            "Claude 3.5",
+            "ChatGPT"
+          ],
+          "chapterTitle": "Chương 3: Kỹ thuật Viết Prompt & Khai thác LLM",
+          "exerciseNumber": "Bài tập 2 (mục 3.4)",
+          "academicIntegrityNote": "Thử nghiệm so sánh prompt trên cả 2 mô hình ChatGPT-4o và Claude 3.5 Sonnet, có bảng đối sánh rõ ràng.",
+          "promptComparison": {
+            "initialPrompt": "Hãy viết giáo án phân tích bài thơ Sóng của Xuân Quỳnh.",
+            "improvedPrompt": "Đóng vai trò là chuyên gia giáo dục Ngữ văn THPT, hãy thiết kế kế hoạch bài dạy 45 phút cho tác phẩm \"Sóng\" theo công văn 5512, tích hợp hoạt động ứng dụng AI hỗ trợ học sinh cảm thụ hình tượng sóng và em.",
+            "aiOutput": "Kế hoạch bài dạy chi tiết với mục tiêu năng lực, chuỗi hoạt động 4 bước và phiếu học tập tích hợp công nghệ."
+          },
+          "productType": "prompt-comparison"
+        },
+        {
+          "id": "tt-proj-3",
+          "slug": "quy-tac-ai-co-trach-nhiem",
+          "title": "03. Xây dựng Bản Quy tắc Ứng xử AI có Trách nhiệm",
+          "category": "Đạo đức & Liêm chính",
+          "summary": "Xây dựng 5 nguyên tắc vàng khi ứng dụng AI trong học tập và nghiên cứu: Minh bạch, Tôn trọng bản quyền, Kiểm chứng đa nguồn.",
+          "keyTakeaways": [
+            "Luôn khai báo công cụ AI đã sử dụng và mục đích hỗ trợ",
+            "Không nộp trực tiếp nội dung do AI tạo ra mà thiếu sự biên tập"
+          ],
+          "metrics": [
+            {
+              "label": "Nguyên tắc cốt lõi",
+              "value": "5 điều"
+            },
+            {
+              "label": "Độ minh bạch",
+              "value": "100%"
+            }
+          ],
+          "media": [
+            {
+              "id": "tt-m-3",
+              "url": "/presets/assignment-ethics.svg",
+              "caption": "Poster 5 nguyên tắc vàng liêm chính học thuật trong kỷ nguyên AI",
+              "sourceType": "user-uploaded"
+            }
+          ],
+          "suggestedAiImagePrompt": "Academic integrity poster with parchment paper and slate accents, elegant typographic rules",
+          "preferredImageStyle": "editorial-illustration",
+          "links": [],
+          "tags": [
+            "Đạo đức AI",
+            "Liêm chính học thuật",
+            "UNESCO",
+            "INF2501"
+          ],
+          "chapterTitle": "Chương 2: Đạo đức AI & Trách nhiệm Số trong Giáo dục",
+          "exerciseNumber": "Bài tập 3 (mục 2.3)",
+          "academicIntegrityNote": "Sản phẩm tự soạn thảo dựa trên khung UNESCO và chuẩn mực liêm chính học thuật.",
+          "productType": "responsible-ai-rules"
+        }
+      ]
+    },
+    {
+      "type": "contact",
+      "variant": "full-banner",
+      "title": "Lời kết & Khai báo Liêm chính",
+      "subtitle": "Cảm ơn Thầy Cô và các bạn đã dành thời gian theo dõi Digital Portfolio!",
+      "thankYouMessage": "L E T ’ S   W O R K   T O G E T H E R   !",
+      "showContactForm": true,
+      "courseInfo": {
+        "courseCode": "INF2501",
+        "courseName": "Nhập môn Công nghệ số và ứng dụng trí tuệ nhân tạo",
+        "institution": "Trường Đại học Mẫu",
+        "studentClass": "Lớp Mẫu - Sư phạm Ngữ văn",
+        "studentId": "SV-MAU-001",
+        "studentName": "Họ và Tên"
+      },
+      "aiToolsDeclaration": [
+        {
+          "toolName": "ChatGPT-4o",
+          "purpose": "Gợi ý ý tưởng kế hoạch bài dạy và cấu trúc khung đề mục",
+          "academicIntegrityDeclaration": "Mọi nội dung đều được đối chiếu sách giáo khoa và viết lại hoàn toàn theo ngôn phong sư phạm."
+        },
+        {
+          "toolName": "Canva Pro",
+          "purpose": "Thiết kế slide báo cáo và định dạng các infographic minh họa",
+          "academicIntegrityDeclaration": "Sử dụng tài nguyên đồ họa bản quyền giáo dục hợp pháp."
+        }
+      ],
+      "personalReflection": {
+        "experienceAndFeeling": "Học phần INF2501 đã mở ra cho em một chân trời mới về việc làm chủ công nghệ thay vì e ngại bị AI thay thế.",
+        "knowledgeAndSkills": "Em đã nắm vững quy trình kiểm chứng thông tin, thiết kế prompt đa bước và xây dựng portfolio học tập số chuẩn hóa.",
+        "keyTakeawaysAndChallenges": "Thách thức lớn nhất là duy trì liêm chính học thuật và bảo tồn bản sắc cá nhân trong từng sản phẩm sáng tạo."
+      }
+    }
+  ],
+  "profileOwner": {
+    "fullName": "Họ và Tên",
+    "roleTitle": "Sư phạm Ngữ văn & Giáo dục Khai phóng",
+    "avatarUrl": "/presets/avatar-mau-02.svg",
+    "avatarSourceType": "user-uploaded",
+    "frameStyle": "arch-window",
+    "aspectRatio": "3/4",
+    "bioSnippet": "Xin chào! Mình đam mê học hỏi, sáng tạo và luôn mong muốn vận dụng công nghệ số vào thực tiễn.",
+    "learningGoals": "Làm chủ công nghệ số, xây dựng hệ thống học liệu mở và vận dụng AI có trách nhiệm vào giảng dạy văn học.",
+    "portfolioObjective": "Hệ thống hóa toàn bộ các bài tập thực hành, minh chứng năng lực và tiến trình học phần INF2501 đạt chuẩn xuất sắc."
+  }
+}

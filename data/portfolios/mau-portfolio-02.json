@@ -1,0 +1,232 @@
+{
+  "id": "canva-sample-02-creative-bold",
+  "slug": "mau-portfolio-02",
+  "templateId": "cyber-lanyard",
+  "imageGenerationConfig": {
+    "mode": "hybrid-auto",
+    "visualStyle": "canva-pastel-graphic"
+  },
+  "seo": {
+    "title": "Họ và Tên | Digital Portfolio",
+    "description": "Portfolio sáng tạo - môn INF2501.",
+    "ogImage": "/presets/avatar-mau-03.svg"
+  },
+  "theme": {
+    "primaryColor": "#69A5FF",
+    "secondaryColor": "#2563EB",
+    "backgroundColor": "#03060C",
+    "surfaceColor": "#0B1222",
+    "textColor": "#F3F7FF",
+    "headingFont": "Plus Jakarta Sans",
+    "bodyFont": "Be Vietnam Pro",
+    "borderRadius": "lg",
+    "pageTransition": "fade"
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "variant": "split-modern",
+      "headline": "Creative Portfolio",
+      "fullName": "Họ và Tên",
+      "roleTitle": "Educator & Creative Designer • Khoa học Giáo dục",
+      "shortBio": "Xin chào, tôi là Quyên – ngành Khoa học giáo dục. Ghi lại hành trình đổi mới công nghệ đào tạo và xây dựng sản phẩm học tập số mang đậm dấu ấn cá nhân.",
+      "avatar": {
+        "url": "/presets/avatar-mau-03.svg",
+        "sourceType": "user-uploaded",
+        "frameStyle": "polaroid",
+        "aspectRatio": "3/4"
+      },
+      "quickTags": [
+        "Canva",
+        "AI Design",
+        "Khoa học GD",
+        "Đổi mới"
+      ],
+      "ctaButtons": [
+        {
+          "label": "Dự án Sáng tạo",
+          "href": "#projects",
+          "style": "primary"
+        },
+        {
+          "label": "Thông tin Liên hệ",
+          "href": "#contact",
+          "style": "secondary"
+        }
+      ],
+      "decorations": [
+        {
+          "id": "dec-hq-1",
+          "type": "sticker",
+          "label": ">>> QUYEN HERE !!! >>>",
+          "position": {
+            "top": "6%",
+            "left": "4%",
+            "rotate": -3,
+            "zIndex": 4
+          }
+        },
+        {
+          "id": "dec-hq-2",
+          "type": "badge",
+          "label": "2 0 2 6  EDUCATOR",
+          "position": {
+            "right": "5%",
+            "bottom": "12%",
+            "rotate": 2,
+            "zIndex": 3
+          }
+        }
+      ]
+    },
+    {
+      "type": "about",
+      "variant": "profile-dashboard",
+      "title": "About Me",
+      "biography": "Với nền tảng khoa học giáo dục vững chắc kết hợp cùng kỹ năng thiết kế trực quan, mình tin rằng mỗi sản phẩm học tập số phải là một tác phẩm nghệ thuật truyền cảm hứng.",
+      "highlights": [
+        {
+          "label": "Chuyên ngành",
+          "value": "Khoa học GD"
+        },
+        {
+          "label": "Sản phẩm đa phương tiện",
+          "value": "8 sản phẩm"
+        },
+        {
+          "label": "Công cụ thành thạo",
+          "value": "Canva, PPT, AI"
+        }
+      ],
+      "contactInfo": {
+        "email": "nguyenvana@example.com",
+        "phone": "0000000000",
+        "location": "Việt Nam",
+        "socials": [
+          {
+            "platform": "Canva",
+            "url": "https://example.com/portfolio"
+          }
+        ]
+      },
+      "learningGoals": "Thành thạo quy trình sáng tạo số từ lên ý tưởng, tinh chỉnh prompt đến sản xuất sản phẩm hoàn chỉnh.",
+      "portfolioObjective": "Trình bày minh chứng đánh giá học phần INF2501 theo thang điểm xuất sắc có thưởng."
+    },
+    {
+      "type": "skills",
+      "variant": "icon-badges",
+      "title": "Công cụ & Kỹ năng Nổi bật",
+      "categories": [
+        {
+          "name": "Bộ công cụ Sáng tạo",
+          "skills": [
+            {
+              "name": "Canva Pro & Magic Studio",
+              "level": 98
+            },
+            {
+              "name": "Microsoft PowerPoint & Word Nâng cao",
+              "level": 95
+            },
+            {
+              "name": "Midjourney & Stable Diffusion",
+              "level": 88
+            }
+          ]
+        },
+        {
+          "name": "Năng lực Sư phạm Số",
+          "skills": [
+            {
+              "name": "Thiết kế Trải nghiệm Học tập (LX Design)",
+              "level": 90
+            },
+            {
+              "name": "Soạn giảng Tương tác Số",
+              "level": 94
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "projects",
+      "variant": "grid",
+      "title": "Dự án Tiêu biểu",
+      "subtitle": "Các bài tập ứng dụng AI và công nghệ giáo dục sáng tạo",
+      "detailViewMode": "dedicated-route",
+      "navigationLoop": true,
+      "projects": [
+        {
+          "id": "hq-proj-1",
+          "slug": "moi-truong-hoc-tap-so",
+          "title": "01. Xây dựng Môi trường Học tập Số Tương tác",
+          "category": "Thiết kế Bài giảng",
+          "summary": "Bộ slide bài giảng trực quan hóa kiến thức tâm lý học lứa tuổi với phong cách thiết kế màu pastel trang nhã.",
+          "keyTakeaways": [
+            "Màu sắc và khoảng trắng quyết định khả năng ghi nhớ của người học",
+            "Sử dụng sticker và ribbon tăng mức độ tập trung"
+          ],
+          "metrics": [
+            {
+              "label": "Slide tương tác",
+              "value": "24 trang"
+            },
+            {
+              "label": "Đánh giá người học",
+              "value": "98% hài lòng"
+            }
+          ],
+          "media": [
+            {
+              "id": "hq-m-1",
+              "url": "/presets/assignment-creative.svg",
+              "caption": "Giao diện khóa học trực tuyến màu sắc ấm áp",
+              "sourceType": "user-uploaded"
+            }
+          ],
+          "suggestedAiImagePrompt": "Creative bold education slide with dusty rose and Prussian blue accents, playful badges",
+          "preferredImageStyle": "canva-pastel-graphic",
+          "links": [],
+          "tags": [
+            "Canva",
+            "PowerPoint",
+            "LX Design",
+            "INF2501"
+          ],
+          "chapterTitle": "Chương 4: Nền tảng Đào tạo Trực tuyến",
+          "exerciseNumber": "Bài tập 1 (mục 4.2)",
+          "academicIntegrityNote": "Tự thiết kế toàn bộ đồ họa trên Canva, nội dung bài học tự biên soạn.",
+          "productType": "image"
+        }
+      ]
+    },
+    {
+      "type": "contact",
+      "variant": "split-form",
+      "title": "Kết nối & Hợp tác",
+      "subtitle": "Cảm ơn Thầy Cô và các bạn đã xem hồ sơ năng lực số!",
+      "thankYouMessage": "LET’S WORK TOGETHER !",
+      "showContactForm": true,
+      "courseInfo": {
+        "courseCode": "INF2501",
+        "courseName": "Nhập môn Công nghệ số và ứng dụng trí tuệ nhân tạo",
+        "institution": "Trường Đại học Mẫu",
+        "studentClass": "Lớp Mẫu - Khoa học Giáo dục",
+        "studentId": "SV-MAU-002",
+        "studentName": "Họ và Tên"
+      }
+    }
+  ],
+  "profileOwner": {
+    "fullName": "Họ và Tên",
+    "roleTitle": "Khoa học Giáo dục & Đổi mới Công nghệ",
+    "avatarUrl": "/presets/avatar-mau-03.svg",
+    "avatarSourceType": "user-uploaded",
+    "frameStyle": "polaroid",
+    "aspectRatio": "3/4",
+    "bioSnippet": "Xin chào, tôi là Quyên – ngành Khoa học giáo dục. Đam mê thiết kế trải nghiệm học tập số năng động, kết hợp công cụ sáng tạo đa phương tiện.",
+    "learningGoals": "Nâng cao năng lực ứng dụng AI vào thiết kế đồ họa giáo dục và xây dựng bài giảng tương tác đa phương tiện.",
+    "portfolioObjective": "Lưu giữ và chia sẻ hành trình thực hành học phần INF2501 với các sản phẩm sáng tạo nổi bật."
+  }
+}

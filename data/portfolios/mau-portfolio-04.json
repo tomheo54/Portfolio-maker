@@ -1,0 +1,203 @@
+{
+  "id": "canva-sample-04-vibrant-student",
+  "slug": "mau-portfolio-04",
+  "templateId": "studio-atelier",
+  "imageGenerationConfig": {
+    "mode": "hybrid-auto",
+    "visualStyle": "canva-pastel-graphic"
+  },
+  "seo": {
+    "title": "NGUYỄN VĂN A | Digital Portfolio",
+    "description": "Hồ sơ năng lực số - môn INF2501.",
+    "ogImage": "/presets/avatar-mau-05.svg"
+  },
+  "theme": {
+    "primaryColor": "#C2311F",
+    "secondaryColor": "#C9A456",
+    "backgroundColor": "#0B0908",
+    "surfaceColor": "#161210",
+    "textColor": "#F5EFE6",
+    "headingFont": "Playfair Display",
+    "bodyFont": "Plus Jakarta Sans",
+    "borderRadius": "md",
+    "pageTransition": "fade"
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "variant": "editorial-magazine",
+      "headline": "Creative PORTFOLIO 2026",
+      "fullName": "NGUYỄN VĂN A",
+      "roleTitle": "TRƯỜNG ĐẠI HỌC MẪU • MSV: SV-MAU-003",
+      "shortBio": "Y học là khoa học điều trị, nhưng cũng là nghệ thuật của sự thấu cảm. Kết hợp nền tảng lâm sàng với công nghệ dữ liệu số trong chăm sóc sức khỏe.",
+      "avatar": {
+        "url": "/presets/avatar-mau-05.svg",
+        "sourceType": "user-uploaded",
+        "frameStyle": "circle",
+        "aspectRatio": "1/1"
+      },
+      "quickTags": [
+        "Tự học",
+        "Phân tích",
+        "Lắng nghe",
+        "Dữ liệu Y khoa"
+      ],
+      "ctaButtons": [
+        {
+          "label": "Dự án Y khoa & AI",
+          "href": "#projects",
+          "style": "primary"
+        },
+        {
+          "label": "Liên hệ",
+          "href": "#contact",
+          "style": "secondary"
+        }
+      ],
+      "decorations": [
+        {
+          "id": "dec-bt-1",
+          "type": "badge",
+          "label": "TRƯỜNG ĐẠI HỌC MẪU",
+          "position": {
+            "top": "8%",
+            "right": "5%",
+            "rotate": 0,
+            "zIndex": 3
+          }
+        }
+      ]
+    },
+    {
+      "type": "about",
+      "variant": "spotlight",
+      "title": "Về tôi",
+      "biography": "Là sinh viên y khoa thế hệ mới, mình luôn nỗ lực trau dồi cả y đức lẫn năng lực công nghệ, đặc biệt là kỹ năng phân tích và tổng hợp thông tin y tế đáng tin cậy.",
+      "highlights": [
+        {
+          "label": "Trường",
+          "value": "Trường Đại học Mẫu"
+        },
+        {
+          "label": "Mã sinh viên",
+          "value": "SV-MAU-003"
+        },
+        {
+          "label": "Học phần",
+          "value": "INF2501"
+        }
+      ],
+      "contactInfo": {
+        "email": "nguyenvana@example.com",
+        "phone": "0000000000",
+        "location": "Việt Nam",
+        "socials": [
+          {
+            "platform": "Canva",
+            "url": "https://example.com/portfolio"
+          }
+        ]
+      }
+    },
+    {
+      "type": "skills",
+      "variant": "category-cards",
+      "title": "Kỹ năng Chuyên môn & Kỹ thuật số",
+      "categories": [
+        {
+          "name": "Nghiên cứu & Dữ liệu Y sinh",
+          "skills": [
+            {
+              "name": "Tra cứu PubMed & Cơ sở Dữ liệu Y khoa",
+              "level": 94
+            },
+            {
+              "name": "Phân tích Dữ liệu Y tế Cơ bản",
+              "level": 88
+            },
+            {
+              "name": "Đồ họa Hóa Thông tin Y khoa (Infographics)",
+              "level": 92
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "projects",
+      "variant": "case-study-cards",
+      "title": "Project Highlights",
+      "subtitle": "Danh mục bài tập thực hành INF2501 (Project 1 đến Project 6)",
+      "detailViewMode": "dedicated-route",
+      "navigationLoop": true,
+      "projects": [
+        {
+          "id": "bt-proj-1",
+          "slug": "tra-cuu-tai-lieu-y-khoa",
+          "title": "Project 1: Tra cứu & Quản lý Dữ liệu Y học Thực chứng",
+          "category": "Nghiên cứu Y khoa",
+          "summary": "Lập ma trận phân tích 6 bài nghiên cứu về ứng dụng AI trong chẩn đoán hình ảnh từ cơ sở dữ liệu quốc tế.",
+          "keyTakeaways": [
+            "Thẩm định chỉ số IF và tính chuẩn mực của bài báo khoa học",
+            "Trích dẫn chính xác theo quy chuẩn Vancouver / APA"
+          ],
+          "metrics": [
+            {
+              "label": "Nghiên cứu phân tích",
+              "value": "6 bài"
+            },
+            {
+              "label": "Độ tin cậy nguồn",
+              "value": "100% Peer-reviewed"
+            }
+          ],
+          "media": [
+            {
+              "id": "bt-m-1",
+              "url": "/presets/assignment-medical.svg",
+              "caption": "Ma trận tổng quan tài liệu y học thực chứng",
+              "sourceType": "user-uploaded"
+            }
+          ],
+          "suggestedAiImagePrompt": "Medical student research portfolio showcase, cornflower indigo and buttercream clean palette",
+          "preferredImageStyle": "canva-pastel-graphic",
+          "links": [],
+          "tags": [
+            "Medical AI",
+            "PubMed",
+            "Evidence-based",
+            "INF2501"
+          ],
+          "chapterTitle": "Chương 1: Tìm kiếm & Thẩm định Nguồn Số",
+          "exerciseNumber": "Bài tập 1 (mục 1.3)",
+          "productType": "source-matrix"
+        }
+      ]
+    },
+    {
+      "type": "contact",
+      "title": "Conclusion & Contact",
+      "subtitle": "Chúc các bạn có một hành trình học tập nhiều hứng khởi!",
+      "thankYouMessage": "THANK YOU FOR VISITING MY PORTFOLIO!",
+      "showContactForm": true,
+      "courseInfo": {
+        "courseCode": "INF2501",
+        "courseName": "Nhập môn Công nghệ số và ứng dụng trí tuệ nhân tạo",
+        "institution": "Trường Đại học Mẫu",
+        "studentId": "SV-MAU-003",
+        "studentName": "Họ và Tên"
+      }
+    }
+  ],
+  "profileOwner": {
+    "fullName": "Họ và Tên",
+    "roleTitle": "Sinh viên ngành Mẫu • MSV: SV-MAU-003",
+    "avatarUrl": "/presets/avatar-mau-05.svg",
+    "avatarSourceType": "user-uploaded",
+    "frameStyle": "circle",
+    "aspectRatio": "1/1",
+    "bioSnippet": "Y học là khoa học điều trị, nhưng cũng là nghệ thuật của sự thấu cảm. Ứng dụng công nghệ số và AI hỗ trợ nghiên cứu y sinh.",
+    "learningGoals": "Sử dụng AI tra cứu tài liệu y khoa PubMed, quản lý dữ liệu lâm sàng và xây dựng infographic truyền thông sức khỏe.",
+    "portfolioObjective": "Hồ sơ minh chứng quá trình rèn luyện kỹ năng số môn INF2501."
+  }
+}

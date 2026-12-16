@@ -1,0 +1,201 @@
+{
+  "id": "canva-sample-06-academic-presentation",
+  "slug": "mau-portfolio-06",
+  "templateId": "folio-flow",
+  "imageGenerationConfig": {
+    "mode": "hybrid-auto",
+    "visualStyle": "editorial-illustration"
+  },
+  "seo": {
+    "title": "NGUYỄN VĂN A | Digital Portfolio",
+    "description": "Hồ sơ học thuật chuẩn mực - môn INF2501.",
+    "ogImage": "/presets/avatar-mau-01.svg"
+  },
+  "theme": {
+    "primaryColor": "#FEF1D0",
+    "secondaryColor": "#93C5FD",
+    "backgroundColor": "#0042AF",
+    "surfaceColor": "#00358E",
+    "textColor": "#FEF1D0",
+    "headingFont": "Cormorant Garamond",
+    "bodyFont": "Plus Jakarta Sans",
+    "borderRadius": "full",
+    "pageTransition": "smooth-scroll"
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "variant": "editorial-asymmetric",
+      "headline": "PORTFOLIO CREATIVE 2026",
+      "fullName": "NGUYỄN VĂN A",
+      "roleTitle": "TRƯỜNG ĐẠI HỌC MẪU • KHOA HỌC GIÁO DỤC",
+      "shortBio": "Chào mừng bạn đến với không gian học tập và nghiên cứu số. Nơi lưu giữ các kết quả thực hành và minh chứng năng lực thực tế.",
+      "avatar": {
+        "url": "/presets/avatar-mau-01.svg",
+        "sourceType": "user-uploaded",
+        "frameStyle": "arch-window",
+        "aspectRatio": "3/4"
+      },
+      "quickTags": [
+        "Nghiên cứu GD",
+        "Dữ liệu Sư phạm",
+        "Đạo đức AI",
+        "Trường Đại học Mẫu"
+      ],
+      "ctaButtons": [
+        {
+          "label": "Xem Nghiên cứu",
+          "href": "#projects",
+          "style": "primary"
+        },
+        {
+          "label": "Liên hệ",
+          "href": "#contact",
+          "style": "outline"
+        }
+      ],
+      "decorations": [
+        {
+          "id": "dec-vh-1",
+          "type": "badge",
+          "label": "Trường Đại học Mẫu • 2026",
+          "position": {
+            "top": "8%",
+            "right": "5%",
+            "rotate": 0,
+            "zIndex": 3
+          }
+        }
+      ]
+    },
+    {
+      "type": "about",
+      "variant": "two-column-bio",
+      "title": "Giới thiệu Nghiên cứu",
+      "biography": "Với định hướng học thuật nghiêm cẩn, em tập trung vào việc áp dụng phương pháp nghiên cứu định lượng và các chuẩn mực liêm chính khoa học trong toàn bộ quá trình học tập.",
+      "highlights": [
+        {
+          "label": "Trường",
+          "value": "Trường Đại học Mẫu"
+        },
+        {
+          "label": "Chuyên ngành",
+          "value": "Khoa học GD"
+        },
+        {
+          "label": "Học phần",
+          "value": "INF2501"
+        }
+      ],
+      "contactInfo": {
+        "email": "nguyenvana@example.com",
+        "phone": "0000000000",
+        "location": "Việt Nam",
+        "socials": [
+          {
+            "platform": "Canva",
+            "url": "https://example.com/portfolio"
+          }
+        ]
+      }
+    },
+    {
+      "type": "skills",
+      "variant": "category-cards",
+      "title": "Năng lực Nghiên cứu & Công nghệ",
+      "categories": [
+        {
+          "name": "Phương pháp & Dữ liệu",
+          "skills": [
+            {
+              "name": "Thiết kế Nghiên cứu Khoa học Sư phạm",
+              "level": 95
+            },
+            {
+              "name": "Xử lý Dữ liệu Thống kê SPSS & Excel",
+              "level": 91
+            },
+            {
+              "name": "Thẩm định Đạo đức Trí tuệ Nhân tạo",
+              "level": 96
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "projects",
+      "variant": "staggered-cards",
+      "title": "FEATURED PROJECTS",
+      "subtitle": "Hệ thống báo cáo học thuật theo slide chuẩn mực (01 đến 05)",
+      "detailViewMode": "dedicated-route",
+      "navigationLoop": true,
+      "projects": [
+        {
+          "id": "vh-proj-1",
+          "slug": "kien-truc-du-lieu-hoc-thuat",
+          "title": "01. Kiến trúc Quản lý Dữ liệu & Học liệu Nghiên cứu",
+          "category": "Quản trị Học thuật",
+          "summary": "Xây dựng hệ thống lưu trữ phân loại tài liệu nghiên cứu sư phạm khoa học, đảm bảo bảo toàn dữ liệu dài hạn.",
+          "keyTakeaways": [
+            "Cấu trúc dữ liệu rõ ràng giúp tăng tốc độ tổng quan tài liệu"
+          ],
+          "metrics": [
+            {
+              "label": "Tài liệu quản lý",
+              "value": "50+ files"
+            },
+            {
+              "label": "Chuẩn lưu trữ",
+              "value": "ISO 27001"
+            }
+          ],
+          "media": [
+            {
+              "id": "vh-m-1",
+              "url": "/presets/assignment-academic.svg",
+              "caption": "Cấu trúc lưu trữ học thuật với viền đỏ gạch crimson trang trọng",
+              "sourceType": "user-uploaded"
+            }
+          ],
+          "suggestedAiImagePrompt": "Academic presentation research deck, brick crimson and archival stone chalk background, scholarly fonts",
+          "preferredImageStyle": "editorial-illustration",
+          "links": [],
+          "tags": [
+            "Academic",
+            "Trường Đại học Mẫu",
+            "Data Architecture",
+            "INF2501"
+          ],
+          "chapterTitle": "Chương 1: Nền tảng Dữ liệu Số",
+          "exerciseNumber": "Slide 01 (Bài tập 1)",
+          "productType": "folder-tree"
+        }
+      ]
+    },
+    {
+      "type": "contact",
+      "title": "Thông tin Học thuật & Trao đổi",
+      "subtitle": "0000000000 • nguyenvana@example.com • Trường Đại học Mẫu",
+      "thankYouMessage": "XIN TRÂN TRỌNG CẢM ƠN QUÝ THẦY CÔ VÀ HỘI ĐỒNG ĐÁNH GIÁ!",
+      "showContactForm": true,
+      "courseInfo": {
+        "courseCode": "INF2501",
+        "courseName": "Nhập môn Công nghệ số và ứng dụng trí tuệ nhân tạo",
+        "institution": "Trường Đại học Mẫu",
+        "studentName": "Họ và Tên"
+      }
+    }
+  ],
+  "profileOwner": {
+    "fullName": "Họ và Tên",
+    "roleTitle": "Khoa học Giáo dục • Trường Đại học Mẫu",
+    "avatarUrl": "/presets/avatar-mau-01.svg",
+    "avatarSourceType": "user-uploaded",
+    "frameStyle": "arch-window",
+    "aspectRatio": "3/4",
+    "bioSnippet": "Giáo dục là nền khoa học định hình tư duy. Nghiên cứu sâu về phân tích dữ liệu sư phạm và ứng dụng AI có trách nhiệm.",
+    "learningGoals": "Phát triển năng lực nghiên cứu định lượng, xây dựng mô hình dự đoán kết quả học tập và đạo đức học thuật số.",
+    "portfolioObjective": "Minh chứng chuẩn mực khoa học môn INF2501 đạt khung Rubric Xuất sắc."
+  }
+}
