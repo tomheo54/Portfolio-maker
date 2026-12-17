@@ -54,7 +54,6 @@
         "aspectRatio": "3/4"
       },
       "quickTags": [
-        "Content Marketing",
         "AI Prompt Engineering",
         "Phân tích & Nghiên cứu"
       ],
@@ -137,7 +136,8 @@
         }
       },
       "educationDegree": "",
-      "educationPeriod": ""
+      "educationPeriod": "----------------------------------------",
+      "learningGoals": "Vận dụng thành thạo AI tạo sinh và thiết kế số vào thực tiễn."
     },
     {
       "type": "skills",
