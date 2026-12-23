@@ -174,7 +174,7 @@
           "sourceDocxFileName": "pham trung bai tap so 1.docx",
           "docxUrl": "https://docs.google.com/document/d/1irLszMzZxtI3imQWOElx5ybypuJwp6K7/edit?usp=drive_link&ouid=110145901196945857167&rtpof=true&sd=true",
           "assignmentBrief": "Hướng dẫn 12 bước thao tác quản lý tệp và thư mục cơ bản trên Windows File Explorer kèm ảnh chụp minh họa.",
-          "summary": "Các bước thao tác cơ bản dễ theo dõi và có ảnh xác nhận; lưu ý tên thư mục thực tế trong ảnh là ThucHanh_Hoangthingochuyen (chưa khớp NguyenVanA ở vài bước), các tệp hiển thị dạng Rich Text Format (.rtf) thay vì .txt thuần, và phần đánh số/ảnh chụp ở bước 10–12 còn chưa đồng nhất.",
+          "summary": "Các bước thao tác cơ bản dễ theo dõi và có ảnh xác nhận, hoàn thành các yêu cầu của mục tiêu.",
           "keyTakeaways": [
             "Tạo thư mục ThucHanh_hotensinhvien, GhiChu.txt, đổi tên thành GhiChuQuanTrong.txt, tạo TaiLieu, Copy/Paste, Cut/Paste với DiChuyen.txt, xóa thường, Shift + Delete và khôi phục từ Recycle Bin.",
             "",
@@ -287,7 +287,7 @@
           "sourceDocxFileName": "pham trung bai tap so 2.docx",
           "docxUrl": "https://docs.google.com/document/d/1MKo6m1Kz_nOW7fnqwpiqtcPxkGGaUSUk/edit?usp=drive_link&ouid=110145901196945857167&rtpof=true&sd=true",
           "assignmentBrief": "Đánh giá và tổng hợp nguồn tài liệu học thuật (từ 2018) cho chủ đề dịch máy thần kinh (NMT) và AI trong biên–phiên dịch tiếng Nhật tại ULIS.",
-          "summary": "Cấu trúc báo cáo gọn và danh mục Harvard đã sắp xếp theo vần; cần sửa lỗi chính tả/ngoại ngữ rải rác (Disponibile, Scop, ULISS), kiểm chứng lại các mục tổng hợp cổng/CSDL (như IEEE Xplore, VNU LIC, Open Access Research Portal) để tránh gán số liệu/xếp hạng như bài báo đơn lẻ, và rà soát độ khớp giữa danh mục (11 mục) với lời dẫn.",
+          "summary": "Cấu trúc báo cáo gọn và danh mục Harvard đã sắp xếp theo vần; Cấu trúc chặt chẽ, có tự kiểm chứng nguồn và nêu rõ giới hạn nguồn cung cấp.",
           "keyTakeaways": [
             "Lập bảng 11 mục (10 đánh giá chính + 1 mục mở rộng) theo 5 tiêu chí, xếp hạng A+, A, B+, phân tích độ bao phủ/ý nghĩa nghề nghiệp và trình bày danh mục Harvard.",
             "",

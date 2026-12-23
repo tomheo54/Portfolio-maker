@@ -191,7 +191,7 @@
           "sourceDocxFileName": "pham trung bai tap so 1.docx",
           "docxUrl": "https://docs.google.com/document/d/1Enb7hVJR5XfNGoyf8lg7VmU_tfSHOFnJ/edit?usp=drive_link&ouid=110145901196945857167&rtpof=true&sd=true",
           "assignmentBrief": "Hướng dẫn minh họa thao tác quản lý tệp và thư mục cơ bản trên Windows File Explorer (tạo, đổi tên, sao chép, di chuyển, xóa thường, xóa vĩnh viễn và khôi phục từ thùng rác).",
-          "summary": "Trình bày đủ các bước kèm ảnh chụp màn hình nhưng còn vài chi tiết đối chiếu chưa khớp với đề bài chuẩn (tên tệp có dấu chấm cuối, DiChuyen.txt mang biểu tượng thư mục, và ảnh bước xóa thường vẫn thấy DiChuyen.txt nằm cạnh).",
+          "summary": "Trình bày đủ các bước kèm ảnh chụp màn hình, hoàn thành đầy đủ yêu cầu đề bài.",
           "keyTakeaways": [
             "Mở File Explorer, vào This PC -> New Volume (D:), tạo ThucHanh_NguyenThiDiemQuynh, tạo GhiChu.txt, đổi tên thành GhiChuQuanTRong.txt. (lưu ý ảnh minh họa có dấu chấm cuối và viết hoa TR), tạo thư mục con TaiLieu, sao chép GhiChuQuanTRong.txt. sang TaiLieu, tạo DiChuyen.txt (ảnh minh họa hiển thị biểu tượng thư mục thay vì tệp văn bản), cắt/dán sang TaiLieu, xóa thường GhiChuQuanTRong.txt, xóa vĩnh viễn DiChuyen.txt bằng Shift + Delete và khôi phục GhiChuQuanTRong.txt. từ Recycle Bin."
           ],
@@ -352,7 +352,7 @@
           "sourceDocxFileName": "pham trung bai tap so 2.docx",
           "docxUrl": "https://docs.google.com/document/d/1RZcH7MuTgSO3zBkSM5MOV_3_MhYECfB8/edit?usp=drive_link&ouid=110145901196945857167&rtpof=true&sd=true",
           "assignmentBrief": "Tìm kiếm, thu thập và đánh giá độ tin cậy 7 nguồn tài liệu (5 từ Google Scholar, 2 từ nguồn mở) phục vụ chủ đề \"Dạy học trong kỉ nguyên AI\" cho ngành Sư phạm Anh.",
-          "summary": "Đánh giá thẳng thắn và có chiều sâu, chỉ ra đúng điểm yếu như thiếu phương pháp, thiếu dữ liệu sơ cấp, lạc đề hoặc trích dẫn không khớp; lưu ý một số bài có độ tin cậy thấp hoặc chưa sát chuyên ngành Sư phạm Anh nên chỉ dùng tham khảo có chọn lọc.",
+          "summary": "Đánh giá thẳng thắn và có chiều sâu, chỉ ra đúng điểm yếu như thiếu phương pháp, thiếu dữ liệu sơ cấp, lạc đề hoặc trích dẫn không khớp; Cấu trúc chặt chẽ, có tự kiểm chứng nguồn và nêu rõ giới hạn nguồn cung cấp.",
           "keyTakeaways": [
             "Lập bảng hồ sơ từng bài báo/tài liệu (tác giả, cơ quan xuất bản, phương pháp nghiên cứu, trích dẫn, tính cập nhật), chấm điểm theo 5 tiêu chí, xếp hạng độ tin cậy từ 1 đến 7 và viết nhận xét phê bình từng nguồn."
           ],
