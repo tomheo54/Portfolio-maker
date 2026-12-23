@@ -22,6 +22,7 @@ export interface ProjectDetailClientViewProps {
   projectIndex: number;
   allProjects: ProjectItem[];
   navigationLoop?: boolean;
+  swapNarrativeAndTakeaways?: boolean;
 }
 
 export function ProjectDetailClientView({
@@ -31,6 +32,7 @@ export function ProjectDetailClientView({
   projectIndex,
   allProjects,
   navigationLoop = true,
+  swapNarrativeAndTakeaways = false,
 }: ProjectDetailClientViewProps) {
   const router = useRouter();
   const [copied, setCopied] = useState(false);
@@ -245,6 +247,7 @@ export function ProjectDetailClientView({
           project={project}
           theme={portfolioDoc.theme}
           presentation="page"
+          swapNarrativeAndTakeaways={swapNarrativeAndTakeaways}
           onClose={() => router.push(portfolioHomeUrl)}
           allProjects={allProjects}
           currentIndex={projectIndex}

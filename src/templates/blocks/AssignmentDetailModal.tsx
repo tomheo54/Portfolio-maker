@@ -58,6 +58,7 @@ export interface AssignmentDetailModalProps {
   presentation?: "modal" | "page";
   editable?: boolean;
   onUpdateProject?: (partial: Partial<ProjectItem>) => void;
+  swapNarrativeAndTakeaways?: boolean;
 }
 
 export function AssignmentDetailModal({
@@ -72,6 +73,7 @@ export function AssignmentDetailModal({
   presentation = "modal",
   editable = false,
   onUpdateProject,
+  swapNarrativeAndTakeaways = false,
 }: AssignmentDetailModalProps) {
   const [activeImageIdx, setActiveImageIdx] = useState(initialImageIndex);
   const [lightboxZoomed, setLightboxZoomed] = useState(false);
@@ -363,15 +365,19 @@ export function AssignmentDetailModal({
               <Lightbulb className="h-4 w-4 shrink-0" />
               <span>Quá trình thực hiện &amp; Giải pháp</span>
             </h3>
-            <p className="mt-2.5 text-sm leading-relaxed opacity-90">
-              <InlineEditableText
-                value={project.summary}
-                multiline
-                editable={editable}
-                ariaLabel="Quá trình thực hiện"
-                onSave={(val) => onUpdateProject?.({ summary: val })}
-              />
-            </p>
+            {shouldSwapNarrativeAndTakeaways ? (
+              <div className="mt-3">{renderTakeawaysContent()}</div>
+            ) : (
+              <p className="mt-2.5 text-sm leading-relaxed opacity-90">
+                <InlineEditableText
+                  value={project.summary}
+                  multiline
+                  editable={editable}
+                  ariaLabel="Quá trình thực hiện"
+                  onSave={(val) => onUpdateProject?.({ summary: val })}
+                />
+              </p>
+            )}
           </div>
         </div>
       );
@@ -396,23 +402,70 @@ export function AssignmentDetailModal({
           <Compass className="h-4 w-4 shrink-0" />
           <span>Nội dung &amp; Quá trình thực hiện</span>
         </div>
-        <p className="mt-3 text-sm leading-relaxed opacity-95">
-          <InlineEditableText
-            value={primaryNarrative}
-            multiline
-            editable={editable}
-            ariaLabel="Nội dung & Quá trình thực hiện"
-            onSave={(val) => {
-              onUpdateProject?.({
-                summary: val,
-                ...(project.assignmentBrief ? { assignmentBrief: val } : {}),
-              });
-            }}
-          />
-        </p>
+        {shouldSwapNarrativeAndTakeaways ? (
+          <div className="mt-3">{renderTakeawaysContent()}</div>
+        ) : (
+          <p className="mt-3 text-sm leading-relaxed opacity-95">
+            <InlineEditableText
+              value={primaryNarrative}
+              multiline
+              editable={editable}
+              ariaLabel="Nội dung & Quá trình thực hiện"
+              onSave={(val) => {
+                onUpdateProject?.({
+                  summary: val,
+                  ...(project.assignmentBrief ? { assignmentBrief: val } : {}),
+                });
+              }}
+            />
+          </p>
+        )}
       </div>
     );
   };
+
+  const renderTakeawaysContent = () => (
+    <div className="space-y-2.5">
+      {displayTakeaways.map((item, idx) => (
+        <div
+          key={idx}
+          className="flex items-start gap-3 rounded-xl border p-3 transition hover:shadow-xs"
+          style={{
+            borderColor: tokens.borderSubtle,
+            backgroundColor: `${theme.primaryColor}06`,
+          }}
+        >
+          {(project.takeawayBulletShape ?? "none") !== "none" ? (
+            <div className="mt-0.5 shrink-0">
+              {renderBulletIcon(project.takeawayBulletShape)}
+            </div>
+          ) : (
+            <div
+              className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold"
+              style={{
+                backgroundColor: `${tokens.positiveAccent}20`,
+                color: tokens.positiveAccent,
+              }}
+            >
+              {idx + 1}
+            </div>
+          )}
+          <span className="flex-1 text-sm leading-relaxed opacity-90 font-normal">
+            <InlineEditableText
+              value={item}
+              editable={editable}
+              ariaLabel={`Kỹ năng cốt lõi ${idx + 1}`}
+              onSave={(val) => {
+                const next = [...(project.keyTakeaways.length > 0 ? project.keyTakeaways : displayTakeaways)];
+                next[idx] = val;
+                onUpdateProject?.({ keyTakeaways: next });
+              }}
+            />
+          </span>
+        </div>
+      ))}
+    </div>
+  );
 
   const renderTakeawaysCard = () => {
     if (displayTakeaways.length === 0) return null;
@@ -431,46 +484,28 @@ export function AssignmentDetailModal({
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>Kỹ năng cốt lõi &amp; Kết quả kỳ vọng</span>
         </div>
-        <div className="mt-3 space-y-2.5">
-          {displayTakeaways.map((item, idx) => (
-            <div
-              key={idx}
-              className="flex items-start gap-3 rounded-xl border p-3 transition hover:shadow-xs"
-              style={{
-                borderColor: tokens.borderSubtle,
-                backgroundColor: `${theme.primaryColor}06`,
+        {shouldSwapNarrativeAndTakeaways ? (
+          <p className="mt-2.5 text-sm leading-relaxed opacity-90">
+            <InlineEditableText
+              value={primaryNarrative}
+              multiline
+              editable={editable}
+              ariaLabel="Quá trình thực hiện"
+              onSave={(val) => {
+                onUpdateProject?.(
+                  hasDistinctBrief
+                    ? { summary: val }
+                    : {
+                        summary: val,
+                        ...(project.assignmentBrief ? { assignmentBrief: val } : {}),
+                      },
+                );
               }}
-            >
-              {(project.takeawayBulletShape ?? "none") !== "none" ? (
-                <div className="mt-0.5 shrink-0">
-                  {renderBulletIcon(project.takeawayBulletShape)}
-                </div>
-              ) : (
-                <div
-                  className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold"
-                  style={{
-                    backgroundColor: `${tokens.positiveAccent}20`,
-                    color: tokens.positiveAccent,
-                  }}
-                >
-                  {idx + 1}
-                </div>
-              )}
-              <span className="flex-1 text-sm leading-relaxed opacity-90 font-normal">
-                <InlineEditableText
-                  value={item}
-                  editable={editable}
-                  ariaLabel={`Kỹ năng cốt lõi ${idx + 1}`}
-                  onSave={(val) => {
-                    const next = [...(project.keyTakeaways.length > 0 ? project.keyTakeaways : displayTakeaways)];
-                    next[idx] = val;
-                    onUpdateProject?.({ keyTakeaways: next });
-                  }}
-                />
-              </span>
-            </div>
-          ))}
-        </div>
+            />
+          </p>
+        ) : (
+          <div className="mt-3">{renderTakeawaysContent()}</div>
+        )}
       </div>
     );
   };
@@ -672,6 +707,7 @@ export function AssignmentDetailModal({
   const exerciseLayout = project.exerciseLayout ?? "badge";
   const detailLayout = project.detailLayout ?? "standard";
   const compactLayout = detailLayout === "compact";
+  const shouldSwapNarrativeAndTakeaways = swapNarrativeAndTakeaways;
 
   const edgeNavButtons = totalProjects > 1 && onNavigateProject && !isFullscreen ? (
     <>

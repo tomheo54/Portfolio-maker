@@ -13,8 +13,8 @@ Cập nhật: 09/12/2026
 | Hạn chế test | `npm run check:templates` kiểm tra parse TS/TSX và duplicate bindings với chi phí thấp; chạy trước sau sửa template. Chỉ chạy `npm run typecheck`, E2E/Playwright, lint hoặc build khi người dùng yêu cầu. |
 | Template scope | Với redesign Giai đoạn 14, chỉ sửa `src/engine/**/*`, `src/templates/**/*`, `src/components/visual-primitives/**/*`, test phối hợp dưới `tests/**/*`. Đọc `Rule/10_live_progress_upgrade.md` khi task chạm redesign. |
 | Product contracts | Giữ `#hero`, `#about`, `#projects`, `#contact`, test IDs, reduced-motion và public/ZIP exclusions cho AI-tool inventory/intro video. Không sửa `data/portfolios/` hoặc `data/docx-files/`. |
-| Tình trạng code gần nhất | Các thay đổi có trước task này trong `AGENTS.md`, `CLAUDE.md`, `src/scripts/extract-deep-ref.ts`, `FolioFlowTemplate.tsx`, `KineticGalleryTemplate.tsx`, `tests/v1-template-design.spec.ts`, cùng dữ liệu người dùng được bảo toàn. Task hiện tại: CyberLanyard chỉ hiện % ở Skills Frame `progress-bars`, Education render đủ variant, và nav glass được làm gọn/nhẹ hơn. |
-| Bước tiếp theo | Người dùng kiểm tra nav glass CyberLanyard cùng skills/education variants; chỉ chạy Playwright/E2E nếu được yêu cầu. |
+| Tình trạng code gần nhất | Task hiện tại: đổi vị trí nội dung hai khối “Quá trình thực hiện & Giải pháp” và “Kỹ năng cốt lõi & Kết quả kỳ vọng” cho mọi portfolio dùng `canva-slide-showcase`, ở modal và route chi tiết, áp dụng dữ liệu từ trước đến nay mà không sửa portfolio JSON. |
+| Bước tiếp theo | Người dùng kiểm tra lại trang bài tập Canva 50/50 (modal hoặc route); chỉ chạy Playwright/E2E nếu được yêu cầu. |
 
 ## Files updated in this handover
 

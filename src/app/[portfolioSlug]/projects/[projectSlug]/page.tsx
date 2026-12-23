@@ -67,6 +67,10 @@ export default function ProjectDetailPage({
       projectIndex={found.index}
       allProjects={projects}
       navigationLoop={projectsSec?.navigationLoop ?? true}
+      swapNarrativeAndTakeaways={
+        projectsSec?.variant === 'canva-slide-showcase' ||
+        (!projectsSec?.variant && doc.templateId === 'canva-editorial')
+      }
     />
   );
 }

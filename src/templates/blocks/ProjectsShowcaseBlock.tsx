@@ -1386,6 +1386,7 @@ export function ProjectsShowcaseBlock({
           }}
           navigationLoop={section.navigationLoop ?? true}
           editable={editable}
+          swapNarrativeAndTakeaways={isCanvaEditorial}
           onUpdateProject={(partial) => {
             if (modalProject) {
               updateProject(modalProject.id, partial);
@@ -3076,6 +3077,7 @@ export function ProjectsShowcaseBlock({
         }}
         navigationLoop={section.navigationLoop ?? true}
         editable={editable}
+        swapNarrativeAndTakeaways={isCanvaSlideShowcase}
         onUpdateProject={(partial) => {
           if (modalProject) {
             updateProject(modalProject.id, partial);
