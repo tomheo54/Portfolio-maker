@@ -107,6 +107,17 @@ function getInitials(name?: string): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
+function resolveCardDimension(raw?: string): string | undefined {
+  if (!raw || raw === 'auto') return undefined;
+  if (raw === 'full' || raw === '100%') return '100%';
+  if (raw === '3/4' || raw === '75%') return '75%';
+  if (raw === '2/3' || raw === '66%') return '66.666%';
+  if (raw === '1/2' || raw === '50%') return '50%';
+  if (raw === '1/3' || raw === '33%') return '33.333%';
+  if (/^\d+(\.\d+)?(px|rem|em|%)$/i.test(raw.trim())) return raw.trim();
+  return undefined;
+}
+
 function splitHeadlineTwoTone(text: string): { first: string; rest: string } {
   const clean = text.trim();
   if (!clean) return { first: 'Creative', rest: 'Portfolio' };
@@ -165,7 +176,6 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
   const [passFlipped, setPassFlipped] = useState(false);
   const [tiltCoords, setTiltCoords] = useState({ rx: 0, ry: 0, gx: 50, gy: 35 });
   const [activeCapabilityIdx, setActiveCapabilityIdx] = useState(0);
-  const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [selectedProjectIndex, setSelectedProjectIndex] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [contactSent, setContactSent] = useState(false);
@@ -178,6 +188,19 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
   const rootRef = useRef<HTMLDivElement>(null);
   const updateSection = usePortfolioStore((state) => state.updateSection);
   const updateProject = usePortfolioStore((state) => state.updateProject);
+
+  const updateAboutContact = (
+    field: 'email' | 'phone' | 'location' | 'website',
+    value: string,
+  ) => {
+    const aboutIndex = sections.findIndex((section) => section.type === 'about');
+    const aboutSection = sections[aboutIndex];
+    if (!aboutSection || aboutSection.type !== 'about') return;
+    updateSection(aboutIndex, {
+      ...aboutSection,
+      contactInfo: { ...aboutSection.contactInfo, [field]: value },
+    });
+  };
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
@@ -431,7 +454,12 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                             color: text,
                           }}
                         >
-                          #{tag.replace(/^#+/, '')}
+                          #{inlineEdit(tag.replace(/^#+/, ''), (value) => updateSection(idx, {
+                            ...section,
+                            quickTags: section.quickTags.map((item, itemIndex) =>
+                              itemIndex === tIdx ? value.replace(/^#+/, '') : item,
+                            ),
+                          }), 'nhãn giới thiệu', 'span', false, 'Nhãn')}
                         </span>
                       ))}
                     </div>
@@ -489,7 +517,7 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                   </div>
 
                   {/* FIND ME Social Row */}
-                  {(ownerSocials.length > 0 || ownerEmail) && (
+                  {(editable || ownerSocials.length > 0 || ownerEmail) && (
                     <div className="flex flex-wrap items-center gap-3 pt-2">
                       <span
                         className="font-mono text-[10px] font-bold uppercase tracking-[0.26em]"
@@ -503,21 +531,35 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                         aria-hidden="true"
                       />
                       <div className="flex flex-wrap items-center gap-2">
-                        {ownerEmail && (
-                          <a
-                            href={`mailto:${ownerEmail}`}
-                            aria-label={`Email ${ownerEmail}`}
-                            title={ownerEmail}
-                            className="inline-flex h-11 min-w-[220px] max-w-full items-center justify-center gap-2 rounded-full border px-5 backdrop-blur-md transition-all hover:-translate-y-0.5"
-                            style={{
-                              borderColor: borderCobalt,
-                              backgroundColor: glassSurface,
-                              color: primary,
-                            }}
-                          >
-                            <Mail className="h-4 w-4 shrink-0" />
-                            <span className="truncate text-xs font-semibold">{ownerEmail}</span>
-                          </a>
+                        {(editable || ownerEmail) && (
+                          editable ? (
+                            <span
+                              className="inline-flex h-11 min-w-[220px] max-w-full items-center justify-center gap-2 rounded-full border px-5 backdrop-blur-md"
+                              style={{
+                                borderColor: borderCobalt,
+                                backgroundColor: glassSurface,
+                                color: primary,
+                              }}
+                            >
+                              <Mail className="h-4 w-4 shrink-0" />
+                              {inlineEdit(ownerEmail || '', (value) => updateAboutContact('email', value), 'email', 'span', false, 'Nhập email')}
+                            </span>
+                          ) : (
+                            <a
+                              href={`mailto:${ownerEmail}`}
+                              aria-label={`Email ${ownerEmail}`}
+                              title={ownerEmail}
+                              className="inline-flex h-11 min-w-[220px] max-w-full items-center justify-center gap-2 rounded-full border px-5 backdrop-blur-md transition-all hover:-translate-y-0.5"
+                              style={{
+                                borderColor: borderCobalt,
+                                backgroundColor: glassSurface,
+                                color: primary,
+                              }}
+                            >
+                              <Mail className="h-4 w-4 shrink-0" />
+                              <span className="truncate text-xs font-semibold">{ownerEmail}</span>
+                            </a>
+                          )
                         )}
                         {ownerSocials.map((soc, sIdx) => {
                           const href = sanitizeHref(soc.url);
@@ -958,40 +1000,63 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
             value: string;
             href?: string;
             icon: React.ReactNode;
+            save: (value: string) => void;
           }> = [];
-          if (!hidden.has('email') && section.contactInfo.email) {
+          if (!hidden.has('email') && (editable || section.contactInfo.email)) {
             contactEntries.push({
               id: 'email',
               label: 'Email',
-              value: section.contactInfo.email,
-              href: `mailto:${section.contactInfo.email}`,
+              value: section.contactInfo.email || '',
+              href: section.contactInfo.email
+                ? `mailto:${section.contactInfo.email}`
+                : undefined,
               icon: <Mail className="h-3.5 w-3.5" style={{ color: primary }} />,
+              save: (value) => updateSection(idx, {
+                ...section,
+                contactInfo: { ...section.contactInfo, email: value },
+              }),
             });
           }
-          if (!hidden.has('phone') && section.contactInfo.phone) {
+          if (!hidden.has('phone') && (editable || section.contactInfo.phone)) {
             contactEntries.push({
               id: 'phone',
               label: 'Điện thoại',
-              value: section.contactInfo.phone,
-              href: `tel:${section.contactInfo.phone.replace(/\s+/g, '')}`,
+              value: section.contactInfo.phone || '',
+              href: section.contactInfo.phone
+                ? `tel:${section.contactInfo.phone.replace(/\s+/g, '')}`
+                : undefined,
               icon: <Phone className="h-3.5 w-3.5" style={{ color: primary }} />,
+              save: (value) => updateSection(idx, {
+                ...section,
+                contactInfo: { ...section.contactInfo, phone: value },
+              }),
             });
           }
-          if (!hidden.has('location') && section.contactInfo.location) {
+          if (!hidden.has('location') && (editable || section.contactInfo.location)) {
             contactEntries.push({
               id: 'location',
               label: 'Địa điểm',
-              value: section.contactInfo.location,
+              value: section.contactInfo.location || '',
               icon: <MapPin className="h-3.5 w-3.5" style={{ color: primary }} />,
+              save: (value) => updateSection(idx, {
+                ...section,
+                contactInfo: { ...section.contactInfo, location: value },
+              }),
             });
           }
-          if (!hidden.has('website') && section.contactInfo.website) {
+          if (!hidden.has('website') && (editable || section.contactInfo.website)) {
             contactEntries.push({
               id: 'website',
               label: 'Website',
-              value: section.contactInfo.website,
-              href: sanitizeHref(section.contactInfo.website),
+              value: section.contactInfo.website || '',
+              href: section.contactInfo.website
+                ? sanitizeHref(section.contactInfo.website)
+                : undefined,
               icon: <Globe className="h-3.5 w-3.5" style={{ color: primary }} />,
+              save: (value) => updateSection(idx, {
+                ...section,
+                contactInfo: { ...section.contactInfo, website: value },
+              }),
             });
           }
           (section.contactInfo.customItems ?? []).forEach((ci) => {
@@ -1001,6 +1066,15 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
               value: ci.value,
               href: sanitizeHref(ci.href),
               icon: <Link2 className="h-3.5 w-3.5" style={{ color: primary }} />,
+              save: (value) => updateSection(idx, {
+                ...section,
+                contactInfo: {
+                  ...section.contactInfo,
+                  customItems: section.contactInfo.customItems?.map((item) =>
+                    item.id === ci.id ? { ...item, value } : item,
+                  ),
+                },
+              }),
             });
           });
 
@@ -1115,14 +1189,23 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
 
                     {contactEntries.length > 0 && (
                       <div className="space-y-2 pt-1">
-                        {contactEntries.slice(0, 4).map((entry) => (
+                        {(editable ? contactEntries : contactEntries.slice(0, 4)).map((entry) => (
                           <div
                             key={entry.id}
                             className="flex items-center gap-2.5 text-xs"
                           >
                             <span className="shrink-0">{entry.icon}</span>
                             <div className="min-w-0 flex-1">
-                              {entry.href ? (
+                              {editable ? (
+                                inlineEdit(
+                                  entry.value,
+                                  entry.save,
+                                  entry.label,
+                                  'span',
+                                  false,
+                                  `Nhập ${entry.label.toLowerCase()}`,
+                                )
+                              ) : entry.href ? (
                                 <a
                                   href={entry.href}
                                   target={
@@ -1352,35 +1435,11 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
         }
 
         case 'projects': {
-          const categories = Array.from(
-            new Set(
-              section.projects
-                .map((p) => p.category?.trim())
-                .filter((c): c is string => Boolean(c)),
-            ),
-          );
-          const selectProjectCategory = (category: string) => {
-            setSelectedCategory(category);
-            const nextProjects = category === 'ALL'
-              ? section.projects
-              : section.projects.filter((project) => project.category?.trim() === category);
-            const firstProjectIndex = nextProjects[0]
-              ? section.projects.findIndex((project) => project.id === nextProjects[0].id)
-              : -1;
-            setSelectedProjectIndex(Math.max(0, firstProjectIndex));
-          };
-          const visibleProjects =
-            selectedCategory === 'ALL'
-              ? section.projects
-              : section.projects.filter(
-                  (project) => project.category?.trim() === selectedCategory,
-                );
+          const visibleProjects = section.projects;
           const selectedProjectPosition =
-            visibleProjects.some((project) => section.projects[selectedProjectIndex]?.id === project.id)
-              ? selectedProjectIndex + 1
-              : visibleProjects[0]
-                ? section.projects.findIndex((project) => project.id === visibleProjects[0].id) + 1
-                : 0;
+            visibleProjects.length > 0
+              ? Math.min(selectedProjectIndex + 1, visibleProjects.length)
+              : 0;
 
           return (
             <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
@@ -1419,63 +1478,6 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                 </span>
               </div>
 
-              {categories.length > 1 && (
-                <div className="mb-8 flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      selectProjectCategory('ALL');
-                    }}
-                    className="min-h-[36px] rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors"
-                    style={
-                      selectedCategory === 'ALL'
-                        ? {
-                            backgroundColor: primary,
-                            borderColor: primary,
-                            color: onPrimary,
-                          }
-                        : {
-                            backgroundColor: glassSurface,
-                            borderColor: borderSubtle,
-                            color: text,
-                          }
-                    }
-                  >
-                    Tất cả
-                  </button>
-                  {categories.map((cat) => {
-                    const isSelected = selectedCategory === cat;
-                    return (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          selectProjectCategory(cat);
-                        }}
-                        className="min-h-[36px] rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors"
-                        style={
-                          isSelected
-                            ? {
-                                backgroundColor: primary,
-                                borderColor: primary,
-                                color: onPrimary,
-                              }
-                            : {
-                                backgroundColor: glassSurface,
-                                borderColor: borderSubtle,
-                                color: text,
-                              }
-                        }
-                      >
-                        {cat}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-
               <div className="grid grid-cols-1 gap-6">
                 {visibleProjects.map((proj, pIdx) => {
                   const coverUrl = sanitizeImgSrc(proj.media?.[0]?.url);
@@ -1494,7 +1496,7 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                       data-project-id={proj.id}
                       data-selected-project={isSelected}
                       onClick={() => setSelectedProjectIndex(resolvedIdx)}
-                      className="group relative flex min-h-[70vh] cursor-pointer flex-col overflow-hidden rounded-3xl border backdrop-blur-xl transition-all duration-300 sm:min-h-[72vh]"
+                      className="group relative flex cursor-pointer flex-col overflow-hidden rounded-[28px] border backdrop-blur-xl transition-all duration-300 hover:-translate-y-1"
                       style={{
                         backgroundColor: glassSurface,
                         borderColor: isSelected ? primary : borderSubtle,
@@ -1506,9 +1508,18 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                       <button
                         type="button"
                         className="absolute inset-0 z-0 cursor-pointer"
-                        aria-label={`Chọn bài ${resolvedIdx + 1}: ${proj.title}`}
+                        aria-label={editable ? `Chọn bài ${resolvedIdx + 1}: ${proj.title}` : `Mở bài tập ${resolvedIdx + 1}: ${proj.title}`}
                         aria-pressed={isSelected}
-                        onClick={() => setSelectedProjectIndex(resolvedIdx)}
+                        onClick={() => {
+                          setSelectedProjectIndex(resolvedIdx);
+                          if (!editable) {
+                            setModalState({
+                              projects: section.projects,
+                              index: resolvedIdx,
+                              navigationLoop: true,
+                            });
+                          }
+                        }}
                       />
                       <div className="relative z-10 pointer-events-none flex items-center justify-between gap-2 border-b px-5 py-3 text-[11px] font-bold uppercase tracking-[0.18em]" style={{ borderColor: borderSubtle, backgroundColor: `color-mix(in srgb, ${primary} 8%, transparent)` }}>
                         <span className="inline-flex min-w-0 items-center gap-2 truncate" style={{ color: primary }}>
@@ -1518,22 +1529,44 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                         <span className="font-mono tabular-nums" style={{ color: mutedText }}>{resolvedIdx + 1} / {section.projects.length}</span>
                       </div>
                       {coverUrl ? (
-                        <div className="pointer-events-none relative aspect-[16/10] w-full overflow-hidden border-b sm:aspect-[21/9]" style={{ borderColor: borderSubtle, backgroundColor: bg }}>
+                        <div className="pointer-events-none relative aspect-[16/8] max-h-[520px] w-full overflow-hidden border-b sm:aspect-[16/7]" style={{ borderColor: borderSubtle, backgroundColor: bg }}>
                           <img src={coverUrl} alt={proj.title} className="h-full w-full object-cover" />
                         </div>
                       ) : null}
-                      <div className="relative z-10 pointer-events-none grid flex-1 gap-8 p-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(240px,.65fr)] lg:items-center lg:p-10">
+                      <div className={`relative z-10 ${editable ? 'pointer-events-auto' : 'pointer-events-none'} grid flex-1 gap-7 px-6 py-8 sm:px-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(240px,.65fr)] lg:items-center lg:gap-10 lg:px-10 lg:py-10`}>
                         <div className="min-w-0 space-y-4">
                           <p className="font-mono text-xs font-bold uppercase tracking-[0.2em]" style={{ color: primary }}>BÀI TẬP {String(resolvedIdx + 1).padStart(2, '0')}</p>
-                          <h3 className="text-2xl font-bold leading-tight sm:text-4xl" style={{ fontFamily: sectionHeadingFont }}>{proj.title}</h3>
-                          <p className="max-w-3xl text-sm leading-relaxed sm:text-base" style={{ color: mutedText }}>{proj.summary || proj.assignmentBrief}</p>
-                          {proj.tags.length > 0 && <div className="flex flex-wrap gap-2">{proj.tags.map((tag, tagIndex) => <span key={`${tag}-${tagIndex}`} className="rounded-full border px-3 py-1 text-xs" style={{ borderColor: borderSubtle, color: mutedText }}>#{tag.replace(/^#+/, '')}</span>)}</div>}
+                          <h3 className="text-2xl font-bold leading-tight sm:text-4xl" style={{ fontFamily: sectionHeadingFont }}>
+                            {inlineEdit(proj.title, (value) => updateProject(proj.id, { title: value }), 'tên dự án', 'span', false, 'Tên dự án')}
+                          </h3>
+                          {((proj.summary || proj.assignmentBrief) || editable) && (
+                            <p className="max-w-3xl text-sm leading-relaxed sm:text-base" style={{ color: mutedText }}>
+                              {inlineEdit(proj.summary || proj.assignmentBrief || '', (value) => updateProject(proj.id, { summary: value }), 'mô tả dự án', 'span', true, 'Nhập mô tả dự án')}
+                            </p>
+                          )}
+                          {proj.tags.length > 0 && <div className="flex flex-wrap gap-2">{proj.tags.map((tag, tagIndex) => <span key={`${tag}-${tagIndex}`} className="rounded-full border px-3 py-1 text-xs" style={{ borderColor: borderSubtle, color: mutedText }}>#{inlineEdit(tag.replace(/^#+/, ''), (value) => updateProject(proj.id, {
+                            tags: proj.tags.map((entry, entryIndex) =>
+                              entryIndex === tagIndex ? value.replace(/^#+/, '') : entry,
+                            ),
+                          }), 'nhãn dự án', 'span', false, 'Nhãn')}</span>)}</div>}
                         </div>
                         <div className="grid grid-cols-2 gap-3">
                           {proj.metrics.slice(0, 4).map((metric, metricIndex) => (
                             <div key={`${metric.label}-${metricIndex}`} className="min-h-24 rounded-2xl border p-4" style={{ borderColor: borderSubtle, backgroundColor: `color-mix(in srgb, ${bg} 50%, transparent)` }}>
-                              <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: mutedText }}>{metric.label}</p>
-                              <p className="mt-2 text-sm font-bold leading-snug sm:text-base" style={{ color: primary }}>{metric.value}</p>
+                              <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: mutedText }}>
+                                {inlineEdit(metric.label, (value) => updateProject(proj.id, {
+                                  metrics: proj.metrics.map((entry, entryIndex) =>
+                                    entryIndex === metricIndex ? { ...entry, label: value } : entry,
+                                  ),
+                                }), 'nhãn chỉ số dự án', 'span', false, 'Nhãn')}
+                              </p>
+                              <p className="mt-2 text-sm font-bold leading-snug sm:text-base" style={{ color: primary }}>
+                                {inlineEdit(metric.value, (value) => updateProject(proj.id, {
+                                  metrics: proj.metrics.map((entry, entryIndex) =>
+                                    entryIndex === metricIndex ? { ...entry, value } : entry,
+                                  ),
+                                }), 'giá trị chỉ số dự án', 'span', false, 'Giá trị')}
+                              </p>
                             </div>
                           ))}
                         </div>
@@ -1560,6 +1593,24 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
 
         case 'skills': {
           const visibleCategories = getVisibleSkillCategories(section);
+          const columns = section.cardColumns ?? 3;
+          const gridClass =
+            columns === 1 || section.cardWidth === 'full' || section.cardWidth === '100%'
+              ? 'grid-cols-1'
+              : columns === 2
+                ? 'grid-cols-1 md:grid-cols-2'
+                : columns === 4
+                  ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
+                  : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3';
+          const cardAlign = section.cardAlign ?? 'left';
+          const justifySelf =
+            cardAlign === 'center' ? 'center' : cardAlign === 'right' ? 'end' : 'start';
+          const cardMargin =
+            cardAlign === 'center'
+              ? '0 auto'
+              : cardAlign === 'right'
+                ? '0 0 0 auto'
+                : undefined;
           return (
             <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
               <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
@@ -1586,16 +1637,28 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {visibleCategories.map(({ category: cat, index: cIdx }) => (
-                  <div
-                    key={`${cat.name}-${cIdx}`}
-                    className="surface-block flex flex-col justify-between overflow-hidden rounded-3xl border backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5"
-                    style={{
-                      backgroundColor: glassSurface,
-                      borderColor: borderSubtle,
-                    }}
-                  >
+              <div
+                data-skills-columns={String(columns)}
+                data-skills-align={cardAlign}
+                data-skills-layout={section.variant}
+                className={`grid gap-6 ${gridClass}`}
+              >
+                {visibleCategories.map(({ category: cat, index: cIdx }) => {
+                  const cardWidth = resolveCardDimension(cat.width || section.cardWidth);
+                  const cardHeight = resolveCardDimension(cat.height || section.cardHeight);
+                  return (
+                    <div
+                      key={`${cat.name}-${cIdx}`}
+                      className="surface-block flex min-w-0 max-w-full flex-col justify-between overflow-hidden rounded-3xl border backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5"
+                      style={{
+                        backgroundColor: glassSurface,
+                        borderColor: borderSubtle,
+                        width: cardWidth,
+                        minHeight: cardHeight,
+                        justifySelf: cardWidth ? justifySelf : undefined,
+                        margin: cardWidth ? cardMargin : undefined,
+                      }}
+                    >
                     <div
                       className="flex items-center justify-between border-b px-5 py-3 text-[11px] font-bold uppercase tracking-[0.18em]"
                       style={{
@@ -1604,53 +1667,84 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                       }}
                     >
                       <span className="truncate" style={{ color: primary }}>
-                        {cat.name}
+                        {inlineEdit(cat.name, (value) => updateSection(idx, {
+                          ...section,
+                          categories: section.categories.map((category, categoryIndex) =>
+                            categoryIndex === cIdx ? { ...category, name: value } : category,
+                          ),
+                        }), 'nhóm kỹ năng', 'span', false, 'Tên nhóm')}
                       </span>
                       <span className="font-mono tabular-nums" style={{ color: mutedText }}>
                         0{cIdx + 1}
                       </span>
                     </div>
 
-                    <div className="flex-1 space-y-3 p-5">
-                      {cat.skills.map((skill, sIdx) => {
-                        const hasLevel = typeof skill.level === 'number';
-                        return (
-                          <div key={`${skill.name}-${sIdx}`} className="space-y-1.5">
-                            <div className="flex items-center justify-between gap-2 text-xs font-semibold">
-                              <span className="truncate" style={{ color: text }}>
-                                {skill.name}
-                              </span>
-                              {hasLevel && (
-                                <span
-                                  className="font-mono text-[11px] tabular-nums"
-                                  style={{ color: primary }}
-                                >
-                                  {skill.level}%
-                                </span>
-                              )}
-                            </div>
-                            {hasLevel && (
-                              <div
-                                className="h-1.5 w-full overflow-hidden rounded-full"
-                                style={{
-                                  backgroundColor: `color-mix(in srgb, ${bg} 75%, transparent)`,
-                                }}
+                    <div className={section.variant === 'icon-badges' ? 'flex flex-wrap gap-2 p-5' : 'flex-1 space-y-3 p-5'}>
+                      {section.variant === 'icon-badges'
+                        ? cat.skills.map((skill, sIdx) => {
+                            const iconUrl = sanitizeImgSrc(skill.iconUrl);
+                            return (
+                              <span
+                                key={`${skill.name}-${sIdx}`}
+                                className="inline-flex min-h-9 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold"
+                                style={{ borderColor: borderSubtle, backgroundColor: `color-mix(in srgb, ${primary} 8%, transparent)`, color: text }}
                               >
-                                <div
-                                  className="h-full rounded-full"
-                                  style={{
-                                    width: `${Math.max(0, Math.min(100, skill.level ?? 0))}%`,
-                                    background: `linear-gradient(90deg, ${primary}, ${secondary})`,
-                                  }}
-                                />
+                                {iconUrl && <img src={iconUrl} alt="" className="h-4 w-4 shrink-0 rounded object-contain" />}
+                                {inlineEdit(skill.name, (value) => updateSection(idx, {
+                                  ...section,
+                                  categories: section.categories.map((category, categoryIndex) =>
+                                    categoryIndex === cIdx
+                                      ? {
+                                          ...category,
+                                          skills: category.skills.map((item, itemIndex) =>
+                                            itemIndex === sIdx ? { ...item, name: value } : item,
+                                          ),
+                                        }
+                                      : category,
+                                  ),
+                                }), 'kỹ năng', 'span', false, 'Tên kỹ năng')}
+                                {section.variant === 'progress-bars' && typeof skill.level === 'number' && <span className="font-mono text-[10px]" style={{ color: primary }}>{skill.level}%</span>}
+                              </span>
+                            );
+                          })
+                        : cat.skills.map((skill, sIdx) => {
+                            const hasLevel = typeof skill.level === 'number';
+                            return (
+                              <div
+                                key={`${skill.name}-${sIdx}`}
+                                className={section.variant === 'canva-visual-grid' ? 'rounded-xl border p-3' : 'space-y-1.5'}
+                                style={section.variant === 'canva-visual-grid' ? { borderColor: borderSubtle, backgroundColor: `color-mix(in srgb, ${primary} 5%, transparent)` } : undefined}
+                              >
+                                <div className="flex items-center justify-between gap-2 text-xs font-semibold">
+                                  <span className="min-w-0 truncate" style={{ color: text }}>
+                                    {inlineEdit(skill.name, (value) => updateSection(idx, {
+                                      ...section,
+                                      categories: section.categories.map((category, categoryIndex) =>
+                                        categoryIndex === cIdx
+                                          ? {
+                                              ...category,
+                                              skills: category.skills.map((item, itemIndex) =>
+                                                itemIndex === sIdx ? { ...item, name: value } : item,
+                                              ),
+                                            }
+                                          : category,
+                                      ),
+                                    }), 'kỹ năng', 'span', false, 'Tên kỹ năng')}
+                                  </span>
+                                  {section.variant === 'progress-bars' && hasLevel && <span className="shrink-0 font-mono text-[11px] tabular-nums" style={{ color: primary }}>{skill.level}%</span>}
+                                </div>
+                                {hasLevel && section.variant === 'progress-bars' && (
+                                  <div className="h-1.5 w-full overflow-hidden rounded-full" style={{ backgroundColor: `color-mix(in srgb, ${bg} 75%, transparent)` }}>
+                                    <div className="h-full rounded-full" style={{ width: `${Math.max(0, Math.min(100, skill.level ?? 0))}%`, background: `linear-gradient(90deg, ${primary}, ${secondary})` }} />
+                                  </div>
+                                )}
                               </div>
-                            )}
-                          </div>
-                        );
-                      })}
+                            );
+                          })}
                     </div>
-                  </div>
-                ))}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           );
@@ -1692,7 +1786,12 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                       }}
                     >
                       <span className="truncate font-mono" style={{ color: primary }}>
-                        {item.period}
+                        {inlineEdit(item.period, (value) => updateSection(idx, {
+                          ...section,
+                          items: section.items.map((entry, itemIndex) =>
+                            itemIndex === eIdx ? { ...entry, period: value } : entry,
+                          ),
+                        }), 'thời gian kinh nghiệm', 'span', false, 'Thời gian')}
                       </span>
                       <Layers className="h-3.5 w-3.5 shrink-0" style={{ color: primary }} />
                     </div>
@@ -1702,18 +1801,33 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                           className="text-lg font-bold sm:text-xl"
                           style={{ fontFamily: sectionHeadingFont }}
                         >
-                          {item.role}
+                          {inlineEdit(item.role, (value) => updateSection(idx, {
+                            ...section,
+                            items: section.items.map((entry, itemIndex) =>
+                              itemIndex === eIdx ? { ...entry, role: value } : entry,
+                            ),
+                          }), 'vai trò kinh nghiệm', 'span', false, 'Vai trò')}
                         </h3>
                         <p className="mt-0.5 text-xs font-semibold" style={{ color: primary }}>
-                          {item.organization}
+                          {inlineEdit(item.organization, (value) => updateSection(idx, {
+                            ...section,
+                            items: section.items.map((entry, itemIndex) =>
+                              itemIndex === eIdx ? { ...entry, organization: value } : entry,
+                            ),
+                          }), 'tổ chức', 'span', false, 'Tổ chức')}
                         </p>
                       </div>
-                      {item.description && (
+                      {(item.description || editable) && (
                         <p
                           className="text-sm leading-relaxed"
                           style={{ color: mutedText }}
                         >
-                          {item.description}
+                          {inlineEdit(item.description || '', (value) => updateSection(idx, {
+                            ...section,
+                            items: section.items.map((entry, itemIndex) =>
+                              itemIndex === eIdx ? { ...entry, description: value } : entry,
+                            ),
+                          }), 'mô tả kinh nghiệm', 'span', true, 'Mô tả kinh nghiệm')}
                         </p>
                       )}
                       {item.achievements.length > 0 && (
@@ -1728,7 +1842,19 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                                 className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full"
                                 style={{ backgroundColor: primary }}
                               />
-                              <span>{ach}</span>
+                              <span>{inlineEdit(ach, (value) => updateSection(idx, {
+                                ...section,
+                                items: section.items.map((entry, itemIndex) =>
+                                  itemIndex === eIdx
+                                    ? {
+                                        ...entry,
+                                        achievements: entry.achievements.map((achievement, achievementIndex) =>
+                                          achievementIndex === aIdx ? value : achievement,
+                                        ),
+                                      }
+                                    : entry,
+                                ),
+                              }), 'thành tựu', 'span', false, 'Thành tựu')}</span>
                             </li>
                           ))}
                         </ul>
@@ -1742,6 +1868,15 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
         }
 
         case 'education': {
+          const educationLayout = section.variant ?? 'academic-grid';
+          const educationGridClass =
+            educationLayout === 'timeline'
+              ? 'relative grid grid-cols-1 gap-5 pl-6 before:absolute before:bottom-4 before:left-1 before:top-4 before:w-px before:bg-white/10'
+              : educationLayout === 'compact-list'
+                ? 'grid grid-cols-1 gap-3'
+                : educationLayout === 'bento'
+                  ? 'grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3'
+                  : 'grid grid-cols-1 gap-6 md:grid-cols-2';
           return (
             <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
               <div className="mb-10">
@@ -1759,39 +1894,74 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                 </h2>
               </div>
 
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div data-education-layout={educationLayout} className={educationGridClass}>
                 {section.items.map((item, edIdx) => (
                   <div
                     key={`${item.school}-${edIdx}`}
-                    className="surface-block overflow-hidden rounded-3xl border backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5"
+                    className={`surface-block overflow-hidden border backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5 ${
+                      educationLayout === 'compact-list'
+                        ? 'rounded-2xl'
+                        : 'rounded-3xl'
+                    } ${
+                      educationLayout === 'bento' && edIdx === 0 && section.items.length > 2
+                        ? 'md:col-span-2'
+                        : ''
+                    } ${educationLayout === 'timeline' ? 'relative before:absolute before:-left-[26px] before:top-8 before:h-2.5 before:w-2.5 before:rounded-full before:border-2 before:border-[var(--primary)] before:bg-slate-950 before:content-[\'\']' : ''}`}
                     style={{
                       backgroundColor: glassSurface,
-                      borderColor: borderSubtle,
+                      borderColor: educationLayout === 'timeline' ? borderCobalt : borderSubtle,
                     }}
                   >
-                    <div
-                      className="flex items-center justify-between gap-2 border-b px-5 py-3 text-[11px] font-bold uppercase tracking-[0.16em]"
-                      style={{
-                        borderColor: borderSubtle,
-                        backgroundColor: `color-mix(in srgb, ${primary} 8%, transparent)`,
-                      }}
-                    >
-                      <span className="truncate font-mono" style={{ color: primary }}>
-                        {item.period}
-                      </span>
-                      <BookOpen className="h-3.5 w-3.5 shrink-0" style={{ color: primary }} />
-                    </div>
-                    <div className="space-y-2.5 p-6">
+                    {educationLayout !== 'compact-list' && (
+                      <div
+                        className="flex items-center justify-between gap-2 border-b px-5 py-3 text-[11px] font-bold uppercase tracking-[0.16em]"
+                        style={{
+                          borderColor: borderSubtle,
+                          backgroundColor: `color-mix(in srgb, ${primary} 8%, transparent)`,
+                        }}
+                      >
+                        <span className="truncate font-mono" style={{ color: primary }}>
+                          {inlineEdit(item.period, (value) => updateSection(idx, {
+                            ...section,
+                            items: section.items.map((entry, itemIndex) =>
+                              itemIndex === edIdx ? { ...entry, period: value } : entry,
+                            ),
+                          }), 'thời gian học vấn', 'span', false, 'Thời gian')}
+                        </span>
+                        <BookOpen className="h-3.5 w-3.5 shrink-0" style={{ color: primary }} />
+                      </div>
+                    )}
+                    <div className={educationLayout === 'compact-list' ? 'flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:gap-5' : 'space-y-2.5 p-6'}>
+                      {educationLayout === 'compact-list' && (
+                        <span className="shrink-0 font-mono text-xs font-bold" style={{ color: primary }}>
+                          {inlineEdit(item.period, (value) => updateSection(idx, {
+                            ...section,
+                            items: section.items.map((entry, itemIndex) =>
+                              itemIndex === edIdx ? { ...entry, period: value } : entry,
+                            ),
+                          }), 'thời gian học vấn', 'span', false, 'Thời gian')}
+                        </span>
+                      )}
                       <h3
                         className="text-lg font-bold sm:text-xl"
                         style={{ fontFamily: sectionHeadingFont }}
                       >
-                        {item.degree}
+                        {inlineEdit(item.degree, (value) => updateSection(idx, {
+                          ...section,
+                          items: section.items.map((entry, itemIndex) =>
+                            itemIndex === edIdx ? { ...entry, degree: value } : entry,
+                          ),
+                        }), 'bằng cấp', 'span', false, 'Bằng cấp')}
                       </h3>
                       <p className="text-sm font-semibold" style={{ color: primary }}>
-                        {item.school}
+                        {inlineEdit(item.school, (value) => updateSection(idx, {
+                          ...section,
+                          items: section.items.map((entry, itemIndex) =>
+                            itemIndex === edIdx ? { ...entry, school: value } : entry,
+                          ),
+                        }), 'trường học', 'span', false, 'Trường học')}
                       </p>
-                      {item.gpaOrHonors && (
+                      {(item.gpaOrHonors || editable) && (
                         <div
                           className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold"
                           style={{
@@ -1801,15 +1971,27 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                           }}
                         >
                           <Award className="h-3.5 w-3.5" />
-                          <span>{item.gpaOrHonors}</span>
+                          <span>
+                            {inlineEdit(item.gpaOrHonors || '', (value) => updateSection(idx, {
+                              ...section,
+                              items: section.items.map((entry, itemIndex) =>
+                                itemIndex === edIdx ? { ...entry, gpaOrHonors: value } : entry,
+                              ),
+                            }), 'thành tích học tập', 'span', false, 'GPA hoặc thành tích')}
+                          </span>
                         </div>
                       )}
-                      {item.details && (
+                      {(item.details || editable) && (
                         <p
                           className="pt-1 text-sm leading-relaxed"
                           style={{ color: mutedText }}
                         >
-                          {item.details}
+                          {inlineEdit(item.details || '', (value) => updateSection(idx, {
+                            ...section,
+                            items: section.items.map((entry, itemIndex) =>
+                              itemIndex === edIdx ? { ...entry, details: value } : entry,
+                            ),
+                          }), 'chi tiết học vấn', 'span', true, 'Chi tiết học vấn')}
                         </p>
                       )}
                     </div>
@@ -2121,8 +2303,14 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                     style={{ borderColor: borderSubtle, color: mutedText }}
                   >
                     <span className="font-bold" style={{ color: text }}>
-                      {section.thankYouTitle || 'Thank You !'} —{' '}
-                      {section.thankYouMessage || 'THANK YOU FOR WATCHING!'}
+                      {inlineEdit(section.thankYouTitle || 'Thank You !', (value) => updateSection(idx, {
+                        ...section,
+                        thankYouTitle: value,
+                      }), 'lời cảm ơn', 'span', false, 'Thank You !')} —{' '}
+                      {inlineEdit(section.thankYouMessage || 'THANK YOU FOR WATCHING!', (value) => updateSection(idx, {
+                        ...section,
+                        thankYouMessage: value,
+                      }), 'nội dung cảm ơn', 'span', false, 'THANK YOU FOR WATCHING!')}
                     </span>
                     {section.courseInfo?.courseCode && (
                       <span className="font-mono text-[11px]" style={{ color: primary }}>
@@ -2137,17 +2325,15 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
 
                 {/* Right: ↗ Social & Direct Contact Link Cards */}
                 <div className="space-y-3 lg:col-span-5">
-                  {ownerEmail && (
-                    <a
-                      href={`mailto:${ownerEmail}`}
-                      onClick={(e) => e.stopPropagation()}
-                      className="group flex min-h-[68px] items-center justify-between gap-3 rounded-2xl border p-4 backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5"
-                      style={{
-                        backgroundColor: glassSurface,
-                        borderColor: borderCobalt,
-                      }}
-                    >
-                      <div className="flex min-w-0 items-center gap-3">
+                  {(editable || ownerEmail) && (
+                    editable ? (
+                      <div
+                        className="flex min-h-[68px] items-center gap-3 rounded-2xl border p-4 backdrop-blur-xl"
+                        style={{
+                          backgroundColor: glassSurface,
+                          borderColor: borderCobalt,
+                        }}
+                      >
                         <span
                           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
                           style={{
@@ -2157,21 +2343,54 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                         >
                           <Mail className="h-4 w-4" />
                         </span>
-                        <div className="min-w-0">
+                        <div className="min-w-0 flex-1">
                           <p
                             className="font-mono text-[10px] font-bold uppercase tracking-[0.18em]"
                             style={{ color: primary }}
                           >
                             EMAIL TRỰC TIẾP
                           </p>
-                          <p className="truncate text-sm font-semibold">{ownerEmail}</p>
+                          <p className="truncate text-sm font-semibold">
+                            {inlineEdit(ownerEmail || '', (value) => updateAboutContact('email', value), 'email', 'span', false, 'Nhập email')}
+                          </p>
                         </div>
                       </div>
-                      <ArrowUpRight
-                        className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                        style={{ color: primary }}
-                      />
-                    </a>
+                    ) : (
+                      <a
+                        href={`mailto:${ownerEmail}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="group flex min-h-[68px] items-center justify-between gap-3 rounded-2xl border p-4 backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5"
+                        style={{
+                          backgroundColor: glassSurface,
+                          borderColor: borderCobalt,
+                        }}
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span
+                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+                            style={{
+                              backgroundColor: `color-mix(in srgb, ${primary} 16%, transparent)`,
+                              color: primary,
+                            }}
+                          >
+                            <Mail className="h-4 w-4" />
+                          </span>
+                          <div className="min-w-0">
+                            <p
+                              className="font-mono text-[10px] font-bold uppercase tracking-[0.18em]"
+                              style={{ color: primary }}
+                            >
+                              EMAIL TRỰC TIẾP
+                            </p>
+                            <p className="truncate text-sm font-semibold">{ownerEmail}</p>
+                          </div>
+                        </div>
+                        <ArrowUpRight
+                          className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                          style={{ color: primary }}
+                        />
+                      </a>
+                    )
                   )}
 
                   {ownerSocials.map((soc, sIdx) => {
@@ -2339,6 +2558,22 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
         .cl-pulse-dot {
           animation: clPulseDot 2.4s ease-in-out infinite;
         }
+        .cl-nav-scroll {
+          scrollbar-width: thin;
+          scrollbar-color: color-mix(in srgb, var(--primary) 65%, transparent) transparent;
+          overscroll-behavior-x: contain;
+          scroll-behavior: smooth;
+        }
+        .cl-nav-scroll::-webkit-scrollbar {
+          height: 3px;
+        }
+        .cl-nav-scroll::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        .cl-nav-scroll::-webkit-scrollbar-thumb {
+          border-radius: 999px;
+          background: color-mix(in srgb, var(--primary) 65%, transparent);
+        }
         [data-section-custom-heading-color="true"] .cl-gradient-text {
           background: none !important;
           -webkit-text-fill-color: currentColor !important;
@@ -2401,21 +2636,21 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
 
       {/* Centered Floating Dark Glass Pill Dock */}
       <header
-        className={`z-30 mx-auto max-w-6xl px-3 sm:px-6 no-print ${
+        className={`z-30 mx-auto max-w-[1600px] px-3 sm:px-6 no-print ${
           hasTopPublicToc ? 'relative pt-14' : 'sticky top-3 pt-3'
         }`}
       >
         <div
-          className="mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full border px-3 py-1.5 shadow-2xl backdrop-blur-xl sm:px-4"
+          className="mx-auto flex max-w-[1600px] items-center justify-between gap-3 rounded-full border px-3 py-2 shadow-[0_10px_36px_-20px_rgba(0,0,0,0.9)] backdrop-blur-2xl sm:px-5"
           style={{
-            backgroundColor: dockBg,
-            borderColor: 'rgba(255, 255, 255, 0.15)',
+            backgroundColor: `color-mix(in srgb, ${bg} 78%, transparent)`,
+            borderColor: 'rgba(255, 255, 255, 0.1)',
           }}
         >
           {/* Brand Pill */}
-          <div className="flex min-w-0 items-center gap-2 pl-1">
+          <div className="flex min-w-0 shrink-0 items-center gap-2.5 pl-1 sm:gap-3">
             <span
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold ring-1 ring-white/15"
               style={{
                 background: `linear-gradient(135deg, ${primary}, ${secondary})`,
                 color: onPrimary,
@@ -2423,7 +2658,7 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
             >
               {getInitials(ownerName)}
             </span>
-            <span className="max-w-[115px] truncate text-xs font-bold sm:max-w-[160px] sm:text-sm">
+            <span className="max-w-[110px] truncate text-xs font-bold tracking-tight sm:max-w-[180px] sm:text-sm">
               {ownerName}
             </span>
           </div>
@@ -2431,7 +2666,7 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
           {/* Desktop / Tablet Scrollable Section Pills */}
           <nav
             aria-label="Điều hướng Cyber Lanyard"
-            className="hidden min-w-0 flex-1 items-center justify-center gap-0 overflow-x-auto no-scrollbar xl:flex"
+            className="cl-nav-scroll hidden min-w-0 flex-1 items-center justify-center gap-1.5 overflow-x-auto px-2 pb-0.5 xl:flex"
           >
             {sections.map((sec, idx) => {
               const isNavActive = activeSectionIndex === idx;
@@ -2441,15 +2676,16 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                   href={`#${sec.type}`}
                   onClick={(e) => handleDockNavClick(e, idx, sec.type)}
                   aria-current={isNavActive ? 'location' : undefined}
-                  className="inline-flex min-h-[36px] shrink-0 items-center rounded-full px-1 py-1 text-xs font-semibold transition-all"
+                  className="inline-flex min-h-[34px] shrink-0 items-center whitespace-nowrap rounded-full border px-3 text-[11px] font-semibold tracking-[0.01em] transition-colors hover:bg-white/[0.06]"
                   style={
                     isNavActive
                       ? {
-                          backgroundColor: primary,
-                          color: onPrimary,
-                          boxShadow: `0 0 18px -4px ${primary}`,
+                          borderColor: `color-mix(in srgb, ${primary} 34%, transparent)`,
+                          backgroundColor: `color-mix(in srgb, ${primary} 14%, transparent)`,
+                          color: primary,
                         }
                       : {
+                          borderColor: 'transparent',
                           color: mutedText,
                         }
                   }
@@ -2471,7 +2707,7 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                   ? 'Reduced motion đang bật trên thiết bị'
                   : 'Bật / Tắt hiệu ứng nghiêng 3D thẻ'
               }
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider transition-colors"
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.12em] transition-colors"
               style={{
                 borderColor: effectiveTilt ? primary : borderSubtle,
                 backgroundColor: effectiveTilt
@@ -2556,11 +2792,12 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
           theme={theme}
           allProjects={modalState.projects}
           currentIndex={modalState.index}
-          onNavigateProject={(_proj, nextIndex) =>
+          onNavigateProject={(_proj, nextIndex) => {
+            setSelectedProjectIndex(nextIndex);
             setModalState((prev) =>
               prev ? { ...prev, index: nextIndex } : null,
-            )
-          }
+            );
+          }}
           navigationLoop={modalState.navigationLoop}
           onClose={() => setModalState(null)}
         />
