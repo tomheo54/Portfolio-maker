@@ -14,7 +14,7 @@
   "theme": {
     "primaryColor": "#69A5FF",
     "secondaryColor": "#2563EB",
-    "backgroundColor": "#03060C",
+    "backgroundColor": "#000c24",
     "surfaceColor": "#0B1222",
     "textColor": "#F3F7FF",
     "headingFont": "Plus Jakarta Sans",
