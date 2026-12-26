@@ -10,6 +10,7 @@ import {
   PortfolioSourceManifestSchema,
   PORTFOLIO_SOURCE_VERSION,
 } from "@/schema/portfolio-archive.schema";
+import { compressImageBlobToDataUrl } from "@/utils/compress-image-client";
 
 interface PortfolioArchiveImporterProps {
   onImported: (document: PortfolioDocument) => void;
@@ -66,6 +67,10 @@ async function restoreArchiveAssets(
     }
     const mimeType = mimeTypeForPath(relativePath);
     const blob = await entry.async("blob");
+    if (mimeType.startsWith("image/")) {
+      const { dataUrl } = await compressImageBlobToDataUrl(blob, mimeType);
+      return dataUrl;
+    }
     return blobToDataUrl(blob.slice(0, blob.size, mimeType));
   }
 

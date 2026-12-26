@@ -1,5 +1,6 @@
 import type { ProjectMediaItem } from "@/schema/portfolio.schema";
 import JSZip from "jszip";
+import { compressImageBlobToDataUrl } from "@/utils/compress-image-client";
 
 const DATABASE_NAME = "portfolio-studio-image-library";
 const STORE_NAME = "images";
@@ -81,16 +82,9 @@ export async function clearPortfolioLibrary(): Promise<void> {
   }
 }
 
-export function imageFileToDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () =>
-      typeof reader.result === "string"
-        ? resolve(reader.result)
-        : reject(new Error("Không đọc được nội dung ảnh."));
-    reader.onerror = () => reject(reader.error ?? new Error("Không đọc được ảnh."));
-    reader.readAsDataURL(file);
-  });
+export async function imageFileToDataUrl(file: File): Promise<string> {
+  const { dataUrl } = await compressImageBlobToDataUrl(file, file.type);
+  return dataUrl;
 }
 
 /**
@@ -134,8 +128,8 @@ export async function extractImagesFromDocxFile(file: File): Promise<ProjectMedi
         ? "image/bmp"
         : "image/png";
 
-    const base64 = await entry.zipEntry.async("base64");
-    const dataUrl = `data:${mimeType};base64,${base64}`;
+    const rawBlob = await entry.zipEntry.async("blob");
+    const { dataUrl } = await compressImageBlobToDataUrl(rawBlob, mimeType);
 
     results.push({
       id: crypto.randomUUID(),

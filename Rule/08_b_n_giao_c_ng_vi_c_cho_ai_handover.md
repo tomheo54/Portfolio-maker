@@ -4,29 +4,25 @@ Cập nhật: 26/12/2026
 
 | Hạng mục | Trạng thái |
 |---|---|
-| Workspace | `E:\Vibe code\Porfollio`, branch `chore/remove-beta-v2`; `origin/main` is at `bc418c69`. |
+| Workspace | `E:\Vibe code\Porfollio`, branch `main` (commit `1a2c2c7` đã push fix `wrangler.jsonc` `assets.html_handling`/`not_found_handling`). |
 | Source rules | `AGENTS.md` là luật dự án duy nhất; `CLAUDE.md` là entry-point Claude Code. |
-| Safety | Bảo toàn thay đổi người dùng; không reset/clean/revert/commit/push/merge/deploy nếu chưa yêu cầu. Không restart port `3000`, `3220`, `3222`; không build đè `.next`. |
-| Tình trạng gần nhất | Beta v2 removal/Wrangler OpenNext config đã được push lên `origin/main` tại `bc418c69`; Vercel/font/adapter fixes tiếp theo ở `22e4e5f3`. Task hiện tại: Cloudflare R2 storage cho portfolio và uploads, migrator dữ liệu hiện có, giữ Vercel filesystem/Redis fallback. |
-| Bước tiếp theo | Wrangler chưa authenticated. Người dùng tạo bucket/binding `DU_LIEU_KHACH_HANG`, đặt R2 API credentials cục bộ rồi chạy `npm run migrate:r2`; deploy Worker và xác nhận URLs trước DNS cutover. Chưa push R2 changes. |
+| Safety | Bảo toàn thay đổi người dùng; không reset/clean/revert/commit/push/merge/deploy nếu chưa yêu cầu. |
+| Tình trạng gần nhất | Đã nén ảnh WebP (`max 1280px, q75`) toàn bộ 41/47 file portfolio JSON quá lớn trong `data/portfolios/`: **417.47 MB → 59.76 MB** (-85.7%), file lớn nhất còn **4.27 MB** (`nguyenthidiemquynhportfolio.json`: 11.94 MB → 1.80 MB; `lehuyenmyportfolio.json`: 34.29 MB → 2.94 MB). Đã thêm bộ nén ảnh tự động cho cả trích xuất DOCX phía server (`compress-docx-image.ts` + `docx-parser.ts`) và phía trình duyệt (`compress-image-client.ts` + `portfolio-image-library.ts`, `DocxImportWizard.tsx`, `PortfolioArchiveImporter.tsx`). |
+| Bước tiếp theo | Chạy `npm run migrate:r2` (với biến `CLOUDFLARE_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`) để đồng bộ các file JSON đã nén lên Cloudflare R2 bucket `portfolio-data`, sau đó tải lại `/nguyenthidiemquynhportfolio` kiểm tra hết lỗi 1102. |
 
 ## Files updated
 
-- `package.json`, `package-lock.json`: `next` & `eslint-config-next` -> `15.5.31`; gỡ `@vercel/kv`.
-- `next.config.mjs`: `serverExternalPackages`.
-- `tsconfig.json`: thêm `"target": "ES2017"`.
-- `src/app/layout.tsx`: bỏ toàn bộ `next/font/google` build-time fetch, giữ các font family bằng CSS vars và một Google Fonts stylesheet runtime.
-- `package.json`, `package-lock.json`: thêm `@opennextjs/cloudflare`, Wrangler cùng `preview`/`deploy` scripts.
-- `src/components/motion/motion-features.ts`: `domAnimation` -> `domMax` (sửa `layoutId` cho `StudioAtelierTemplate` & `ContourTelemetryTemplate`).
-- `src/components/motion/ContourTelemetryMotion.tsx`: thay gán `containerRef.current` trong render bằng `useMemo`.
-- `src/components/motion/PortfolioMotionPrimitives.tsx`: bỏ wrapper `MotionPreferenceProvider` lồng lặp trên từng item.
-- `src/templates/archetypes/FolioFlowTemplate.tsx`: bọc root bằng `MotionPreferenceProvider` (fix `<m.section>` ngoài `LazyMotion`), bỏ wrapper lồng quanh marquee.
-- `src/services/deployment/auth-config.ts`: nhận diện env Cloudflare để không tắt xác thực.
-- Async `cookies()` / `params`: `src/services/deployment/private-api-guard.ts`, 6 API routes, 2 dynamic pages, 2 beta routes.
+- `data/portfolios/*.json` (41 files): nén ảnh base64 sang WebP 1280px q75 (giữ nguyên SVG/GIF và ảnh nhỏ hơn 40KB).
+- `scripts/compress-existing-portfolios.mjs`: script nén tái sử dụng có cache SHA-256.
+- `src/utils/compress-image-client.ts`: nén ảnh phía trình duyệt qua Canvas → WebP/JPEG (max 1280px, q0.75, bỏ qua SVG/GIF và ảnh < 64KB).
+- `src/services/docx/compress-docx-image.ts`: nén ảnh DOCX phía server Node bằng `sharp` (dynamic import ẩn khỏi bundler, tự bỏ qua trên Cloudflare Workers).
+- `src/services/docx/docx-parser.ts`: gọi `compressExtractedImageBuffer` khi trích xuất ảnh DOCX.
+- `src/services/browser/portfolio-image-library.ts`: nén ảnh trong `extractImagesFromDocxFile` và `imageFileToDataUrl`.
+- `src/components/studio/DocxImportWizard.tsx`, `src/components/studio/PortfolioArchiveImporter.tsx`: nén ảnh đại diện và ảnh khôi phục từ ZIP.
 
 ## Verification
 
-- `next build` cô lập trên ổ `E:` (`BUILD_EXIT=0`): **pass** (`Compiled successfully in 15.3s`, `Generating static pages (20/20)`, `Middleware 34.3 kB`). Thư mục tạm `.tmp-next15-verify` đã dọn sạch.
-- `npm run typecheck`: **pass** (exit 0).
-- `npm run check:templates`: **pass** (6 files).
-- `git diff --check`: **pass**.
+- `node scripts/compress-existing-portfolios.mjs`: pass (`41/47` files, `417.47 MB -> 59.76 MB`).
+- JSON validation: `47 OK, 0 BAD`, max `4.27 MB`.
+- `npm run typecheck`: xem lần chạy cuối.
+- `git diff --check -- src scripts`: pass.

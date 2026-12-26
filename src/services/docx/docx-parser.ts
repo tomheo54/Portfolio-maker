@@ -8,6 +8,7 @@ import type {
   RawDocxExtractionResult,
 } from '@/schema/docx-ingestion.schema';
 import { saveUploadedMedia } from '@/services/storage/uploaded-media-storage';
+import { compressExtractedImageBuffer } from './compress-docx-image';
 
 const MIME_TO_EXT: Record<string, string> = {
   'image/png': 'png',
@@ -215,9 +216,11 @@ export async function parseDocxBuffer(
     {
       convertImage: mammoth.images.imgElement(async (image) => {
         imageCounter += 1;
-        const imgBuffer = await image.read();
-        const mimeType = image.contentType || 'image/png';
-        const ext = MIME_TO_EXT[mimeType] || 'png';
+        const rawImgBuffer = await image.read();
+        const rawMimeType = image.contentType || 'image/png';
+        const rawExt = MIME_TO_EXT[rawMimeType] || 'png';
+        const { buffer: imgBuffer, mimeType, ext } =
+          await compressExtractedImageBuffer(rawImgBuffer, rawMimeType, rawExt);
         const hash = crypto
           .createHash('md5')
           .update(imgBuffer)

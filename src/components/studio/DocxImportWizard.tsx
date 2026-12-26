@@ -36,6 +36,7 @@ import {
   CANVA_REFERENCE_THEME,
   usePortfolioStore,
 } from '@/store/usePortfolioStore';
+import { compressImageBlobToDataUrl } from '@/utils/compress-image-client';
 
 export interface DocxImportWizardProps {
   open: boolean;
@@ -180,26 +181,22 @@ export function DocxImportWizard({ open, onClose }: DocxImportWizardProps) {
     setFiles(reordered.map((item) => item.file));
   };
 
-  const handleAvatarFilePick = (picked: FileList | null) => {
+  const handleAvatarFilePick = async (picked: FileList | null) => {
     const file = picked?.[0];
     if (!file) return;
     if (!file.type.startsWith('image/')) {
       setErrorMsg('Vui lòng chọn file ảnh hợp lệ (PNG, JPG, WEBP, SVG).');
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setErrorMsg(null);
-        setAvatarPreviewError(false);
-        setAvatarFileName(file.name);
-        setAvatarUrl(reader.result);
-      }
-    };
-    reader.onerror = () => {
+    try {
+      const { dataUrl } = await compressImageBlobToDataUrl(file, file.type);
+      setErrorMsg(null);
+      setAvatarPreviewError(false);
+      setAvatarFileName(file.name);
+      setAvatarUrl(dataUrl);
+    } catch {
       setErrorMsg('Không thể đọc file ảnh đại diện. Vui lòng thử lại.');
-    };
-    reader.readAsDataURL(file);
+    }
   };
 
   const ingestQueuedFile = async (taskId: string) => {
