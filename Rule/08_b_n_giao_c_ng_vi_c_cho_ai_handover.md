@@ -4,18 +4,19 @@ Cập nhật: 26/12/2026
 
 | Hạng mục | Trạng thái |
 |---|---|
-| Workspace | `E:\Vibe code\Porfollio`, branch `chore/remove-beta-v2`; `main` remains at `c727a9789c28e910468289009b89ca40333435c0`. |
+| Workspace | `E:\Vibe code\Porfollio`, branch `chore/remove-beta-v2`; `origin/main` is at `bc418c69`. |
 | Source rules | `AGENTS.md` là luật dự án duy nhất; `CLAUDE.md` là entry-point Claude Code. |
 | Safety | Bảo toàn thay đổi người dùng; không reset/clean/revert/commit/push/merge/deploy nếu chưa yêu cầu. Không restart port `3000`, `3220`, `3222`; không build đè `.next`. |
-| Tình trạng gần nhất | Wrangler/OpenNext config đã tạo cho Worker `portfolio-maker`, gồm self-reference cùng tên để tránh binding lệch `portfolio-factory`; chưa cài package và chưa deploy. Beta v2 removal vẫn nằm trên branch riêng, chưa commit. |
-| Bước tiếp theo | Cài `@opennextjs/cloudflare` và `wrangler`, chạy `opennextjs-cloudflare build` rồi preview; nếu Cloudflare báo self-reference chưa tồn tại, deploy bootstrap không có binding một lần rồi thêm lại binding và deploy. |
+| Tình trạng gần nhất | Beta v2 removal và Wrangler/OpenNext config đã được push lên `origin/main` tại `bc418c69`. Task hiện tại: thay toàn bộ `next/font/google` trong root layout bằng CSS variables và Google Fonts runtime stylesheet để loại bỏ lỗi parse font khi Vercel build; thêm OpenNext/Wrangler dependencies và scripts để sửa lỗi thiếu adapter module. |
+| Bước tiếp theo | Vercel chạy lại `npm run build`; local `.next` đang tồn tại nên chưa chạy build tại workspace để tránh ghi đè. Chưa push các sửa mới sau `bc418c69`. |
 
 ## Files updated
 
 - `package.json`, `package-lock.json`: `next` & `eslint-config-next` -> `15.5.31`; gỡ `@vercel/kv`.
 - `next.config.mjs`: `serverExternalPackages`.
 - `tsconfig.json`: thêm `"target": "ES2017"`.
-- `src/app/layout.tsx`: chuyển `Cinzel` (`l/font?kit=` gây crash `loader.js:122`) và `Shippori Mincho B1` (610 files) sang `<link>` CSS Google Fonts gộp; giữ nguyên CSS vars `--font-cinzel`, `--font-shippori-mincho` và 10 font `next/font/google` còn lại.
+- `src/app/layout.tsx`: bỏ toàn bộ `next/font/google` build-time fetch, giữ các font family bằng CSS vars và một Google Fonts stylesheet runtime.
+- `package.json`, `package-lock.json`: thêm `@opennextjs/cloudflare`, Wrangler cùng `preview`/`deploy` scripts.
 - `src/components/motion/motion-features.ts`: `domAnimation` -> `domMax` (sửa `layoutId` cho `StudioAtelierTemplate` & `ContourTelemetryTemplate`).
 - `src/components/motion/ContourTelemetryMotion.tsx`: thay gán `containerRef.current` trong render bằng `useMemo`.
 - `src/components/motion/PortfolioMotionPrimitives.tsx`: bỏ wrapper `MotionPreferenceProvider` lồng lặp trên từng item.

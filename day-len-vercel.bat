@@ -14,7 +14,7 @@ echo.
 echo [*] Dang gom toan bo du lieu (file JSON, anh DOCX, ma nguon)...
 git add .
 
-set COMMIT_MSG=update: cap nhat portfolio moi [%date% %time%]
+set COMMIT_MSG=update: portfolio fix bug [%date% %time%]
 git commit -m "%COMMIT_MSG%"
 
 echo.
