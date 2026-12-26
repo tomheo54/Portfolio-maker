@@ -1,8 +1,8 @@
+import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
 import {
   Be_Vietnam_Pro,
   Bricolage_Grotesque,
-  Cinzel,
   Cormorant_Garamond,
   EB_Garamond,
   Lora,
@@ -10,7 +10,6 @@ import {
   Onest,
   Playfair_Display,
   Plus_Jakarta_Sans,
-  Shippori_Mincho_B1,
   Space_Grotesk,
 } from 'next/font/google';
 import './globals.css';
@@ -77,18 +76,6 @@ const ebGaramond = EB_Garamond({
   variable: '--font-eb-garamond',
 });
 
-const cinzel = Cinzel({
-  subsets: ['latin', 'latin-ext'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-cinzel',
-});
-
-const shipporiMincho = Shippori_Mincho_B1({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-shippori-mincho',
-});
-
 export const metadata: Metadata = {
   title: 'AI Portfolio Factory | DOCX Assignment-to-Portfolio Builder',
   description:
@@ -103,8 +90,22 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`${beVietnamPro.variable} ${playfairDisplay.variable} ${lora.variable} ${plusJakarta.variable} ${merriweather.variable} ${spaceGrotesk.variable} ${cormorantGaramond.variable} ${bricolageGrotesque.variable} ${onest.variable} ${ebGaramond.variable} ${cinzel.variable} ${shipporiMincho.variable}`}
+      className={`${beVietnamPro.variable} ${playfairDisplay.variable} ${lora.variable} ${plusJakarta.variable} ${merriweather.variable} ${spaceGrotesk.variable} ${cormorantGaramond.variable} ${bricolageGrotesque.variable} ${onest.variable} ${ebGaramond.variable}`}
+      style={
+        {
+          '--font-cinzel': '"Cinzel", Georgia, serif',
+          '--font-shippori-mincho': '"Shippori Mincho B1", serif',
+        } as CSSProperties
+      }
     >
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400..700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"
+        />
+      </head>
       <body className="min-h-screen antialiased">{children}</body>
     </html>
   );

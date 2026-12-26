@@ -457,6 +457,7 @@ export function FolioFlowTemplate({
     .join(' ');
 
   return (
+    <MotionPreferenceProvider>
     <div
       ref={rootRef}
       data-ff-editable={editable ? 'true' : 'false'}
@@ -1509,35 +1510,33 @@ export function FolioFlowTemplate({
               color: isOnCreamSurface ? cobalt : cream,
             }}
           >
-            <MotionPreferenceProvider>
-              <m.div
-                className="ff-marquee text-[10px] font-semibold uppercase tracking-[0.28em]"
-                data-testid="ff-marquee-track"
-                data-loop-groups="3"
-                data-sequences-per-group="3"
-                data-motion-state={motionStarted && !marqueePaused ? 'running' : 'paused'}
-                animate={motionStarted && !marqueePaused ? { x: '-33.333333%' } : { x: 0 }}
-                transition={
-                  motionStarted && !marqueePaused
-                    ? { duration: 24, ease: 'linear', repeat: Infinity, repeatType: 'loop' }
-                    : { duration: 0 }
-                }
-              >
-                {[0, 1, 2].map((copy) => (
-                  <div
-                    key={copy}
-                    className="ff-ticker-content"
-                    aria-hidden={copy === 0 ? undefined : 'true'}
-                  >
-                    <span>{displayName}</span>
-                    <span>•</span>
-                    <span>{displayRole}</span>
-                    <span>•</span>
-                    <span>{projSec ? `${projSec.projects.length} DỰ ÁN TIÊU BIỂU` : 'FOLIO FLOW'}</span>
-                  </div>
-                ))}
-              </m.div>
-            </MotionPreferenceProvider>
+            <m.div
+              className="ff-marquee text-[10px] font-semibold uppercase tracking-[0.28em]"
+              data-testid="ff-marquee-track"
+              data-loop-groups="3"
+              data-sequences-per-group="3"
+              data-motion-state={motionStarted && !marqueePaused ? 'running' : 'paused'}
+              animate={motionStarted && !marqueePaused ? { x: '-33.333333%' } : { x: 0 }}
+              transition={
+                motionStarted && !marqueePaused
+                  ? { duration: 24, ease: 'linear', repeat: Infinity, repeatType: 'loop' }
+                  : { duration: 0 }
+              }
+            >
+              {[0, 1, 2].map((copy) => (
+                <div
+                  key={copy}
+                  className="ff-ticker-content"
+                  aria-hidden={copy === 0 ? undefined : 'true'}
+                >
+                  <span>{displayName}</span>
+                  <span>•</span>
+                  <span>{displayRole}</span>
+                  <span>•</span>
+                  <span>{projSec ? `${projSec.projects.length} DỰ ÁN TIÊU BIỂU` : 'FOLIO FLOW'}</span>
+                </div>
+              ))}
+            </m.div>
           </div>
 
           <div className="ff-custom-scrollbar" data-testid="ff-custom-scrollbar" data-ff-surface={isOnCreamSurface ? 'cream' : 'cobalt'} aria-hidden="true">
@@ -2723,5 +2722,6 @@ export function FolioFlowTemplate({
         />
       )}
     </div>
+    </MotionPreferenceProvider>
   );
 }

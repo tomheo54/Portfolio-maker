@@ -102,7 +102,7 @@ function inferNameFromFilename(fileName: string): string {
 }
 
 export async function POST(req: NextRequest) {
-  const unavailable = privateApiUnavailableResponse('/api/batch');
+  const unavailable = await privateApiUnavailableResponse('/api/batch');
   if (unavailable) return unavailable;
 
   try {

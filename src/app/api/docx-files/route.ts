@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 const DOCX_DIRECTORY = path.resolve(process.cwd(), "data/docx-files");
 
 export async function POST(request: NextRequest) {
-  const unavailable = privateApiUnavailableResponse('/api/docx-files');
+  const unavailable = await privateApiUnavailableResponse('/api/docx-files');
   if (unavailable) return unavailable;
 
   try {
@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
-  const unavailable = privateApiUnavailableResponse('/api/docx-files');
+  const unavailable = await privateApiUnavailableResponse('/api/docx-files');
   if (unavailable) return unavailable;
 
   const id = request.nextUrl.searchParams.get("id") ?? "";

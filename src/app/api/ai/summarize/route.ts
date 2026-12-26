@@ -4,7 +4,7 @@ import { SummarizeAssignmentsRequestSchema } from '@/schema/docx-ingestion.schem
 import { summarizeAssignments } from '@/services/ai/summarize-assignments';
 
 export async function POST(req: NextRequest) {
-  const unavailable = privateApiUnavailableResponse('/api/ai/summarize');
+  const unavailable = await privateApiUnavailableResponse('/api/ai/summarize');
   if (unavailable) return unavailable;
 
   try {

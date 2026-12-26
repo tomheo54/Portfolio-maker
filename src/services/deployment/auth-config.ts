@@ -4,9 +4,15 @@ export function getAdminPassword(): string {
 
 export function isLocalEnvironment(): boolean {
   if (process.env.NODE_ENV === 'development') return true;
-  // If not on Vercel or Netlify and PORTFOLIO_PUBLIC_ONLY is not set
-  if (!process.env.VERCEL && !process.env.NETLIFY && !process.env.PORTFOLIO_PUBLIC_ONLY) {
-    return true;
-  }
-  return false;
+  const isDeployedPlatform = Boolean(
+    process.env.VERCEL ||
+      process.env.NETLIFY ||
+      process.env.CF_PAGES ||
+      process.env.CF_PAGES_URL ||
+      process.env.CF_ACCOUNT_ID ||
+      process.env.WORKERS_CI ||
+      process.env.CLOUDFLARE ||
+      process.env.PORTFOLIO_PUBLIC_ONLY
+  );
+  return !isDeployedPlatform;
 }

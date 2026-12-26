@@ -6,11 +6,12 @@ import {
 
 export async function GET(
   _request: Request,
-  { params }: { params: { slug: string; assetPath: string[] } },
+  { params }: { params: Promise<{ slug: string; assetPath: string[] }> },
 ) {
+  const { slug, assetPath } = await params;
   const file = await readPublishedBetaFile(
-    params.slug,
-    params.assetPath.join('/'),
+    slug,
+    assetPath.join('/'),
   );
   if (!file) return new NextResponse('Không tìm thấy tệp website.', { status: 404 });
 

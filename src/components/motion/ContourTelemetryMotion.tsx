@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import * as m from 'motion/react-m';
 
@@ -34,11 +34,13 @@ export function ContourScrollProgress({
   scrollContainer: HTMLElement | null;
 }) {
   const reduceMotion = useReducedMotion();
-  const containerRef = useRef<HTMLElement | null>(scrollContainer);
-  containerRef.current = scrollContainer;
+  const containerRef = useMemo(
+    () => (scrollContainer ? { current: scrollContainer } : undefined),
+    [scrollContainer],
+  );
 
   const { scrollYProgress } = useScroll(
-    scrollContainer ? { container: containerRef } : undefined,
+    containerRef ? { container: containerRef } : undefined,
   );
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 240,
@@ -70,12 +72,14 @@ export function ContourParallax({
 }) {
   const reduceMotion = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
-  const containerRef = useRef<HTMLElement | null>(scrollContainer);
-  containerRef.current = scrollContainer;
+  const containerRef = useMemo(
+    () => (scrollContainer ? { current: scrollContainer } : undefined),
+    [scrollContainer],
+  );
 
   const { scrollYProgress } = useScroll({
     target: ref,
-    container: scrollContainer ? containerRef : undefined,
+    container: containerRef,
     offset: ['start end', 'end start'],
   });
   const y = useTransform(scrollYProgress, [0, 1], [-offset, offset]);

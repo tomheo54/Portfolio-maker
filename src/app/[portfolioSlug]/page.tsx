@@ -9,11 +9,12 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata({
   params,
 }: {
-  params: { portfolioSlug: string };
+  params: Promise<{ portfolioSlug: string }>;
 }): Promise<Metadata> {
-  let doc = getPortfolioBySlug(params.portfolioSlug);
+  const { portfolioSlug } = await params;
+  let doc = getPortfolioBySlug(portfolioSlug);
   if (!doc) {
-    doc = await getPortfolioFromCloud(params.portfolioSlug);
+    doc = await getPortfolioFromCloud(portfolioSlug);
   }
   if (!doc) {
     return { title: 'Portfolio Viewer' };
@@ -32,12 +33,13 @@ export async function generateMetadata({
 export default async function PublicPortfolioPage({
   params,
 }: {
-  params: { portfolioSlug: string };
+  params: Promise<{ portfolioSlug: string }>;
 }) {
-  let doc = getPortfolioBySlug(params.portfolioSlug);
+  const { portfolioSlug } = await params;
+  let doc = getPortfolioBySlug(portfolioSlug);
   if (!doc) {
-    doc = await getPortfolioFromCloud(params.portfolioSlug);
+    doc = await getPortfolioFromCloud(portfolioSlug);
   }
 
-  return <DynamicPortfolioPage serverDoc={doc} slug={params.portfolioSlug} />;
+  return <DynamicPortfolioPage serverDoc={doc} slug={portfolioSlug} />;
 }

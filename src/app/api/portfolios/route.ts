@@ -15,7 +15,7 @@ import {
 import { sanitizeSlug } from '@/utils/slug';
 
 export async function GET(req: NextRequest) {
-  const unavailable = privateApiUnavailableResponse('/api/portfolios');
+  const unavailable = await privateApiUnavailableResponse('/api/portfolios');
   if (unavailable) return unavailable;
 
   const slug = req.nextUrl.searchParams.get('slug');
@@ -33,7 +33,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const unavailable = privateApiUnavailableResponse('/api/portfolios');
+  const unavailable = await privateApiUnavailableResponse('/api/portfolios');
   if (unavailable) return unavailable;
 
   try {
@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  const unavailable = privateApiUnavailableResponse('/api/portfolios');
+  const unavailable = await privateApiUnavailableResponse('/api/portfolios');
   if (unavailable) return unavailable;
 
   const slug = sanitizeSlug(req.nextUrl.searchParams.get('slug') || '');

@@ -11,9 +11,10 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata({
   params,
 }: {
-  params: { portfolioSlug: string; projectSlug: string };
+  params: Promise<{ portfolioSlug: string; projectSlug: string }>;
 }): Promise<Metadata> {
-  const doc = getPortfolioBySlug(params.portfolioSlug);
+  const { portfolioSlug, projectSlug } = await params;
+  const doc = getPortfolioBySlug(portfolioSlug);
   if (!doc) {
     return { title: 'Project Not Found' };
   }
@@ -21,7 +22,7 @@ export async function generateMetadata({
     (s): s is ProjectsSection => s.type === 'projects'
   );
   const projects = projectsSec?.projects ?? [];
-  const found = findProjectBySlug(projects, params.projectSlug);
+  const found = findProjectBySlug(projects, projectSlug);
   if (!found) {
     return { title: 'Project Not Found' };
   }
@@ -40,12 +41,13 @@ export async function generateMetadata({
   };
 }
 
-export default function ProjectDetailPage({
+export default async function ProjectDetailPage({
   params,
 }: {
-  params: { portfolioSlug: string; projectSlug: string };
+  params: Promise<{ portfolioSlug: string; projectSlug: string }>;
 }) {
-  const doc = getPortfolioBySlug(params.portfolioSlug);
+  const { portfolioSlug, projectSlug } = await params;
+  const doc = getPortfolioBySlug(portfolioSlug);
   if (!doc) {
     notFound();
   }
@@ -54,7 +56,7 @@ export default function ProjectDetailPage({
     (s): s is ProjectsSection => s.type === 'projects'
   );
   const projects = projectsSec?.projects ?? [];
-  const found = findProjectBySlug(projects, params.projectSlug);
+  const found = findProjectBySlug(projects, projectSlug);
   if (!found) {
     notFound();
   }
@@ -62,7 +64,7 @@ export default function ProjectDetailPage({
   return (
     <ProjectDetailClientView
       portfolioDoc={doc}
-      portfolioSlug={params.portfolioSlug}
+      portfolioSlug={portfolioSlug}
       project={found.project}
       projectIndex={found.index}
       allProjects={projects}

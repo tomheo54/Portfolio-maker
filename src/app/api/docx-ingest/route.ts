@@ -6,7 +6,7 @@ import { parseDocxBuffer } from '@/services/docx/docx-parser';
 import type { RawDocxExtractionResult } from '@/schema/docx-ingestion.schema';
 
 export async function POST(req: NextRequest) {
-  const unavailable = privateApiUnavailableResponse('/api/docx-ingest');
+  const unavailable = await privateApiUnavailableResponse('/api/docx-ingest');
   if (unavailable) return unavailable;
 
   try {

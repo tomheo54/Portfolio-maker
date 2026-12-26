@@ -3,18 +3,15 @@ import { NextResponse } from "next/server";
 import { isPublicPortfolioMode, isUnavailableInPublicMode } from "@/services/deployment/public-mode";
 import { isLocalEnvironment } from "./auth-config";
 
-export function privateApiUnavailableResponse(pathname: string) {
-  // Ở môi trường local: luôn cho phép
+export async function privateApiUnavailableResponse(pathname: string) {
   if (isLocalEnvironment()) {
     return null;
   }
 
-  // Đang trên máy chủ: Kiểm tra xem đã đăng nhập chưa
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const hasAuthCookie =
     cookieStore.get("studio_access_token")?.value === "unlocked_studio_session";
 
-  // Nếu đã đăng nhập mật khẩu thì mở khóa cho dùng API bình thường!
   if (hasAuthCookie) {
     return null;
   }

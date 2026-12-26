@@ -1,26 +1,31 @@
 # Portfolio Factory — Handover
 
-Cập nhật: 09/12/2026
+Cập nhật: 26/12/2026
 
 | Hạng mục | Trạng thái |
 |---|---|
-| Workspace | `E:\Vibe code\Porfollio`, branch `main`; không có worktree `main-templates` đang checkout. |
-| Source rules | `AGENTS.md` là luật dự án duy nhất; `CLAUDE.md` là entry-point Claude Code. Startup được tối ưu: không đọc lại toàn bộ tài liệu mỗi prompt; chỉ nạp phần liên quan. |
-| Context | Giữ checkpoint ngắn gồm goal/scope/constraints/verification/next step. Dùng `/compact` khi context dài hoặc đổi task, không compact máy móc mỗi prompt. |
-| Skills | Dùng skill adapter chỉ khi phù hợp; đọc entry và references bắt buộc, không load catalog/bundle toàn bộ. `reanimate`/`taste` global chỉ dùng khi trigger. |
-| MCP/plugins | Chỉ gọi MCP hẹp khi tool liên quan sẵn có và hữu ích hơn local search. Không enumerate toàn bộ tools, cài/configure MCP/plugin/package/hook nếu chưa được yêu cầu. |
+| Workspace | `E:\Vibe code\Porfollio`, branch `main`. |
+| Source rules | `AGENTS.md` là luật dự án duy nhất; `CLAUDE.md` là entry-point Claude Code. |
 | Safety | Bảo toàn thay đổi người dùng; không reset/clean/revert/commit/push/merge/deploy nếu chưa yêu cầu. Không restart port `3000`, `3220`, `3222`; không build đè `.next`. |
-| Hạn chế test | `npm run check:templates` kiểm tra parse TS/TSX và duplicate bindings với chi phí thấp; chạy trước sau sửa template. Chỉ chạy `npm run typecheck`, E2E/Playwright, lint hoặc build khi người dùng yêu cầu. |
-| Template scope | Với redesign Giai đoạn 14, chỉ sửa `src/engine/**/*`, `src/templates/**/*`, `src/components/visual-primitives/**/*`, test phối hợp dưới `tests/**/*`. Đọc `Rule/10_live_progress_upgrade.md` khi task chạm redesign. |
-| Product contracts | Giữ `#hero`, `#about`, `#projects`, `#contact`, test IDs, reduced-motion và public/ZIP exclusions cho AI-tool inventory/intro video. Không sửa `data/portfolios/` hoặc `data/docx-files/`. |
-| Tình trạng code gần nhất | Task hiện tại: đổi vị trí nội dung hai khối “Quá trình thực hiện & Giải pháp” và “Kỹ năng cốt lõi & Kết quả kỳ vọng” cho mọi portfolio dùng `canva-slide-showcase`, ở modal và route chi tiết, áp dụng dữ liệu từ trước đến nay mà không sửa portfolio JSON. |
-| Bước tiếp theo | Người dùng kiểm tra lại trang bài tập Canva 50/50 (modal hoặc route); chỉ chạy Playwright/E2E nếu được yêu cầu. |
+| Tình trạng gần nhất | Hoàn tất nâng cấp **Next.js `15.5.31`** (giữ React `^18.3.1`), sửa toàn bộ bug `motion/react`, sửa lỗ hổng xác thực Cloudflare, gỡ `@vercel/kv`, sửa lỗi build `next/font/google` (`Cinzel` + `Shippori Mincho B1`), thêm `"target": "ES2017"` vào `tsconfig.json`. Production build cô lập **PASS 100%** (20/20 static pages, 0 lỗi). |
+| Bước tiếp theo | Khi deploy Cloudflare Workers: cài `@opennextjs/cloudflare` + cấu hình `open-next.config.ts`/`wrangler.jsonc`, đặt `STUDIO_ADMIN_PASSWORD` và `PORTFOLIO_PUBLIC_ONLY`. Nếu chạy Studio/Batch serverless trên Cloudflare cần chuyển lưu trữ `fs` sang R2/Upstash. |
 
-## Files updated in this handover
+## Files updated
 
-- `AGENTS.md`: khởi động theo scope, tối ưu nạp skill/MCP và context.
-- `CLAUDE.md`: entry point Claude Code và cách compact/checkpoint tiết kiệm token.
-- `Rule/08_b_n_giao_c_ng_vi_c_cho_ai_handover.md`: handover rút gọn dưới 40 dòng.
-- Task 09/12: inline edit chính cho bốn template reference; compile blockers CyberLanyard/StudioAtelier đã sửa. FolioFlow bỏ CTA, giữ họ tên, marquee tagline dài. Kinetic Gallery dossier mặc định Kỹ năng, dossier filter, và tiêu đề/vai trò trên thanh đầu chạy qua lại khi vượt vùng hiển thị; CyberLanyard dùng carousel project một thẻ và Education full width.
-- Verification task CyberLanyard: `npm run check:templates -- src/templates/archetypes/CyberLanyardTemplate.tsx` và `git diff --check -- src/templates/archetypes/CyberLanyardTemplate.tsx Rule/08_b_n_giao_c_ng_vi_c_cho_ai_handover.md` pass. Không chạy Playwright/E2E hoặc typecheck.
-- Chưa thay đổi plugin/MCP config, chưa cài thêm skill/dependency.
+- `package.json`, `package-lock.json`: `next` & `eslint-config-next` -> `15.5.31`; gỡ `@vercel/kv`.
+- `next.config.mjs`: `serverExternalPackages`.
+- `tsconfig.json`: thêm `"target": "ES2017"`.
+- `src/app/layout.tsx`: chuyển `Cinzel` (`l/font?kit=` gây crash `loader.js:122`) và `Shippori Mincho B1` (610 files) sang `<link>` CSS Google Fonts gộp; giữ nguyên CSS vars `--font-cinzel`, `--font-shippori-mincho` và 10 font `next/font/google` còn lại.
+- `src/components/motion/motion-features.ts`: `domAnimation` -> `domMax` (sửa `layoutId` cho `StudioAtelierTemplate` & `ContourTelemetryTemplate`).
+- `src/components/motion/ContourTelemetryMotion.tsx`: thay gán `containerRef.current` trong render bằng `useMemo`.
+- `src/components/motion/PortfolioMotionPrimitives.tsx`: bỏ wrapper `MotionPreferenceProvider` lồng lặp trên từng item.
+- `src/templates/archetypes/FolioFlowTemplate.tsx`: bọc root bằng `MotionPreferenceProvider` (fix `<m.section>` ngoài `LazyMotion`), bỏ wrapper lồng quanh marquee.
+- `src/services/deployment/auth-config.ts`: nhận diện env Cloudflare để không tắt xác thực.
+- Async `cookies()` / `params`: `src/services/deployment/private-api-guard.ts`, 6 API routes, 2 dynamic pages, 2 beta routes.
+
+## Verification
+
+- `next build` cô lập trên ổ `E:` (`BUILD_EXIT=0`): **pass** (`Compiled successfully in 15.3s`, `Generating static pages (20/20)`, `Middleware 34.3 kB`). Thư mục tạm `.tmp-next15-verify` đã dọn sạch.
+- `npm run typecheck`: **pass** (exit 0).
+- `npm run check:templates`: **pass** (6 files).
+- `git diff --check`: **pass**.

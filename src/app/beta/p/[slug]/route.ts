@@ -6,9 +6,9 @@ import {
 
 export async function GET(
   _request: Request,
-  { params }: { params: { slug: string } },
+  { params }: { params: Promise<{ slug: string }> },
 ) {
-  const { slug } = params;
+  const { slug } = await params;
   const file = await readPublishedBetaFile(slug, 'index.html');
   if (!file) return new NextResponse('Không tìm thấy website Publish.', { status: 404 });
 

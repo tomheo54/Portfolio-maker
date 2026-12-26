@@ -4,7 +4,7 @@ import { GenerateTopicImageRequestSchema } from '@/schema/docx-ingestion.schema'
 import { generateTopicImage } from '@/services/ai/image-generator';
 
 export async function POST(req: NextRequest) {
-  const unavailable = privateApiUnavailableResponse('/api/ai/generate-image');
+  const unavailable = await privateApiUnavailableResponse('/api/ai/generate-image');
   if (unavailable) return unavailable;
 
   try {
