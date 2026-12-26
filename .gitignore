@@ -29,3 +29,5 @@ next-env.d.ts
 # generated test & temporary runtime uploads
 /playwright-report/
 /test-results/
+*USERPROFILE*
+.claude/

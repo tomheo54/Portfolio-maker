@@ -1023,7 +1023,7 @@ function buildPrompts(
 
   const headerContext = [
     `${imageReviewRule} Đọc ${outDir}/spec.md và ${outDir}/motion-data.json trước; chỉ xem ảnh được liệt kê trong nhiệm vụ. Mở interaction-data.json và ảnh before/after có chọn lọc khi dữ liệu xác nhận state thay đổi; không xem các probe không có delta.`,
-    `Dùng src/templates/archetypes/FolioFlowTemplate.tsx làm khuôn mẫu tích hợp duy nhất (props theo portfolio.schema.ts, theme.schema.ts, visual-primitives, AssignmentDetailModal, MotionPreferenceProvider, không làm gãy beta/templates/TempArchetypeBridge.tsx).`,
+    `Dùng src/templates/archetypes/FolioFlowTemplate.tsx làm khuôn mẫu tích hợp duy nhất (props theo portfolio.schema.ts, theme.schema.ts, visual-primitives, AssignmentDetailModal, MotionPreferenceProvider).`,
     ``,
     `### THÔNG SỐ ĐÃ BÓC TÁCH TỪ WEB MẪU (${spec.url}):`,
     `- **Bảng màu cốt lõi (Override Rule ưu tiên cao hơn mặc định):** ${topColors || "Xem mục 2 trong spec.md"}`,

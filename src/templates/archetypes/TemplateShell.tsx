@@ -77,8 +77,6 @@ function getFontStack(fontName: string): string {
       return 'var(--font-body), "Be Vietnam Pro", system-ui, sans-serif';
     case "Lora":
       return 'var(--font-lora), "Lora", Georgia, serif';
-    case "Merriweather":
-      return '"Merriweather", var(--font-lora), Georgia, serif';
     case "Plus Jakarta Sans":
       return 'var(--font-jakarta), "Plus Jakarta Sans", sans-serif';
     case "Space Grotesk":

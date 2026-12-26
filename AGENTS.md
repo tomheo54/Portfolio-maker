@@ -24,7 +24,7 @@
 ## 2. Architecture & Template Boundaries
 - Layers: `src/schema/` -> `src/services/` -> `src/engine/PortfolioRenderer.tsx` -> `src/templates/{archetypes,blocks}/` -> `src/app/`.
 - Use `src/templates/archetypes/FolioFlowTemplate.tsx` as the integration reference for props, schemas, and primitives instead of re-reading core engine/schema files, unless the requested task requires otherwise.
-- Templates must preserve integration with portfolio/theme schemas, visual primitives (`AvatarFrame`, `MediaFrame`, `BackgroundIllustrationLayer`, `DecorationLayer`, `VisualEffectsLayer`), `AssignmentDetailModal`, and `beta/templates/TempArchetypeBridge.tsx`.
+- Templates must preserve integration with portfolio/theme schemas, visual primitives (`AvatarFrame`, `MediaFrame`, `BackgroundIllustrationLayer`, `DecorationLayer`, `VisualEffectsLayer`), and `AssignmentDetailModal`.
 - Reference-led templates (`FolioFlowTemplate`, `StudioAtelierTemplate`, `ContourTelemetryTemplate`, `CyberLanyardTemplate`, `KineticGalleryTemplate`) follow `refs/ref-XX/spec.md` for palette, typography, layout, and motion; do not copy external designs verbatim. Bypass legacy `TemplateShell` navigation/progress where it conflicts with the spec.
 - Keep distinct structural geometry for each template in `src/templates/archetypes/`; reuse shared motion primitives from `src/components/motion/`.
 - Scope edits to the exact paths requested. For Giai đoạn 14 template redesign, product-code boundary is `src/engine/**/*`, `src/templates/**/*`, `src/components/visual-primitives/**/*`, and coordinated tests under `tests/**/*`.
@@ -62,7 +62,7 @@
 - `src/components/motion/`: shared motion primitives; `src/components/visual-primitives/`: avatar/media frames and visual effects; `src/components/studio/`: Studio UI.
 - `src/schema/`: Zod schemas; `src/services/`: DOCX, export, AI, browser storage, deployment and cloud storage; `src/store/`: Zustand portfolio store.
 - `src/data/`: app presets and fixture data. `data/portfolios/` and `data/docx-files/` contain user data and must not be changed.
-- `beta/`: Portfolio v2 core, effects, routes, studio, templates, and tests. `Rule/`: checklists, handover, live progress, agent specifications. `refs/`: reference specs and extracted material. `tests/`: Playwright tests.
+- `Rule/`: checklists, handover, live progress, agent specifications. `refs/`: reference specs and extracted material. `tests/`: Playwright tests.
 
 ## 8. Project Handover
 - Use the concise handover when relevant; read checklist/live-progress only for the task area. Do not reread whole docs or append logs by default.

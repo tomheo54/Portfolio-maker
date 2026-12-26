@@ -4,11 +4,11 @@ Cập nhật: 26/12/2026
 
 | Hạng mục | Trạng thái |
 |---|---|
-| Workspace | `E:\Vibe code\Porfollio`, branch `main`. |
+| Workspace | `E:\Vibe code\Porfollio`, branch `chore/remove-beta-v2`; `main` remains at `c727a9789c28e910468289009b89ca40333435c0`. |
 | Source rules | `AGENTS.md` là luật dự án duy nhất; `CLAUDE.md` là entry-point Claude Code. |
 | Safety | Bảo toàn thay đổi người dùng; không reset/clean/revert/commit/push/merge/deploy nếu chưa yêu cầu. Không restart port `3000`, `3220`, `3222`; không build đè `.next`. |
-| Tình trạng gần nhất | Hoàn tất nâng cấp **Next.js `15.5.31`** (giữ React `^18.3.1`), sửa toàn bộ bug `motion/react`, sửa lỗ hổng xác thực Cloudflare, gỡ `@vercel/kv`, sửa lỗi build `next/font/google` (`Cinzel` + `Shippori Mincho B1`), thêm `"target": "ES2017"` vào `tsconfig.json`. Production build cô lập **PASS 100%** (20/20 static pages, 0 lỗi). |
-| Bước tiếp theo | Khi deploy Cloudflare Workers: cài `@opennextjs/cloudflare` + cấu hình `open-next.config.ts`/`wrangler.jsonc`, đặt `STUDIO_ADMIN_PASSWORD` và `PORTFOLIO_PUBLIC_ONLY`. Nếu chạy Studio/Batch serverless trên Cloudflare cần chuyển lưu trữ `fs` sang R2/Upstash. |
+| Tình trạng gần nhất | Wrangler/OpenNext config đã tạo cho Worker `portfolio-maker`, gồm self-reference cùng tên để tránh binding lệch `portfolio-factory`; chưa cài package và chưa deploy. Beta v2 removal vẫn nằm trên branch riêng, chưa commit. |
+| Bước tiếp theo | Cài `@opennextjs/cloudflare` và `wrangler`, chạy `opennextjs-cloudflare build` rồi preview; nếu Cloudflare báo self-reference chưa tồn tại, deploy bootstrap không có binding một lần rồi thêm lại binding và deploy. |
 
 ## Files updated
 
