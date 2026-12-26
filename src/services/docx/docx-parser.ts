@@ -1,4 +1,3 @@
-import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import mammoth from 'mammoth';
@@ -8,8 +7,7 @@ import type {
   ExtractedDocxImage,
   RawDocxExtractionResult,
 } from '@/schema/docx-ingestion.schema';
-
-const DOCX_MEDIA_DIR = path.resolve(process.cwd(), 'public/uploads/docx-media');
+import { saveUploadedMedia } from '@/services/storage/uploaded-media-storage';
 
 const MIME_TO_EXT: Record<string, string> = {
   'image/png': 'png',
@@ -196,8 +194,6 @@ export async function parseDocxBuffer(
   fileName: string,
   options: { assignmentMode?: DocxAssignmentMode } = {},
 ): Promise<RawDocxExtractionResult> {
-  fs.mkdirSync(DOCX_MEDIA_DIR, { recursive: true });
-
   // Inspect zip media names for originalDocxMediaName reference
   const zip = await JSZip.loadAsync(buffer);
   const mediaEntries = Object.keys(zip.files)
@@ -228,11 +224,11 @@ export async function parseDocxBuffer(
           .digest('hex')
           .slice(0, 6);
         const savedFileName = `${timestamp}-${safeSlug}-${imageCounter}-${hash}.${ext}`;
-        const savedFilePath = path.join(DOCX_MEDIA_DIR, savedFileName);
-
-        fs.writeFileSync(savedFilePath, imgBuffer);
-
-        const savedUrl = `/uploads/docx-media/${savedFileName}`;
+        const savedUrl = await saveUploadedMedia(
+          `docx-media/${savedFileName}`,
+          imgBuffer,
+          mimeType,
+        );
         const imgId = `docx-img-${timestamp}-${imageCounter}`;
         const originalName =
           mediaEntries[imageCounter - 1] ?? `word/media/image${imageCounter}.${ext}`;

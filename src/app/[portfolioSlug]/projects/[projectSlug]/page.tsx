@@ -2,6 +2,8 @@ import React from 'react';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getPortfolioBySlug } from '@/services/export/portfolio-repository';
+import { getPortfolioFromCloud } from '@/services/storage/cloud-storage';
+import { isCloudflareWorkerRuntime } from '@/services/storage/r2-portfolio-storage';
 import type { ProjectItem, ProjectsSection } from '@/schema/portfolio.schema';
 import { ProjectDetailClientView } from './ProjectDetailClientView';
 import { findProjectBySlug } from './projectSlugHelper';
@@ -14,7 +16,11 @@ export async function generateMetadata({
   params: Promise<{ portfolioSlug: string; projectSlug: string }>;
 }): Promise<Metadata> {
   const { portfolioSlug, projectSlug } = await params;
-  const doc = getPortfolioBySlug(portfolioSlug);
+  const isCloudflare = await isCloudflareWorkerRuntime();
+  let doc = isCloudflare ? await getPortfolioFromCloud(portfolioSlug) : getPortfolioBySlug(portfolioSlug);
+  if (!doc && !isCloudflare) {
+    doc = await getPortfolioFromCloud(portfolioSlug);
+  }
   if (!doc) {
     return { title: 'Project Not Found' };
   }
@@ -47,7 +53,11 @@ export default async function ProjectDetailPage({
   params: Promise<{ portfolioSlug: string; projectSlug: string }>;
 }) {
   const { portfolioSlug, projectSlug } = await params;
-  const doc = getPortfolioBySlug(portfolioSlug);
+  const isCloudflare = await isCloudflareWorkerRuntime();
+  let doc = isCloudflare ? await getPortfolioFromCloud(portfolioSlug) : getPortfolioBySlug(portfolioSlug);
+  if (!doc && !isCloudflare) {
+    doc = await getPortfolioFromCloud(portfolioSlug);
+  }
   if (!doc) {
     notFound();
   }

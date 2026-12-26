@@ -2,6 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { getPortfolioBySlug } from '@/services/export/portfolio-repository';
 import { getPortfolioFromCloud } from '@/services/storage/cloud-storage';
+import { isCloudflareWorkerRuntime } from '@/services/storage/r2-portfolio-storage';
 import DynamicPortfolioPage from './DynamicPortfolioPage';
 
 export const dynamic = 'force-dynamic';
@@ -12,8 +13,9 @@ export async function generateMetadata({
   params: Promise<{ portfolioSlug: string }>;
 }): Promise<Metadata> {
   const { portfolioSlug } = await params;
-  let doc = getPortfolioBySlug(portfolioSlug);
-  if (!doc) {
+  const isCloudflare = await isCloudflareWorkerRuntime();
+  let doc = isCloudflare ? await getPortfolioFromCloud(portfolioSlug) : getPortfolioBySlug(portfolioSlug);
+  if (!doc && !isCloudflare) {
     doc = await getPortfolioFromCloud(portfolioSlug);
   }
   if (!doc) {
@@ -36,8 +38,11 @@ export default async function PublicPortfolioPage({
   params: Promise<{ portfolioSlug: string }>;
 }) {
   const { portfolioSlug } = await params;
-  let doc = getPortfolioBySlug(portfolioSlug);
-  if (!doc) {
+  const isCloudflare = await isCloudflareWorkerRuntime();
+  let doc = isCloudflare
+    ? await getPortfolioFromCloud(portfolioSlug)
+    : getPortfolioBySlug(portfolioSlug);
+  if (!doc && !isCloudflare) {
     doc = await getPortfolioFromCloud(portfolioSlug);
   }
 

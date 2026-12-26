@@ -1,12 +1,15 @@
 import { randomUUID } from "crypto";
-import { mkdir, readFile, writeFile } from "fs/promises";
+import { readFile } from "fs/promises";
 import path from "path";
 import { NextRequest, NextResponse } from "next/server";
 import { privateApiUnavailableResponse } from "@/services/deployment/private-api-guard";
+import { getMediaFromR2 } from "@/services/storage/r2-portfolio-storage";
+import { saveUploadedMedia } from "@/services/storage/uploaded-media-storage";
 
 export const runtime = "nodejs";
 
-const DOCX_DIRECTORY = path.resolve(process.cwd(), "data/docx-files");
+const DOCX_DIRECTORY = path.resolve(process.cwd(), "public/uploads");
+const LEGACY_DOCX_DIRECTORY = path.resolve(process.cwd(), "data/docx-files");
 
 export async function POST(request: NextRequest) {
   const unavailable = await privateApiUnavailableResponse('/api/docx-files');
@@ -23,8 +26,8 @@ export async function POST(request: NextRequest) {
     }
 
     const id = randomUUID();
-    await mkdir(DOCX_DIRECTORY, { recursive: true });
-    await writeFile(path.join(DOCX_DIRECTORY, `${id}.docx`), Buffer.from(await file.arrayBuffer()));
+    const data = await file.arrayBuffer();
+    const savedUrl = await saveUploadedMedia(`${id}.docx`, data, file.type || 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
     return NextResponse.json({
       id,
       url: `/api/docx-files?id=${id}&name=${encodeURIComponent(file.name)}`,
@@ -46,8 +49,13 @@ export async function GET(request: NextRequest) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) {
     return NextResponse.json({ error: "File DOCX không hợp lệ." }, { status: 400 });
   }
+  const object = await getMediaFromR2(`uploads/${id}.docx`);
   try {
-    const data = await readFile(path.join(DOCX_DIRECTORY, `${id}.docx`));
+    const data = object
+      ? Buffer.from(object.body)
+      : await readFile(path.join(DOCX_DIRECTORY, `${id}.docx`)).catch(() =>
+          readFile(path.join(LEGACY_DOCX_DIRECTORY, `${id}.docx`)),
+        );
     const rawName = request.nextUrl.searchParams.get("name") ?? `${id}.docx`;
     const safeName = rawName.replace(/[\r\n"\\/]/g, "_").slice(0, 180) || `${id}.docx`;
     return new NextResponse(data, {

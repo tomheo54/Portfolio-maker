@@ -6,12 +6,20 @@
   "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "directory": ".open-next/assets",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/uploads/*"]
   },
+  "r2_buckets": [
+    {
+      "binding": "DU_LIEU_KHACH_HANG",
+      "bucket_name": "portfolio-data"
+    }
+  ],
   "services": [
     {
       "binding": "WORKER_SELF_REFERENCE",
-      "service": "portfolio-maker"
+      "service": "portfolio-maker",
+      "environment": "production"
     }
   ],
   "observability": {

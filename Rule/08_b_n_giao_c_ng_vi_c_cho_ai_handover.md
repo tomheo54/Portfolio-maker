@@ -7,8 +7,8 @@ Cập nhật: 26/12/2026
 | Workspace | `E:\Vibe code\Porfollio`, branch `chore/remove-beta-v2`; `origin/main` is at `bc418c69`. |
 | Source rules | `AGENTS.md` là luật dự án duy nhất; `CLAUDE.md` là entry-point Claude Code. |
 | Safety | Bảo toàn thay đổi người dùng; không reset/clean/revert/commit/push/merge/deploy nếu chưa yêu cầu. Không restart port `3000`, `3220`, `3222`; không build đè `.next`. |
-| Tình trạng gần nhất | Beta v2 removal và Wrangler/OpenNext config đã được push lên `origin/main` tại `bc418c69`. Task hiện tại: thay toàn bộ `next/font/google` trong root layout bằng CSS variables và Google Fonts runtime stylesheet để loại bỏ lỗi parse font khi Vercel build; thêm OpenNext/Wrangler dependencies và scripts để sửa lỗi thiếu adapter module. |
-| Bước tiếp theo | Vercel chạy lại `npm run build`; local `.next` đang tồn tại nên chưa chạy build tại workspace để tránh ghi đè. Chưa push các sửa mới sau `bc418c69`. |
+| Tình trạng gần nhất | Beta v2 removal/Wrangler OpenNext config đã được push lên `origin/main` tại `bc418c69`; Vercel/font/adapter fixes tiếp theo ở `22e4e5f3`. Task hiện tại: Cloudflare R2 storage cho portfolio và uploads, migrator dữ liệu hiện có, giữ Vercel filesystem/Redis fallback. |
+| Bước tiếp theo | Wrangler chưa authenticated. Người dùng tạo bucket/binding `DU_LIEU_KHACH_HANG`, đặt R2 API credentials cục bộ rồi chạy `npm run migrate:r2`; deploy Worker và xác nhận URLs trước DNS cutover. Chưa push R2 changes. |
 
 ## Files updated
 

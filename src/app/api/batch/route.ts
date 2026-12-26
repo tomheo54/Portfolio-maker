@@ -20,6 +20,8 @@ import {
   sanitizeSlug,
   savePortfolioDocument,
 } from "@/services/export/portfolio-repository";
+import { savePortfolioToCloud } from "@/services/storage/cloud-storage";
+import { isCloudflareWorkerRuntime } from "@/services/storage/r2-portfolio-storage";
 
 interface CsvRowInfo {
   fileName?: string;
@@ -447,6 +449,10 @@ export async function POST(req: NextRequest) {
       };
 
       const saved = savePortfolioDocument(doc);
+      const persisted = await savePortfolioToCloud(saved.slug, saved).catch(() => false);
+      if ((await isCloudflareWorkerRuntime()) && !persisted) {
+        throw new Error(`Could not persist generated portfolio ${saved.slug} to R2.`);
+      }
       createdResults.push({
         slug: saved.slug,
         fullName: summary.fullName,

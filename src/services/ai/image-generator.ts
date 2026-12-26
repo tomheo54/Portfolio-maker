@@ -1,10 +1,7 @@
-import fs from 'fs';
-import path from 'path';
 import crypto from 'crypto';
 import type { VisualStyle } from '@/schema/portfolio.schema';
 import type { GenerateTopicImageRequest } from '@/schema/docx-ingestion.schema';
-
-const AI_IMAGES_DIR = path.resolve(process.cwd(), 'public/uploads/ai-generated');
+import { saveUploadedMedia } from '@/services/storage/uploaded-media-storage';
 
 const STYLE_PROMPTS: Record<VisualStyle, string> = {
   'canva-pastel-graphic':
@@ -156,10 +153,8 @@ async function tryGenerateWithGeminiImagen(
         if (prediction?.bytesBase64Encoded) {
           const ext = getExtFromMime(prediction.mimeType);
           const fileName = `ai-gemini-${Date.now()}-${hash}.${ext}`;
-          fs.writeFileSync(
-            path.join(AI_IMAGES_DIR, fileName),
-            Buffer.from(prediction.bytesBase64Encoded, 'base64')
-          );
+          const imageBuffer = Buffer.from(prediction.bytesBase64Encoded, 'base64');
+          await saveUploadedMedia(`ai-generated/${fileName}`, imageBuffer, `image/${ext}`);
           return {
             url: `/uploads/ai-generated/${fileName}`,
             provider: 'gemini-imagen',
@@ -217,10 +212,8 @@ async function tryGenerateWithGeminiImagen(
       if (imgPart?.inlineData?.data) {
         const ext = getExtFromMime(imgPart.inlineData.mimeType);
         const fileName = `ai-gemini-${Date.now()}-${hash}.${ext}`;
-        fs.writeFileSync(
-          path.join(AI_IMAGES_DIR, fileName),
-          Buffer.from(imgPart.inlineData.data, 'base64')
-        );
+        const imageBuffer = Buffer.from(imgPart.inlineData.data, 'base64');
+        await saveUploadedMedia(`ai-generated/${fileName}`, imageBuffer, `image/${ext}`);
         return {
           url: `/uploads/ai-generated/${fileName}`,
           provider: 'gemini-imagen',
@@ -246,8 +239,6 @@ async function tryGenerateWithGeminiImagen(
 export async function generateTopicImage(
   req: GenerateTopicImageRequest
 ): Promise<GeneratedTopicImageResult> {
-  fs.mkdirSync(AI_IMAGES_DIR, { recursive: true });
-
   const aspectRatio = req.aspectRatio || '4:3';
   const promptUsed = buildFinalPrompt(req);
   const dims = DIMENSIONS[aspectRatio];
@@ -297,10 +288,8 @@ export async function generateTopicImage(
         const b64 = json.data?.[0]?.b64_json;
         if (b64) {
           const fileName = `ai-openai-${Date.now()}-${hash}.png`;
-          fs.writeFileSync(
-            path.join(AI_IMAGES_DIR, fileName),
-            Buffer.from(b64, 'base64')
-          );
+          const imageBuffer = Buffer.from(b64, 'base64');
+          await saveUploadedMedia(`ai-generated/${fileName}`, imageBuffer, 'image/png');
           return {
             url: `/uploads/ai-generated/${fileName}`,
             provider: 'openai-dalle3',
@@ -331,7 +320,7 @@ export async function generateTopicImage(
           ? 'webp'
           : 'jpg';
         const fileName = `ai-flux-${Date.now()}-${hash}.${ext}`;
-        fs.writeFileSync(path.join(AI_IMAGES_DIR, fileName), buf);
+        await saveUploadedMedia(`ai-generated/${fileName}`, buf, contentType);
         return {
           url: `/uploads/ai-generated/${fileName}`,
           provider: 'pollinations-flux',
@@ -346,7 +335,7 @@ export async function generateTopicImage(
   // Provider 4: Local theme-matched editorial SVG asset
   const svgContent = createLocalArtisticSvg(req, seed);
   const svgFileName = `ai-local-${Date.now()}-${hash}.svg`;
-  fs.writeFileSync(path.join(AI_IMAGES_DIR, svgFileName), svgContent, 'utf-8');
+  await saveUploadedMedia(`ai-generated/${svgFileName}`, svgContent, 'image/svg+xml');
 
   return {
     url: `/uploads/ai-generated/${svgFileName}`,
