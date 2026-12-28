@@ -13,6 +13,10 @@ import {
 
 export { sanitizeSlug } from '@/utils/slug';
 import { sanitizeSlug } from '@/utils/slug';
+import {
+  toPortfolioSummary,
+  type PortfolioSummary,
+} from '@/services/storage/portfolio-summary';
 
 const PORTFOLIOS_DATA_DIR = path.resolve(process.cwd(), 'data/portfolios');
 const TMP_PORTFOLIOS_DIR = path.join(os.tmpdir(), 'portfolios');
@@ -100,6 +104,60 @@ export function getPortfolioBySlug(slug: string): PortfolioDocument | null {
   }
 
   return null;
+}
+
+export function listSavedPortfolioSummaries(): PortfolioSummary[] {
+  const map = new Map<string, PortfolioSummary>();
+  const sampleSummary = toPortfolioSummary(
+    completedPortfolioSample as {
+      slug: string;
+      templateId?: string;
+      profileOwner?: { fullName?: string };
+      seo?: { title?: string };
+    },
+  );
+  if (!deletedPortfolioSlugs.has(sampleSummary.slug)) {
+    map.set(sampleSummary.slug, sampleSummary);
+  }
+
+  for (const presetDoc of ALL_CANVA_CREATIVE_DOCUMENTS) {
+    if (!deletedPortfolioSlugs.has(presetDoc.slug) && !map.has(presetDoc.slug)) {
+      map.set(presetDoc.slug, toPortfolioSummary(presetDoc));
+    }
+  }
+
+  if (fs.existsSync(PORTFOLIOS_DATA_DIR)) {
+    const files = fs.readdirSync(PORTFOLIOS_DATA_DIR).filter((f) => f.endsWith('.json'));
+    for (const file of files) {
+      try {
+        const raw = JSON.parse(
+          fs.readFileSync(path.join(PORTFOLIOS_DATA_DIR, file), 'utf-8')
+        ) as {
+          slug?: string;
+          templateId?: string;
+          profileOwner?: { fullName?: string };
+          seo?: { title?: string };
+          updatedAt?: string;
+        };
+        if (!raw || typeof raw !== 'object' || !raw.slug) continue;
+        const safeSlug = sanitizeSlug(raw.slug);
+        if (!safeSlug || deletedPortfolioSlugs.has(safeSlug)) continue;
+        map.set(safeSlug, toPortfolioSummary({ ...raw, slug: safeSlug }));
+      } catch {
+        continue;
+      }
+    }
+  }
+
+  memoryPortfolios.forEach((doc, s) => {
+    if (!deletedPortfolioSlugs.has(s)) {
+      map.set(s, toPortfolioSummary(doc));
+    }
+  });
+
+  return [...map.values()].sort((a, b) =>
+    a.fullName.localeCompare(b.fullName, 'vi'),
+  );
 }
 
 export function listSavedPortfolios(): PortfolioDocument[] {

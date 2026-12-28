@@ -1,28 +1,27 @@
 # Portfolio Factory — Handover
 
-Cập nhật: 26/12/2026
+Cập nhật: 28/12/2026
 
 | Hạng mục | Trạng thái |
 |---|---|
-| Workspace | `E:\Vibe code\Porfollio`, branch `main` (commit `1a2c2c7` đã push fix `wrangler.jsonc` `assets.html_handling`/`not_found_handling`). |
+| Workspace | `E:\Vibe code\Porfollio`, branch `main` (có thay đổi local chưa commit ở `data/portfolios/` và `.wrangler/`). |
 | Source rules | `AGENTS.md` là luật dự án duy nhất; `CLAUDE.md` là entry-point Claude Code. |
-| Safety | Bảo toàn thay đổi người dùng; không reset/clean/revert/commit/push/merge/deploy nếu chưa yêu cầu. |
-| Tình trạng gần nhất | Đã nén ảnh WebP (`max 1280px, q75`) toàn bộ 41/47 file portfolio JSON quá lớn trong `data/portfolios/`: **417.47 MB → 59.76 MB** (-85.7%), file lớn nhất còn **4.27 MB** (`nguyenthidiemquynhportfolio.json`: 11.94 MB → 1.80 MB; `lehuyenmyportfolio.json`: 34.29 MB → 2.94 MB). Đã thêm bộ nén ảnh tự động cho cả trích xuất DOCX phía server (`compress-docx-image.ts` + `docx-parser.ts`) và phía trình duyệt (`compress-image-client.ts` + `portfolio-image-library.ts`, `DocxImportWizard.tsx`, `PortfolioArchiveImporter.tsx`). |
-| Bước tiếp theo | Chạy `npm run migrate:r2` (với biến `CLOUDFLARE_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`) để đồng bộ các file JSON đã nén lên Cloudflare R2 bucket `portfolio-data`, sau đó tải lại `/nguyenthidiemquynhportfolio` kiểm tra hết lỗi 1102. |
+| Safety | Bảo toàn thay đổi người dùng; không reset/clean/revert/commit/push/merge/deploy nếu chưa yêu cầu. Không restart port `3000`, `3220`, `3222`. |
+| Tình trạng gần nhất | Đã sửa **2 nguyên nhân gốc** khiến Thư viện dự án trống/không truy cập được: (1) Trên local `next dev`, `isCloudflareWorkerRuntime()` gọi `getCloudflareContext({ async: true })` khiến `@opennextjs/cloudflare` tự chạy Wrangler/Miniflare giả với `.wrangler/state/v3/r2` rỗng → trả `{"portfolios":[]}` và `404` cho mọi slug local. Đã sửa đọc `globalThis[Symbol.for('__cloudflare-context__')]` trực tiếp và trả `false` khi `NODE_ENV === 'development'`. (2) Trên Cloudflare Workers, `GET /api/portfolios` trước đây tải song song toàn bộ 47 JSON (~60 MB) bằng `Promise.all` gây tràn RAM/Error 1102, còn UI nuốt lỗi im lặng. Giờ mặc định chỉ trả `PortfolioSummary` (~7.5–9 KB) qua `customMetadata` + `portfolios-index.json`, UI có loading/error/retry/empty state. |
+| Bước tiếp theo | Tải lại `http://localhost:3000` kiểm tra đủ 49 portfolio (đã verify live API). Khi deploy Cloudflare Workers: commit/push code và chạy `day-len-r2.bat` để đẩy `data/portfolios-index.json` (9 KB) lên R2. |
 
 ## Files updated
 
-- `data/portfolios/*.json` (41 files): nén ảnh base64 sang WebP 1280px q75 (giữ nguyên SVG/GIF và ảnh nhỏ hơn 40KB).
-- `scripts/compress-existing-portfolios.mjs`: script nén tái sử dụng có cache SHA-256.
-- `src/utils/compress-image-client.ts`: nén ảnh phía trình duyệt qua Canvas → WebP/JPEG (max 1280px, q0.75, bỏ qua SVG/GIF và ảnh < 64KB).
-- `src/services/docx/compress-docx-image.ts`: nén ảnh DOCX phía server Node bằng `sharp` (dynamic import ẩn khỏi bundler, tự bỏ qua trên Cloudflare Workers).
-- `src/services/docx/docx-parser.ts`: gọi `compressExtractedImageBuffer` khi trích xuất ảnh DOCX.
-- `src/services/browser/portfolio-image-library.ts`: nén ảnh trong `extractImagesFromDocxFile` và `imageFileToDataUrl`.
-- `src/components/studio/DocxImportWizard.tsx`, `src/components/studio/PortfolioArchiveImporter.tsx`: nén ảnh đại diện và ảnh khôi phục từ ZIP.
+- `src/services/storage/r2-portfolio-storage.ts`: sửa `isCloudflareWorkerRuntime()` / `getPortfolioBucket()` không gọi Wrangler emulator trên local; thêm `listPortfolioSummariesFromR2()`, `customMetadata` và `portfolios-index.json`.
+- `src/services/storage/portfolio-summary.ts`: `PortfolioSummary` + `toPortfolioSummary`.
+- `src/services/storage/cloud-storage.ts`: thêm `listPortfolioSummariesFromCloud()`.
+- `src/services/export/portfolio-repository.ts`: thêm `listSavedPortfolioSummaries()`.
+- `src/app/api/portfolios/route.ts`: mặc định trả summaries (hỗ trợ `?full=1`), trả HTTP 503 khi lỗi.
+- `src/components/studio/RecentPortfolioDrafts.tsx`: thêm loading, báo lỗi + Thử lại, empty state.
+- `scripts/build-portfolio-index.mjs`, `scripts/migrate-local-data-to-r2.mjs`, `data/portfolios-index.json` (9 KB), `day-len-r2.bat` (local gitignored).
 
 ## Verification
 
-- `node scripts/compress-existing-portfolios.mjs`: pass (`41/47` files, `417.47 MB -> 59.76 MB`).
-- JSON validation: `47 OK, 0 BAD`, max `4.27 MB`.
-- `npm run typecheck`: xem lần chạy cuối.
-- `git diff --check -- src scripts`: pass.
+- Live `GET http://localhost:3000/api/portfolios`: **HTTP 200, 49 portfolios, 7,584 bytes** (trước đó `[]` 17 bytes).
+- Live `GET http://localhost:3000/api/portfolios?slug=nguyenthidiemquynhportfolio`: **HTTP 200, 1.88 MB** (trước đó `404`).
+- `npm run typecheck`: **pass (exit 0)**. `git diff --check -- src scripts`: **pass**.

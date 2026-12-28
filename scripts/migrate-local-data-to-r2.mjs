@@ -32,6 +32,7 @@ async function collect(directory, prefix) {
 }
 
 const portfolioDirectory = path.join(root, 'data', 'portfolios');
+const portfolioIndexMap = new Map();
 for (const name of await readdir(portfolioDirectory)) {
   if (!name.endsWith('.json')) continue;
   const sourcePath = path.join(portfolioDirectory, name);
@@ -39,7 +40,30 @@ for (const name of await readdir(portfolioDirectory)) {
   const slug = String(parsed.slug || '').replace(/[^a-zA-Z0-9_-]/g, '');
   if (!slug) throw new Error(`Invalid slug in ${name}`);
   files.push({ sourcePath, objectKey: `portfolios/${slug}.json` });
+  if (!name.endsWith('.recovery-backup.json') || !portfolioIndexMap.has(slug)) {
+    const fullName = String(parsed?.profileOwner?.fullName || '').trim();
+    const title = String(parsed?.seo?.title || '').trim();
+    portfolioIndexMap.set(slug, {
+      slug,
+      templateId: String(parsed?.templateId || 'canva-editorial').trim(),
+      fullName: fullName || title || slug,
+      title: title || fullName || slug,
+      updatedAt: new Date().toISOString(),
+    });
+  }
 }
+
+await client.send(new PutObjectCommand({
+  Bucket: bucketName,
+  Key: 'portfolios-index.json',
+  Body: JSON.stringify({
+    portfolios: [...portfolioIndexMap.values()].sort((a, b) =>
+      a.fullName.localeCompare(b.fullName, 'vi'),
+    ),
+  }),
+  ContentType: 'application/json; charset=utf-8',
+}));
+process.stdout.write(`Uploaded portfolios-index.json (${portfolioIndexMap.size} entries)\n`);
 
 await collect(path.join(root, 'public', 'uploads'), 'uploads/');
 await collect(path.join(root, 'data', 'docx-files'), 'uploads/').catch((error) => {

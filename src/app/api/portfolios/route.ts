@@ -5,6 +5,7 @@ import {
   deletePortfolioDocument,
   getPortfolioBySlug,
   listSavedPortfolios,
+  listSavedPortfolioSummaries,
   savePortfolioDocument,
 } from '@/services/export/portfolio-repository';
 import {
@@ -12,6 +13,7 @@ import {
   savePortfolioToCloud,
   getPortfolioFromCloud,
   listPortfoliosFromCloud,
+  listPortfolioSummariesFromCloud,
 } from '@/services/storage/cloud-storage';
 import { isCloudflareWorkerRuntime } from '@/services/storage/r2-portfolio-storage';
 import { sanitizeSlug } from '@/utils/slug';
@@ -32,13 +34,39 @@ export async function GET(req: NextRequest) {
     }
     return NextResponse.json(found);
   }
-  const fromCloud = await listPortfoliosFromCloud();
-  if (isCloudflare) return NextResponse.json({ portfolios: fromCloud });
-  const bySlug = new Map(
-    listSavedPortfolios().map((document) => [document.slug, document]),
-  );
-  for (const document of fromCloud) bySlug.set(document.slug, document);
-  return NextResponse.json({ portfolios: [...bySlug.values()] });
+  try {
+    const includeFull = req.nextUrl.searchParams.get('full') === '1';
+    if (includeFull) {
+      const fromCloud = await listPortfoliosFromCloud();
+      if (isCloudflare) return NextResponse.json({ portfolios: fromCloud });
+      const bySlug = new Map(
+        listSavedPortfolios().map((document) => [document.slug, document]),
+      );
+      for (const document of fromCloud) bySlug.set(document.slug, document);
+      return NextResponse.json({ portfolios: [...bySlug.values()] });
+    }
+
+    const fromCloud = await listPortfolioSummariesFromCloud();
+    if (isCloudflare) return NextResponse.json({ portfolios: fromCloud });
+    const bySlug = new Map(
+      listSavedPortfolioSummaries().map((summary) => [summary.slug, summary]),
+    );
+    for (const summary of fromCloud) bySlug.set(summary.slug, summary);
+    const portfolios = [...bySlug.values()].sort((a, b) =>
+      a.fullName.localeCompare(b.fullName, 'vi'),
+    );
+    return NextResponse.json({ portfolios });
+  } catch (error) {
+    return NextResponse.json(
+      {
+        error:
+          error instanceof Error
+            ? error.message
+            : 'Không tải được danh sách portfolio từ server.',
+      },
+      { status: 503 },
+    );
+  }
 }
 
 export async function POST(req: NextRequest) {

@@ -4,9 +4,14 @@ import {
   deletePortfolioFromR2,
   getPortfolioFromR2,
   listPortfoliosFromR2,
+  listPortfolioSummariesFromR2,
   savePortfolioToR2,
   isCloudflareWorkerRuntime,
 } from '@/services/storage/r2-portfolio-storage';
+import {
+  toPortfolioSummary,
+  type PortfolioSummary,
+} from '@/services/storage/portfolio-summary';
 
 function getRedisClient(): Redis | null {
   // Ưu tiên Vercel KV env vars hoặc Upstash Redis env vars
@@ -61,6 +66,34 @@ export async function getPortfolioFromCloud(
   } catch (err) {
     console.error('Failed to get portfolio from cloud KV:', err);
     return null;
+  }
+}
+
+export async function listPortfolioSummariesFromCloud(): Promise<PortfolioSummary[]> {
+  if (await isCloudflareWorkerRuntime()) {
+    return listPortfolioSummariesFromR2();
+  }
+
+  const fromR2 = await listPortfolioSummariesFromR2().catch(() => []);
+  const redis = getRedisClient();
+  if (!redis) return fromR2;
+
+  try {
+    const keys = await redis.keys('portfolio:*');
+    const bySlug = new Map(fromR2.map((summary) => [summary.slug, summary]));
+    for (const key of keys) {
+      const data = await redis.get<PortfolioDocument | string>(key);
+      if (!data) continue;
+      const doc = typeof data === 'string' ? (JSON.parse(data) as PortfolioDocument) : data;
+      const summary = toPortfolioSummary(doc);
+      if (summary.slug) bySlug.set(summary.slug, summary);
+    }
+    return [...bySlug.values()].sort((a, b) =>
+      a.fullName.localeCompare(b.fullName, 'vi'),
+    );
+  } catch (err) {
+    console.error('Failed to list portfolio summaries from cloud KV:', err);
+    return fromR2;
   }
 }
 

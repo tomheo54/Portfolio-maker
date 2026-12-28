@@ -14,6 +14,7 @@ import {
   type PortfolioDraftRecord,
 } from '@/services/browser/portfolio-draft';
 import { PortfolioDocumentSchema, type PortfolioDocument } from '@/schema/portfolio.schema';
+import type { PortfolioSummary } from '@/services/storage/portfolio-summary';
 import { sanitizeSlug } from '@/utils/slug';
 import {
   PORTFOLIO_SOURCE_MANIFEST_FILENAME,
@@ -124,15 +125,32 @@ async function restoreZipAssets(
   return value;
 }
 
+type SavedPortfolioEntry = PortfolioSummary & {
+  profileOwner?: { fullName?: string };
+  seo?: { title?: string };
+};
+
+function getSavedDisplayName(item: SavedPortfolioEntry): string {
+  return (
+    item.fullName?.trim() ||
+    item.profileOwner?.fullName?.trim() ||
+    item.title?.trim() ||
+    item.seo?.title?.trim() ||
+    item.slug
+  );
+}
+
 export function RecentPortfolioDrafts() {
   const router = useRouter();
   const [drafts, setDrafts] = useState<PortfolioDraftRecord[]>([]);
-  const [savedPortfolios, setSavedPortfolios] = useState<PortfolioDocument[]>([]);
+  const [savedPortfolios, setSavedPortfolios] = useState<SavedPortfolioEntry[]>([]);
+  const [loadingSaved, setLoadingSaved] = useState(true);
+  const [savedError, setSavedError] = useState<string | null>(null);
   const [savedQuery, setSavedQuery] = useState('');
   const [showAllSaved, setShowAllSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pendingDraft, setPendingDraft] = useState<PortfolioDraftRecord | null>(null);
-  const [pendingSavedPortfolio, setPendingSavedPortfolio] = useState<PortfolioDocument | null>(null);
+  const [pendingSavedPortfolio, setPendingSavedPortfolio] = useState<SavedPortfolioEntry | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [editingDraftId, setEditingDraftId] = useState<string | null>(null);
@@ -152,16 +170,40 @@ export function RecentPortfolioDrafts() {
     }
   };
 
+  const loadSavedPortfolios = async () => {
+    setLoadingSaved(true);
+    setSavedError(null);
+    try {
+      const res = await fetch('/api/portfolios');
+      const data = (await res.json().catch(() => null)) as
+        | { portfolios?: SavedPortfolioEntry[]; error?: string }
+        | null;
+      if (!res.ok) {
+        throw new Error(
+          data?.error ||
+            (res.status === 401
+              ? 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'
+              : `Không tải được thư viện từ server (HTTP ${res.status}).`),
+        );
+      }
+      if (!data?.portfolios || !Array.isArray(data.portfolios)) {
+        throw new Error('Dữ liệu thư viện dự án trả về không hợp lệ.');
+      }
+      setSavedPortfolios(data.portfolios);
+    } catch (loadError: unknown) {
+      setSavedError(
+        loadError instanceof Error
+          ? loadError.message
+          : 'Không thể kết nối server để tải thư viện dự án.',
+      );
+    } finally {
+      setLoadingSaved(false);
+    }
+  };
+
   useEffect(() => {
     void refreshDrafts();
-    fetch('/api/portfolios')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { portfolios?: PortfolioDocument[] } | null) => {
-        if (data?.portfolios && Array.isArray(data.portfolios)) {
-          setSavedPortfolios(data.portfolios);
-        }
-      })
-      .catch(() => {});
+    void loadSavedPortfolios();
   }, []);
 
   const handleImportFile = async (file?: File) => {
@@ -308,7 +350,7 @@ export function RecentPortfolioDrafts() {
       );
       setError(null);
       setPendingSavedPortfolio(null);
-      setFeedbackMessage(`Đã xóa "${portfolio.profileOwner?.fullName || portfolio.seo?.title || portfolio.slug}" khỏi server và máy này.`);
+      setFeedbackMessage(`Đã xóa "${getSavedDisplayName(portfolio)}" khỏi server và máy này.`);
       setTimeout(() => setFeedbackMessage(null), 4000);
     } catch (deleteError) {
       setError(deleteError instanceof Error ? deleteError.message : 'Không xóa được portfolio.');
@@ -579,14 +621,40 @@ export function RecentPortfolioDrafts() {
       {!libraryOpen && drafts.length > visibleDrafts.length && (
         <p className="mt-3 text-center text-xs text-stone-500">Đang xem {visibleDrafts.length} / {drafts.length} dự án gần đây</p>
       )}
+      {loadingSaved && savedPortfolios.length === 0 && (
+        <div className="mt-5 flex items-center gap-2 rounded-2xl border border-stone-200/80 bg-stone-50/80 px-4 py-3 text-xs text-stone-600">
+          <Loader2 className="h-4 w-4 animate-spin text-[#A96B54]" />
+          <span>Đang tải danh sách portfolio từ server...</span>
+        </div>
+      )}
+      {savedError && (
+        <div
+          role="alert"
+          className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700"
+        >
+          <span>{savedError}</span>
+          <button
+            type="button"
+            onClick={() => void loadSavedPortfolios()}
+            className="rounded-full border border-rose-300 bg-white px-3 py-1 font-semibold text-rose-700 hover:bg-rose-100"
+          >
+            Thử lại
+          </button>
+        </div>
+      )}
+      {!loadingSaved && !savedError && drafts.length === 0 && savedPortfolios.length === 0 && (
+        <div className="mt-4 rounded-2xl border border-dashed border-stone-300 bg-stone-50/60 px-4 py-6 text-center text-xs text-stone-500">
+          Chưa có dự án nào được lưu trên máy này hoặc trên server. Hãy tạo mới hoặc khôi phục từ file ZIP / JSON.
+        </div>
+      )}
       {savedPortfolios.length > 0 && (() => {
         const q = savedQuery.trim().toLowerCase();
         const filtered = q
           ? savedPortfolios.filter(
               (p) =>
-                (p.profileOwner?.fullName || '').toLowerCase().includes(q) ||
+                getSavedDisplayName(p).toLowerCase().includes(q) ||
                 p.slug.toLowerCase().includes(q) ||
-                (p.seo?.title || '').toLowerCase().includes(q),
+                (p.title || '').toLowerCase().includes(q),
             )
           : savedPortfolios;
         const displayed = showAllSaved || q ? filtered : filtered.slice(0, 9);
@@ -598,7 +666,7 @@ export function RecentPortfolioDrafts() {
                   Đã xuất bản trên server ({savedPortfolios.length})
                 </p>
                 <h3 className="text-sm font-bold text-stone-900">
-                  Portfolio trong thư mục dữ liệu (data/portfolios)
+                  Portfolio đã lưu trữ
                 </h3>
               </div>
               <div className="flex items-center gap-2">
@@ -622,7 +690,7 @@ export function RecentPortfolioDrafts() {
             </div>
             <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
               {displayed.map((item) => {
-                const displayName = item.profileOwner?.fullName || item.seo?.title || item.slug;
+                const displayName = getSavedDisplayName(item);
                 return (
                   <article
                     key={item.slug}
@@ -688,9 +756,9 @@ export function RecentPortfolioDrafts() {
       )}
       {pendingSavedPortfolio && (
         <DraftDeleteConfirmation
-          draftName={pendingSavedPortfolio.profileOwner?.fullName || pendingSavedPortfolio.seo?.title || pendingSavedPortfolio.slug}
+          draftName={getSavedDisplayName(pendingSavedPortfolio)}
           title="Xóa portfolio đã xuất bản?"
-          description={`Portfolio “${pendingSavedPortfolio.profileOwner?.fullName || pendingSavedPortfolio.seo?.title || pendingSavedPortfolio.slug}” sẽ bị xóa khỏi server và khỏi máy này, bao gồm bản nháp trùng slug nếu có. Không thể hoàn tác.`}
+          description={`Portfolio “${getSavedDisplayName(pendingSavedPortfolio)}” sẽ bị xóa khỏi server và khỏi máy này, bao gồm bản nháp trùng slug nếu có. Không thể hoàn tác.`}
           confirmLabel="Xóa vĩnh viễn"
           busy={deleting}
           onCancel={() => setPendingSavedPortfolio(null)}
