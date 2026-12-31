@@ -949,34 +949,54 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
         }
 
         case 'about': {
-          const capabilities =
-            section.highlights && section.highlights.length > 0
-              ? section.highlights.map((hl, i) => ({
-                  num: String(i + 1).padStart(2, '0'),
-                  title: hl.value,
-                  label: hl.label || 'Năng lực trọng tâm',
-                  detail: `${hl.value}${hl.label ? ` — ${hl.label}` : ''}`,
-                }))
-              : [
-                  {
-                    num: '01',
-                    title: 'Tư duy hệ thống',
-                    label: 'Kiến trúc & Chiến lược',
-                    detail: 'Phân tích bài toán đa chiều và xây dựng giải pháp tối ưu.',
-                  },
-                  {
-                    num: '02',
-                    title: 'Sáng tạo đa phương tiện',
-                    label: 'Thiết kế & Nội dung số',
-                    detail: 'Kết hợp thẩm mỹ thị giác hiện đại và trải nghiệm tương tác.',
-                  },
-                  {
-                    num: '03',
-                    title: 'Ứng dụng công nghệ AI',
-                    label: 'Tự động hóa & Hiệu suất',
-                    detail: 'Khai thác công cụ AI có kiểm chứng để tăng tốc quy trình thực thi.',
-                  },
-                ];
+          const defaultCapabilities = [
+            {
+              num: '01',
+              title: 'Tư duy hệ thống',
+              label: 'Kiến trúc & Chiến lược',
+              detail: 'Phân tích bài toán đa chiều và xây dựng giải pháp tối ưu.',
+            },
+            {
+              num: '02',
+              title: 'Sáng tạo đa phương tiện',
+              label: 'Thiết kế & Nội dung số',
+              detail: 'Kết hợp thẩm mỹ thị giác hiện đại và trải nghiệm tương tác.',
+            },
+            {
+              num: '03',
+              title: 'Ứng dụng công nghệ AI',
+              label: 'Tự động hóa & Hiệu suất',
+              detail: 'Khai thác công cụ AI có kiểm chứng để tăng tốc quy trình thực thi.',
+            },
+          ];
+          const hasCustomHighlights = Boolean(
+            section.highlights && section.highlights.length > 0,
+          );
+          const capabilities = hasCustomHighlights
+            ? section.highlights.map((hl, i) => ({
+                num: String(i + 1).padStart(2, '0'),
+                title: hl.value,
+                label: hl.label || 'Năng lực trọng tâm',
+                detail: `${hl.value}${hl.label ? ` — ${hl.label}` : ''}`,
+              }))
+            : defaultCapabilities;
+
+          const updateCapabilityField = (
+            targetIdx: number,
+            field: 'label' | 'value',
+            nextValue: string,
+          ) => {
+            const baseHighlights = hasCustomHighlights
+              ? section.highlights
+              : defaultCapabilities.map((item) => ({
+                  label: item.label,
+                  value: item.title,
+                }));
+            const nextHighlights = baseHighlights.map((item, itemIdx) =>
+              itemIdx === targetIdx ? { ...item, [field]: nextValue } : item,
+            );
+            updateSection(idx, { ...section, highlights: nextHighlights });
+          };
 
           const safeCapIdx =
             activeCapabilityIdx >= 0 && activeCapabilityIdx < capabilities.length
@@ -1305,25 +1325,61 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                     )}
                   </div>
 
-                  {(section.educationSchool || section.educationDegree) && (
-                    <div
-                      className="mt-3 rounded-2xl border p-3 text-xs"
-                      style={{
-                        borderColor: borderSubtle,
-                        backgroundColor: `color-mix(in srgb, ${bg} 65%, transparent)`,
-                      }}
-                    >
-                      <p className="font-bold" style={{ color: text }}>
-                        {section.educationSchool || section.educationDegree}
-                      </p>
-                      {section.educationSchool && section.educationDegree && (
-                        <p className="mt-0.5 text-[11px]" style={{ color: mutedText }}>
-                          {section.educationDegree}
-                          {section.educationPeriod ? ` · ${section.educationPeriod}` : ''}
-                        </p>
-                      )}
-                    </div>
-                  )}
+                  {(() => {
+                    const cleanSchool = (section.educationSchool ?? '').replace(/[\s\u00A0\u200B-\u200D\u3164\uFEFF]+/g, ' ').trim();
+                    const cleanDegree = (section.educationDegree ?? '').replace(/[\s\u00A0\u200B-\u200D\u3164\uFEFF]+/g, ' ').trim();
+                    const cleanPeriod = (section.educationPeriod ?? '').replace(/[\s\u00A0\u200B-\u200D\u3164\uFEFF]+/g, ' ').trim();
+                    if (!editable && !cleanSchool && !cleanDegree && !cleanPeriod) {
+                      return null;
+                    }
+                    return (
+                      <div
+                        className="mt-3 rounded-2xl border p-3 text-xs"
+                        style={{
+                          borderColor: borderSubtle,
+                          backgroundColor: `color-mix(in srgb, ${bg} 65%, transparent)`,
+                        }}
+                      >
+                        {(editable || cleanSchool) && (
+                          <p className="font-bold" style={{ color: text }}>
+                            {inlineEdit(
+                              cleanSchool,
+                              (value) => updateSection(idx, { ...section, educationSchool: value }),
+                              'trường học',
+                              'span',
+                              false,
+                              'Nhập tên trường',
+                            )}
+                          </p>
+                        )}
+                        {(editable || cleanDegree || cleanPeriod) && (
+                          <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px]" style={{ color: mutedText }}>
+                            {(editable || cleanDegree) &&
+                              inlineEdit(
+                                cleanDegree,
+                                (value) => updateSection(idx, { ...section, educationDegree: value }),
+                                'ngành học',
+                                'span',
+                                false,
+                                'Nhập ngành học',
+                              )}
+                            {(editable || (cleanDegree && cleanPeriod)) && (
+                              <span aria-hidden="true">·</span>
+                            )}
+                            {(editable || cleanPeriod) &&
+                              inlineEdit(
+                                cleanPeriod,
+                                (value) => updateSection(idx, { ...section, educationPeriod: value }),
+                                'niên khóa',
+                                'span',
+                                false,
+                                'Niên khóa',
+                              )}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 {/* Right: Interactive Numbered Capability Selector 01, 02, 03 */}
@@ -1346,27 +1402,17 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                     <div className="space-y-2.5" role="tablist" aria-label="Chọn năng lực nổi bật">
                       {capabilities.map((cap, cIdx) => {
                         const isSelected = safeCapIdx === cIdx;
-                        return (
-                          <button
-                            key={`${cap.num}-${cIdx}`}
-                            type="button"
-                            role="tab"
-                            aria-selected={isSelected}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setActiveCapabilityIdx(cIdx);
-                            }}
-                            className="flex min-h-[52px] w-full items-center gap-3.5 rounded-2xl border px-4 py-3 text-left transition-all duration-200"
-                            style={{
-                              borderColor: isSelected ? primary : borderSubtle,
-                              backgroundColor: isSelected
-                                ? `color-mix(in srgb, ${primary} 14%, ${surface})`
-                                : `color-mix(in srgb, ${bg} 55%, transparent)`,
-                              boxShadow: isSelected
-                                ? `0 0 24px -8px color-mix(in srgb, ${primary} 48%, transparent)`
-                                : 'none',
-                            }}
-                          >
+                        const rowStyle = {
+                          borderColor: isSelected ? primary : borderSubtle,
+                          backgroundColor: isSelected
+                            ? `color-mix(in srgb, ${primary} 14%, ${surface})`
+                            : `color-mix(in srgb, ${bg} 55%, transparent)`,
+                          boxShadow: isSelected
+                            ? `0 0 24px -8px color-mix(in srgb, ${primary} 48%, transparent)`
+                            : 'none',
+                        };
+                        const rowContent = (
+                          <>
                             <span
                               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-mono text-xs font-bold tabular-nums"
                               style={{
@@ -1380,18 +1426,82 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                             </span>
                             <div className="min-w-0 flex-1">
                               <p
-                                className="truncate text-sm font-bold"
+                                className={`${editable ? 'break-words' : 'truncate'} text-sm font-bold`}
                                 style={{ color: text }}
                               >
-                                {cap.title}
+                                <TemplateInlineEdit
+                                  value={cap.title}
+                                  editable={editable}
+                                  ariaLabel={`Chỉnh sửa tên năng lực ${cap.num}`}
+                                  placeholder="Nhập tên năng lực"
+                                  onActivate={() => {
+                                    onSelectSection?.(idx);
+                                    setActiveCapabilityIdx(cIdx);
+                                  }}
+                                  onSave={(value) => updateCapabilityField(cIdx, 'value', value)}
+                                />
                               </p>
                               <p
-                                className="truncate text-[11px]"
+                                className={`${editable ? 'break-words' : 'truncate'} text-[11px]`}
                                 style={{ color: mutedText }}
                               >
-                                {cap.label}
+                                <TemplateInlineEdit
+                                  value={cap.label}
+                                  editable={editable}
+                                  ariaLabel={`Chỉnh sửa mô tả năng lực ${cap.num}`}
+                                  placeholder="Nhập mô tả ngắn"
+                                  onActivate={() => {
+                                    onSelectSection?.(idx);
+                                    setActiveCapabilityIdx(cIdx);
+                                  }}
+                                  onSave={(value) => updateCapabilityField(cIdx, 'label', value)}
+                                />
                               </p>
                             </div>
+                          </>
+                        );
+
+                        if (editable) {
+                          return (
+                            <div
+                              key={`${cap.num}-${cIdx}`}
+                              role="tab"
+                              tabIndex={0}
+                              aria-selected={isSelected}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setActiveCapabilityIdx(cIdx);
+                                onSelectSection?.(idx);
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault();
+                                  setActiveCapabilityIdx(cIdx);
+                                  onSelectSection?.(idx);
+                                }
+                              }}
+                              className="flex min-h-[52px] w-full cursor-pointer items-center gap-3.5 rounded-2xl border px-4 py-3 text-left transition-all duration-200"
+                              style={rowStyle}
+                            >
+                              {rowContent}
+                            </div>
+                          );
+                        }
+
+                        return (
+                          <button
+                            key={`${cap.num}-${cIdx}`}
+                            type="button"
+                            role="tab"
+                            aria-selected={isSelected}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setActiveCapabilityIdx(cIdx);
+                            }}
+                            className="flex min-h-[52px] w-full items-center gap-3.5 rounded-2xl border px-4 py-3 text-left transition-all duration-200"
+                            style={rowStyle}
+                          >
+                            {rowContent}
                           </button>
                         );
                       })}
@@ -1418,13 +1528,29 @@ export const CyberLanyardTemplate: React.FC<ArchetypeTemplateProps> = ({
                         className="mt-2 text-sm font-bold"
                         style={{ color: text }}
                       >
-                        {activeCap.title}
+                        {inlineEdit(
+                          activeCap.title,
+                          (value) => updateCapabilityField(safeCapIdx, 'value', value),
+                          `tiêu đề năng lực ${activeCap.num}`,
+                          'span',
+                          false,
+                          'Nhập tên năng lực',
+                        )}
                       </p>
                       <p
                         className="mt-1 text-xs leading-relaxed"
                         style={{ color: mutedText }}
                       >
-                        {activeCap.detail}
+                        {editable
+                          ? inlineEdit(
+                              activeCap.label,
+                              (value) => updateCapabilityField(safeCapIdx, 'label', value),
+                              `mô tả chi tiết năng lực ${activeCap.num}`,
+                              'span',
+                              true,
+                              'Nhập mô tả năng lực',
+                            )
+                          : activeCap.detail}
                       </p>
                     </div>
                   )}
