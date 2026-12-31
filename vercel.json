@@ -1,8 +1,18 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "echo skip-install",
+  "buildCommand": "rm -rf .vercel-static && mkdir -p .vercel-static && printf '<!doctype html><meta http-equiv=\"refresh\" content=\"0;url=https://portfolio-maker.vttltnt.workers.dev/\"><script>location.replace(\"https://portfolio-maker.vttltnt.workers.dev/\"+location.pathname.slice(1)+location.search+location.hash)</script>' > .vercel-static/index.html",
+  "outputDirectory": ".vercel-static",
   "redirects": [
     {
-      "source": "/:path*",
-      "destination": "https://portfolio-maker.vttltnt.workers.dev/:path*",
+      "source": "/",
+      "destination": "https://portfolio-maker.vttltnt.workers.dev/",
+      "permanent": true
+    },
+    {
+      "source": "/:path+",
+      "destination": "https://portfolio-maker.vttltnt.workers.dev/:path+",
       "permanent": true
     }
   ]
